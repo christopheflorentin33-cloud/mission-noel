@@ -1,856 +1,660 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mission Noël — L'Aventure Interactive</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --night-blue: #0b132b;
-            --gold-warm: #fbbf24;
-        }
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--night-blue);
-            color: #f8fafc;
-            overflow-x: hidden;
-            user-select: none;
-        }
-        h1, h2, h3, .font-display {
-            font-family: 'Fredoka', sans-serif;
-        }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.85); opacity: 0.9; }
-            50% { transform: scale(1.15); opacity: 0.4; }
-            100% { transform: scale(0.85); opacity: 0.9; }
-        }
-        .hotspot-pulse {
-            animation: pulse-ring 2.2s infinite ease-in-out;
-        }
-        .snowflake {
-            position: fixed;
-            top: -10px;
-            color: white;
-            pointer-events: none;
-            z-index: 40;
-            animation: fall linear infinite;
-        }
-        @keyframes fall {
-            to { transform: translateY(105vh) rotate(360deg); }
-        }
-        .scene-fade {
-            animation: fadeIn 0.55s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(1.02); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        /* Loupe circulaire dynamique sur la carte */
-        .map-loupe-lens {
-            box-shadow: 0 0 0 4px #fbbf24, 0 0 28px rgba(251, 191, 36, 0.75), inset 0 0 18px rgba(0, 0, 0, 0.45);
-            transition: transform 0.15s ease-out;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission Noël — L'Aventure Interactive</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0b1320;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    #game-container {
+      width: 100%;
+      max-width: 1200px;
+      background: #131e32;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Barre supérieure */
+    #top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: rgba(11, 19, 32, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    #location-badge {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .top-btn:hover { background: #334155; border-color: #fbbf24; }
+
+    /* Zone visuelle 16:9 */
+    #viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050a14;
+      overflow: hidden;
+    }
+    #scene-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Hotspots sur les scènes */
+    .scene-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.25);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.8);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      animation: pulse 2s infinite;
+      z-index: 10;
+    }
+    .scene-hotspot:hover {
+      transform: translate(-50%, -50%) scale(1.15);
+      background: rgba(251, 191, 36, 0.45);
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+      50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+    }
+
+    /* Overlay Carte Interactive */
+    #map-overlay {
+      position: absolute;
+      inset: 0;
+      background: #050a14;
+      display: none;
+      z-index: 30;
+    }
+    #map-overlay.active { display: block; }
+    #map-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Points sur la carte */
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 35;
+      transition: transform 0.2s;
+      border: 3px solid #ffffff;
+    }
+    .map-pin:hover { transform: translate(-50%, -50%) scale(1.3); }
+
+    /* Point JAUNE : Accessible à proximité */
+    .map-pin.accessible {
+      background: #facc15;
+      box-shadow: 0 0 16px #facc15, 0 0 6px #000;
+      animation: pulse-yellow 1.8s infinite;
+    }
+    @keyframes pulse-yellow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85); }
+      50% { box-shadow: 0 0 0 11px rgba(250, 204, 21, 0); }
+    }
+
+    /* Point ROUGE : Trop loin (Zoom seul) */
+    .map-pin.locked {
+      background: #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.8), 0 0 5px #000;
+    }
+
+    /* Point VERT/BLEU : Position actuelle */
+    .map-pin.current {
+      background: #22c55e;
+      box-shadow: 0 0 16px #22c55e, 0 0 6px #000;
+    }
+
+    /* Loupe circulaire dynamique */
+    #map-loupe {
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 4px solid #fbbf24;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), inset 0 0 20px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      display: none;
+      z-index: 40;
+      background-image: url('images/07_carte_complete_noms.jpg');
+      background-repeat: no-repeat;
+      transform: translate(-50%, -50%);
+    }
+    #map-loupe.locked-border { border-color: #ef4444; }
+    #map-loupe.current-border { border-color: #22c55e; }
+
+    /* Bandeau titre géant au survol */
+    #map-banner {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 19, 32, 0.92);
+      border: 2px solid #fbbf24;
+      padding: 10px 26px;
+      border-radius: 999px;
+      text-align: center;
+      display: none;
+      z-index: 45;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+    #map-banner-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #facc15;
+    }
+    #map-banner-sub {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    /* Légende et bouton fermer carte */
+    #map-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 45;
+      pointer-events: none;
+    }
+    #map-legend {
+      background: rgba(11, 19, 32, 0.88);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      display: flex;
+      gap: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      pointer-events: auto;
+    }
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    #close-map-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    #close-map-btn:hover { background: #b91c1c; }
+
+    /* Panneau narratif & choix multiples en bas */
+    #bottom-panel {
+      padding: 20px 24px;
+      background: #131e32;
+    }
+    #narrative-text {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+      min-height: 48px;
+    }
+    #choices-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .choice-btn {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+    }
+    .choice-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+    }
+    .choice-btn.secondary {
+      background: #1e293b;
+      border-color: #475569;
+    }
+    .choice-btn.secondary:hover { background: #334155; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-[#070d1f] via-[#0f1c3f] to-[#16254c]">
+<body>
 
-    <div id="snow-container"></div>
+<div id="game-container">
+  <!-- Barre supérieure -->
+  <div id="top-bar">
+    <div id="location-badge">🎄 <span id="scene-title">Quartier Général — Briefing</span></div>
+    <button class="top-btn" id="open-map-header-btn" onclick="openInteractiveMap()" style="display:none;">🗺️ Consulter la carte</button>
+  </div>
 
-    <!-- BARRE SUPÉRIEURE (HUD) -->
-    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-amber-400/20 px-3 py-2.5 sm:px-6 shadow-xl">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-amber-500 flex items-center justify-center shadow-lg border border-amber-300/40">
-                    <span class="text-xl">🎄</span>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-wide text-amber-300 leading-none">MISSION NOËL</h1>
-                    <p id="hud-location" class="text-xs text-slate-300 mt-0.5 font-medium">Prologue : Quartier Général</p>
-                </div>
-            </div>
+  <!-- Fenêtre principale 16:9 -->
+  <div id="viewport">
+    <img id="scene-img" src="images/01_bureau_mission.jpg" alt="Scène du jeu" />
+    <div id="hotspots-layer"></div>
 
-            <!-- Compteur Famille (3 -> 11) -->
-            <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700/80 px-3 py-1.5 rounded-2xl">
-                <span class="text-xs font-semibold text-amber-300 uppercase tracking-wider hidden md:inline">Équipe :</span>
-                <div id="family-avatars" class="flex items-center -space-x-1.5"></div>
-                <span id="family-count" class="ml-2 text-xs sm:text-sm font-bold bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-400/30">
-                    3 / 11
-                </span>
-            </div>
+    <!-- Carte interactive avec loupe circulaire -->
+    <div id="map-overlay">
+      <img id="map-img" src="images/07_carte_complete_noms.jpg" alt="Carte du village de Noël" />
+      <div id="map-pins-layer"></div>
 
-            <!-- Boutons d'action -->
-            <div class="flex items-center gap-2">
-                <button onclick="toggleInventoryModal()" class="relative flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600/70 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
-                    <span>🎒</span>
-                    <span class="hidden sm:inline">Indices</span>
-                    <span id="clue-badge" class="bg-red-600 text-white text-[11px] font-bold px-1.5 py-0.2 rounded-full">0</span>
-                </button>
+      <div id="map-banner">
+        <div id="map-banner-title">LIEU</div>
+        <div id="map-banner-sub">Statut</div>
+      </div>
 
-                <button onclick="toggleMapModal()" class="flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md transition">
-                    <span>🗺️</span>
-                    <span>Carte</span>
-                </button>
+      <div id="map-loupe"></div>
 
-                <button id="sound-btn" onclick="toggleAudio()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-amber-300 transition">
-                    🔊
-                </button>
-            </div>
+      <div id="map-controls">
+        <div id="map-legend">
+          <span><i class="dot" style="background:#22c55e;"></i>Position actuelle</span>
+          <span><i class="dot" style="background:#facc15;"></i>Accessible à proximité</span>
+          <span><i class="dot" style="background:#ef4444;"></i>Trop loin (observation seule)</span>
         </div>
-    </header>
-
-    <!-- ZONE PRINCIPALE -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 z-10">
-
-        <!-- VISUEL 16:9 -->
-        <div class="relative w-full aspect-video max-h-[560px] rounded-3xl overflow-hidden border-2 border-amber-400/30 shadow-2xl bg-slate-950">
-            <img id="scene-image" src="" alt="Visuel de la scène" class="w-full h-full object-cover scene-fade" onerror="handleImageFallback(this)">
-            
-            <!-- Message de secours si l'image n'est pas encore déposée -->
-            <div id="missing-image-banner" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center">
-                <span class="text-4xl mb-2">🖼️</span>
-                <p class="text-amber-300 font-bold text-lg">Fichier image attendu :</p>
-                <code id="missing-image-path" class="mt-2 px-4 py-1.5 rounded-lg bg-slate-800 text-emerald-400 font-mono text-sm border border-slate-700"></code>
-                <p class="text-xs text-slate-400 mt-3 max-w-md">Déposez ce visuel dans votre dossier <strong>images/</strong> sur GitHub pour qu'il s'affiche automatiquement ici.</p>
-            </div>
-
-            <!-- Zones cliquables (Loupes de zoom) -->
-            <div id="hotspots-layer" class="absolute inset-0 pointer-events-none"></div>
-
-            <!-- Aide contextuelle -->
-            <div id="scene-hint-banner" class="hidden absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border border-amber-400/40 text-amber-200 text-xs sm:text-sm px-3.5 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
-                <span>🔍</span>
-                <span id="scene-hint-text"></span>
-            </div>
-        </div>
-
-        <!-- NARRATION & CHOIX -->
-        <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-3xl p-4 sm:p-6 shadow-xl">
-            <div class="space-y-2">
-                <div class="flex items-center gap-2">
-                    <span id="chapter-tag" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600/30 text-red-300 border border-red-500/30"></span>
-                    <h2 id="scene-title" class="text-xl sm:text-2xl font-bold text-white"></h2>
-                </div>
-                <p id="scene-description" class="text-slate-200 text-sm sm:text-base leading-relaxed"></p>
-            </div>
-
-            <div id="choices-container" class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
-    </main>
-
-    <!-- MODALE ZOOM (DÉTAILS & PANNEAU DE CARTE) -->
-    <div id="zoom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-        <div class="bg-slate-900 border-2 border-amber-400/50 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col">
-            <div class="flex items-center justify-between px-5 py-3.5 bg-slate-800/90 border-b border-slate-700">
-                <div class="flex items-center gap-2">
-                    <span class="text-xl">🔍</span>
-                    <h3 id="zoom-title" class="font-bold text-lg text-amber-300">Inspection rapprochée</h3>
-                </div>
-                <button onclick="closeZoomModal()" class="w-8 h-8 rounded-full bg-slate-700 hover:bg-red-600 text-white flex items-center justify-center font-bold transition">✕</button>
-            </div>
-            <div id="zoom-content" class="p-4 sm:p-6 flex flex-col items-center gap-4"></div>
-        </div>
+        <button id="close-map-btn" onclick="closeInteractiveMap()">✕ Fermer la carte</button>
+      </div>
     </div>
+  </div>
 
-    <!-- MODALE CARTE INTERACTIVE AVEC LOUPE AU SURVOL -->
-    <div id="map-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-        <div class="bg-slate-900 border-2 border-amber-400/50 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between px-5 py-3.5 bg-slate-800/90 border-b border-slate-700">
-                <div>
-                    <h3 class="font-bold text-lg text-amber-300">🗺️ Carte Interactive du Village</h3>
-                    <p id="map-subtitle" class="text-xs text-slate-300"></p>
-                </div>
-                <button onclick="toggleMapModal()" class="w-8 h-8 rounded-full bg-slate-700 hover:bg-red-600 text-white flex items-center justify-center font-bold transition">✕</button>
-            </div>
-            <div id="modal-map-wrapper" class="p-4 bg-slate-950 relative">
-                <!-- Conteneur injecté dynamiquement avec la loupe -->
-            </div>
-        </div>
-    </div>
+  <!-- Zone narrative et boutons de choix -->
+  <div id="bottom-panel">
+    <p id="narrative-text"></p>
+    <div id="choices-grid"></div>
+  </div>
+</div>
 
-    <!-- MODALE INVENTAIRE -->
-    <div id="inventory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-        <div class="bg-slate-900 border-2 border-amber-400/50 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between px-5 py-3.5 bg-slate-800/90 border-b border-slate-700">
-                <h3 class="font-bold text-lg text-amber-300">🎒 Carnet & Indices récoltés</h3>
-                <button onclick="toggleInventoryModal()" class="w-8 h-8 rounded-full bg-slate-700 hover:bg-red-600 text-white flex items-center justify-center font-bold transition">✕</button>
-            </div>
-            <div id="inventory-list" class="p-5 space-y-3 max-h-[65vh] overflow-y-auto"></div>
-        </div>
-    </div>
+<script>
+  // Définition des 12 zones de la carte (coordonnées en % + voisins accessibles)
+  const MAP_ZONES = [
+    {
+      id: 'place_centrale',
+      name: 'Place Centrale',
+      x: 27.5, y: 81.5,
+      sceneId: 'place_centrale',
+      neighbors: ['auberge_sapin', 'marche_noel', 'vieux_pont']
+    },
+    {
+      id: 'auberge_sapin',
+      name: 'Auberge du Sapin',
+      x: 18.5, y: 69.0,
+      sceneId: 'auberge_sapin',
+      neighbors: ['place_centrale', 'vieux_pont']
+    },
+    {
+      id: 'marche_noel',
+      name: 'Marché de Noël',
+      x: 41.5, y: 76.5,
+      sceneId: 'marche_noel',
+      neighbors: ['place_centrale', 'vieux_pont']
+    },
+    {
+      id: 'vieux_pont',
+      name: 'Carrefour du Vieux Pont',
+      x: 35.5, y: 62.5,
+      sceneId: 'vieux_pont',
+      neighbors: ['place_centrale', 'auberge_sapin', 'marche_noel', 'chalet_bucherons', 'gare_telepherique']
+    },
+    {
+      id: 'gare_telepherique',
+      name: 'Gare du Téléphérique',
+      x: 22.5, y: 47.0,
+      sceneId: null,
+      neighbors: ['vieux_pont', 'refuge_altitude']
+    },
+    {
+      id: 'chalet_bucherons',
+      name: 'Chalet des Bûcherons',
+      x: 44.5, y: 51.5,
+      sceneId: null,
+      neighbors: ['vieux_pont', 'embarcadere_gele']
+    },
+    {
+      id: 'embarcadere_gele',
+      name: 'Embarcadère Gelé',
+      x: 64.5, y: 52.5,
+      sceneId: null,
+      neighbors: ['chalet_bucherons', 'atelier_forgeron', 'clairiere_rennes']
+    },
+    {
+      id: 'atelier_forgeron',
+      name: 'Atelier du Forgeron',
+      x: 78.5, y: 69.5,
+      sceneId: null,
+      neighbors: ['embarcadere_gele', 'clairiere_rennes']
+    },
+    {
+      id: 'clairiere_rennes',
+      name: 'Clairière aux Rennes',
+      x: 83.5, y: 49.0,
+      sceneId: null,
+      neighbors: ['embarcadere_gele', 'atelier_forgeron', 'chalet_pere_noel']
+    },
+    {
+      id: 'refuge_altitude',
+      name: "Refuge d'Altitude",
+      x: 36.5, y: 23.5,
+      sceneId: null,
+      neighbors: ['gare_telepherique', 'heliport_glaces']
+    },
+    {
+      id: 'heliport_glaces',
+      name: 'Héliport des Glaces',
+      x: 54.5, y: 21.5,
+      sceneId: null,
+      neighbors: ['refuge_altitude', 'chalet_pere_noel']
+    },
+    {
+      id: 'chalet_pere_noel',
+      name: 'Chalet du Père Noël',
+      x: 74.5, y: 23.5,
+      sceneId: null,
+      neighbors: ['heliport_glaces', 'clairiere_rennes']
+    }
+  ];
 
-    <!-- OVERLAY VIDÉO DE TRANSITION -->
-    <div id="transition-overlay" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
-        <div class="max-w-3xl w-full space-y-5">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-widest">
-                <span>🎬</span> <span id="transition-badge">Vidéo de Transition</span>
-            </div>
-            <h2 id="transition-title" class="text-2xl sm:text-3xl font-bold text-white"></h2>
+  // Définition des scènes du jeu
+  const SCENES = {
+    intro_bureau: {
+      title: 'Quartier Général — Briefing',
+      image: 'images/01_bureau_mission.jpg',
+      mapZoneId: null,
+      text: "Alerte au Pôle Nord ! Le grand rassemblement de Noël est menacé et les membres de la famille sont dispersés dans la vallée. Préparez l'expédition !",
+      hotspots: [],
+      choices: [
+        { label: "✈️ Embarquer dans l'avion de mission", next: 'avion_briefing' }
+      ]
+    },
+    avion_briefing: {
+      title: 'En vol vers la Vallée Blanche',
+      image: 'images/02_avion_briefing.jpg',
+      mapZoneId: null,
+      text: "Claudine, Léa et Christopher étudient les relevés météo et les premières coordonnées avant l'atterrissage sur la piste glacée.",
+      hotspots: [],
+      choices: [
+        { label: "🛬 Atterrir et récupérer les motos-neiges", next: 'sortie_avion' }
+      ]
+    },
+    sortie_avion: {
+      title: "Piste d'atterrissage — Base Avancée",
+      image: 'images/03_sortie_avion_motosneiges.jpg',
+      mapZoneId: null,
+      text: "Le guide local a préparé trois motos-neiges prêtes à affronter la poudreuse direction le village.",
+      hotspots: [],
+      choices: [
+        { label: "🏍️ Foncer à travers la forêt vers le village", next: 'approche_village' }
+      ]
+    },
+    approche_village: {
+      title: 'Sentier de la Forêt Enneigée',
+      image: 'images/04_foret_approche_village.jpg',
+      mapZoneId: null,
+      text: "Les lumières du grand sapin brillent au loin ! L'entrée du village de Noël est juste devant vous.",
+      hotspots: [],
+      choices: [
+        { label: "🎄 Entrer sur la Place Centrale", next: 'place_centrale' }
+      ]
+    },
+    place_centrale: {
+      title: 'Place Centrale du Village',
+      image: 'images/05_place_centrale_panneau.jpg',
+      mapZoneId: 'place_centrale',
+      text: "Vous arrivez sur la Place Centrale. À droite, un panneau d'orientation présente la carte de la vallée. D'ici, seuls l'Auberge du Sapin, le Marché de Noël et le Vieux Pont sont accessibles à proximité.",
+      hotspots: [
+        { x: 73, y: 66, title: "Consulter le panneau de la carte", action: () => openInteractiveMap() }
+      ],
+      choices: [
+        { label: "🗺️ Observer le panneau carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "🏠 Entrer dans l'Auberge du Sapin", next: 'auberge_sapin' },
+        { label: "🎁 Explorer le Marché de Noël", next: 'marche_noel' },
+        { label: "🌉 Rejoindre le Carrefour du Vieux Pont", next: 'vieux_pont' }
+      ]
+    },
+    auberge_sapin: {
+      title: 'Auberge du Sapin',
+      image: 'images/08_auberge_sapin.jpg',
+      mapZoneId: 'auberge_sapin',
+      text: "Au coin du feu, vous retrouvez le reste de l'équipe autour d'un chocolat chaud ! Un panneau carte est installé près de la porte d'entrée.",
+      hotspots: [
+        { x: 87, y: 63, title: "Consulter le panneau carte de l'Auberge", action: () => openInteractiveMap() }
+      ],
+      choices: [
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "🎄 Retourner sur la Place Centrale", next: 'place_centrale' },
+        { label: "🌉 Aller vers le Vieux Pont", next: 'vieux_pont' }
+      ]
+    },
+    marche_noel: {
+      title: 'Marché de Noël',
+      image: 'images/09_marche_noel.jpg',
+      mapZoneId: 'marche_noel',
+      text: "Les chalets illuminés embaument le pain d'épices ! Vous retrouvez un autre membre de la famille devant les stands, près du panneau d'orientation.",
+      hotspots: [
+        { x: 21, y: 67, title: "Consulter le panneau carte du Marché", action: () => openInteractiveMap() }
+      ],
+      choices: [
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "🎄 Retourner sur la Place Centrale", next: 'place_centrale' },
+        { label: "🌉 Aller vers le Vieux Pont", next: 'vieux_pont' }
+      ]
+    },
+    vieux_pont: {
+      title: 'Carrefour du Vieux Pont',
+      image: 'images/10_carrefour_vieux_pont.jpg',
+      mapZoneId: 'vieux_pont',
+      text: "Vous êtes au Carrefour du Vieux Pont. Depuis ce point stratégique, la route s'ouvre aussi vers le Chalet des Bûcherons et la Gare du Téléphérique !",
+      hotspots: [
+        { x: 73, y: 68, title: "Consulter le panneau carte du Vieux Pont", action: () => openInteractiveMap() }
+      ],
+      choices: [
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "🎄 Revenir à la Place Centrale", next: 'place_centrale' },
+        { label: "🏠 Aller à l'Auberge du Sapin", next: 'auberge_sapin' },
+        { label: "🎁 Aller au Marché de Noël", next: 'marche_noel' }
+      ]
+    }
+  };
 
-            <div class="relative w-full aspect-video rounded-3xl overflow-hidden border-2 border-amber-400/40 bg-slate-900 shadow-2xl flex items-center justify-center">
-                <video id="transition-video" class="w-full h-full object-cover" playsinline muted onended="finishTransitionNow()" onerror="handleVideoFallback()"></video>
-                <div id="video-fallback-msg" class="hidden p-6 text-center">
-                    <p class="text-amber-300 font-bold">Vidéo attendue : <code id="missing-video-path" class="text-emerald-400"></code></p>
-                    <p class="text-xs text-slate-400 mt-2">Transition automatique dans quelques secondes...</p>
-                </div>
-            </div>
+  let currentSceneId = 'intro_bureau';
 
-            <button onclick="finishTransitionNow()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-600 transition">
-                Passer la vidéo ⏭
-            </button>
-        </div>
-    </div>
+  function renderScene(sceneId) {
+    const scene = SCENES[sceneId];
+    if (!scene) return;
+    currentSceneId = sceneId;
 
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast-notification" class="hidden fixed bottom-5 right-5 z-50 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-white/50 flex items-center gap-3 max-w-sm">
-        <span id="toast-icon" class="text-2xl">✨</span>
-        <div>
-            <p id="toast-title" class="font-bold text-sm"></p>
-            <p id="toast-desc" class="text-xs font-medium opacity-90"></p>
-        </div>
-    </div>
+    closeInteractiveMap();
 
-    <script>
-        /* ============================================================================
-           1. CONFIGURATION DES FICHIERS MÉDIAS (DOSSIERS images/ ET videos/)
-           ============================================================================ */
-        const MEDIA_FILES = {
-            visuel_1_bureau:        'images/01_bureau_mission.jpg',
-            visuel_2_avion:         'images/02_avion_briefing.jpg',
-            visuel_3_arrivee:       'images/03_sortie_avion_motosneiges.jpg',
-            visuel_4_foret:         'images/04_foret_approche_village.jpg',
-            visuel_5_place:         'images/05_place_centrale_panneau.jpg',
-            visuel_6_carte_neige:   'images/06_zoom_carte_enneigee.jpg',
-            visuel_7_carte_complete:'images/07_carte_complete_noms.jpg',
-            visuel_8_auberge:       'images/08_auberge_sapin.jpg',
-            visuel_9_marche:        'images/09_marche_noel.jpg',
-            visuel_10_vieux_pont:   'images/10_carrefour_vieux_pont.jpg',
-            video_motoneige_pont:   'videos/transition_motoneige_pont.mp4',
-            video_grotte_glace:     'videos/transition_grotte_glace.mp4'
-        };
+    document.getElementById('scene-title').textContent = scene.title;
+    document.getElementById('scene-img').src = scene.image;
+    document.getElementById('narrative-text').textContent = scene.text;
 
-        /* ============================================================================
-           2. COORDONNÉES DES 12 ZONES DE LA CARTE POUR LA LOUPE AU SURVOL
-           ============================================================================ */
-        const MAP_ZONES = [
-            { id: 'place_centrale', name: 'Place Centrale',        zoneNum: 'Zone 1',  x: 24, y: 78, targetScene: 'place_centrale' },
-            { id: 'auberge_sapin',  name: 'Auberge du Sapin',      zoneNum: 'Zone 2',  x: 18, y: 65, targetScene: 'auberge_sapin' },
-            { id: 'marche_noel',    name: 'Marché de Noël',        zoneNum: 'Zone 3',  x: 42, y: 76, targetScene: 'marche_noel' },
-            { id: 'forgeron',       name: 'Atelier du Forgeron',   zoneNum: 'Zone 4',  x: 78, y: 72, targetScene: null },
-            { id: 'vieux_pont',     name: 'Vieux Pont',            zoneNum: 'Zone 5',  x: 35, y: 58, targetScene: 'vieux_pont' },
-            { id: 'bucherons',      name: 'Chalet des Bûcherons',  zoneNum: 'Zone 6',  x: 43, y: 47, targetScene: null },
-            { id: 'embarcadere',    name: 'Embarcadère Gelé',      zoneNum: 'Zone 7',  x: 63, y: 51, targetScene: null },
-            { id: 'rennes',         name: 'Clairière aux Rennes',  zoneNum: 'Zone 8',  x: 82, y: 49, targetScene: null },
-            { id: 'telepherique',   name: 'Gare du Téléphérique',  zoneNum: 'Zone 9',  x: 23, y: 41, targetScene: null },
-            { id: 'refuge',         name: 'Refuge d’Altitude',     zoneNum: 'Zone 10', x: 35, y: 23, targetScene: null },
-            { id: 'heliport',       name: 'Héliport des Glaces',   zoneNum: 'Zone 11', x: 55, y: 22, targetScene: null },
-            { id: 'pere_noel',      name: 'Chalet du Père Noël',   zoneNum: 'Objectif',x: 75, y: 25, targetScene: null }
-        ];
+    // Bouton carte dans le header visible dès qu'on est dans le village
+    const headerMapBtn = document.getElementById('open-map-header-btn');
+    headerMapBtn.style.display = scene.mapZoneId ? 'inline-block' : 'none';
 
-        /* ============================================================================
-           3. AUDIO SYNTHÉTISÉ
-           ============================================================================ */
-        let audioEnabled = true;
-        let audioCtx = null;
+    // Hotspots visuels sur la scène
+    const hotspotsLayer = document.getElementById('hotspots-layer');
+    hotspotsLayer.innerHTML = '';
+    (scene.hotspots || []).forEach(hs => {
+      const btn = document.createElement('div');
+      btn.className = 'scene-hotspot';
+      btn.style.left = hs.x + '%';
+      btn.style.top = hs.y + '%';
+      btn.title = hs.title;
+      btn.innerHTML = '🔍';
+      btn.onclick = hs.action;
+      hotspotsLayer.appendChild(btn);
+    });
 
-        function toggleAudio() {
-            audioEnabled = !audioEnabled;
-            document.getElementById('sound-btn').textContent = audioEnabled ? '🔊' : '🔇';
+    // Boutons de choix multiples en bas
+    const choicesGrid = document.getElementById('choices-grid');
+    choicesGrid.innerHTML = '';
+    scene.choices.forEach(choice => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn' + (choice.style === 'secondary' ? ' secondary' : '');
+      btn.textContent = choice.label;
+      btn.onclick = () => {
+        if (choice.action) choice.action();
+        else if (choice.next) renderScene(choice.next);
+      };
+      choicesGrid.appendChild(btn);
+    });
+  }
+
+  function openInteractiveMap() {
+    const currentScene = SCENES[currentSceneId];
+    const currentZone = MAP_ZONES.find(z => z.id === currentScene.mapZoneId);
+    const accessibleIds = currentZone ? currentZone.neighbors : [];
+
+    const overlay = document.getElementById('map-overlay');
+    const pinsLayer = document.getElementById('map-pins-layer');
+    const loupe = document.getElementById('map-loupe');
+    const banner = document.getElementById('map-banner');
+    const bannerTitle = document.getElementById('map-banner-title');
+    const bannerSub = document.getElementById('map-banner-sub');
+
+    pinsLayer.innerHTML = '';
+    loupe.style.display = 'none';
+    banner.style.display = 'none';
+
+    MAP_ZONES.forEach(zone => {
+      const isCurrent = currentZone && zone.id === currentZone.id;
+      const isAccessible = accessibleIds.includes(zone.id);
+
+      const pin = document.createElement('div');
+      pin.className = 'map-pin ' + (isCurrent ? 'current' : (isAccessible ? 'accessible' : 'locked'));
+      pin.style.left = zone.x + '%';
+      pin.style.top = zone.y + '%';
+
+      // Survol : zoom circulaire + nom en gros
+      pin.addEventListener('mouseenter', () => {
+        const viewport = document.getElementById('viewport');
+        const rect = viewport.getBoundingClientRect();
+        const zoomFactor = 2.3;
+
+        loupe.style.display = 'block';
+        loupe.style.left = zone.x + '%';
+        loupe.style.top = zone.y + '%';
+        loupe.style.backgroundSize = (rect.width * zoomFactor) + 'px ' + (rect.height * zoomFactor) + 'px';
+
+        const bgX = -((zone.x / 100) * rect.width * zoomFactor - 115);
+        const bgY = -((zone.y / 100) * rect.height * zoomFactor - 115);
+        loupe.style.backgroundPosition = `${bgX}px ${bgY}px`;
+
+        loupe.classList.remove('locked-border', 'current-border');
+        banner.style.display = 'block';
+        bannerTitle.textContent = zone.name;
+
+        if (isCurrent) {
+          loupe.classList.add('current-border');
+          bannerTitle.style.color = '#4ade80';
+          banner.style.borderColor = '#22c55e';
+          bannerSub.textContent = '📍 Vous êtes actuellement ici';
+        } else if (isAccessible && zone.sceneId) {
+          bannerTitle.style.color = '#facc15';
+          banner.style.borderColor = '#facc15';
+          bannerSub.textContent = '🟡 Zone voisine accessible — Cliquer pour vous y rendre';
+        } else if (isAccessible && !zone.sceneId) {
+          bannerTitle.style.color = '#facc15';
+          banner.style.borderColor = '#facc15';
+          bannerSub.textContent = '🟡 Zone voisine (décor en cours de préparation)';
+        } else {
+          loupe.classList.add('locked-border');
+          bannerTitle.style.color = '#f87171';
+          banner.style.borderColor = '#ef4444';
+          bannerSub.textContent = '🔴 Trop éloigné depuis votre position actuelle (observation seule)';
         }
+      });
 
-        function playChime() {
-            if (!audioEnabled) return;
-            try {
-                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.09);
-                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime + idx * 0.09);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.09 + 0.45);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(audioCtx.currentTime + idx * 0.09);
-                    osc.stop(audioCtx.currentTime + idx * 0.09 + 0.45);
-                });
-            } catch (e) {}
+      pin.addEventListener('mouseleave', () => {
+        loupe.style.display = 'none';
+        banner.style.display = 'none';
+      });
+
+      // Clic : transfert uniquement si point jaune accessible
+      pin.addEventListener('click', () => {
+        if (isAccessible && zone.sceneId) {
+          renderScene(zone.sceneId);
+        } else if (isCurrent) {
+          closeInteractiveMap();
         }
+      });
 
-        /* ============================================================================
-           4. ÉTAT DU JEU
-           ============================================================================ */
-        const gameState = {
-            currentScene: 'intro_1',
-            mapSnowCleared: false,
-            clues: [],
-            members: [
-                { id: 1, name: 'Claudine', color: '#f8fafc', found: true },
-                { id: 2, name: 'Léa', color: '#3b82f6', found: true },
-                { id: 3, name: 'Christopher', color: '#dc2626', found: true },
-                { id: 4, name: 'Membre 4 (Auberge)', color: '#f59e0b', found: false },
-                { id: 5, name: 'Membre 5 (Marché)', color: '#ec4899', found: false },
-                { id: 6, name: 'Membre 6 (Forgeron)', color: '#10b981', found: false },
-                { id: 7, name: 'Membre 7 (Bûcherons)', color: '#8b5cf6', found: false },
-                { id: 8, name: 'Membre 8 (Embarcadère)', color: '#06b6d4', found: false },
-                { id: 9, name: 'Membre 9 (Rennes)', color: '#f97316', found: false },
-                { id: 10, name: 'Membre 10 (Refuge)', color: '#6366f1', found: false },
-                { id: 11, name: 'Membre 11 (Héliport)', color: '#14b8a6', found: false }
-            ],
-            transitionCallback: null,
-            transitionTimer: null
-        };
+      pinsLayer.appendChild(pin);
+    });
 
-        function addClue(id, title, desc, icon = '🔎') {
-            if (gameState.clues.some(c => c.id === id)) return false;
-            gameState.clues.push({ id, title, desc, icon });
-            updateHUD();
-            playChime();
-            showToast('Indice ajouté au carnet !', title, icon);
-            return true;
-        }
+    overlay.classList.add('active');
+  }
 
-        function unlockMember(memberId) {
-            const member = gameState.members.find(m => m.id === memberId);
-            if (!member || member.found) return false;
-            member.found = true;
-            updateHUD();
-            playChime();
-            showToast(`Membre retrouvé (${getFoundCount()}/11) !`, `${member.name} rejoint le groupe !`, '🎉');
-            return true;
-        }
+  function closeInteractiveMap() {
+    document.getElementById('map-overlay').classList.remove('active');
+  }
 
-        function getFoundCount() {
-            return gameState.members.filter(m => m.found).length;
-        }
-
-        function hasClue(id) {
-            return gameState.clues.some(c => c.id === id);
-        }
-
-        /* ============================================================================
-           5. COMPOSANT INTERACTIF : CARTE AVEC LOUPE CIRCULAIRE AU SURVOL
-           ============================================================================ */
-        function buildInteractiveMapHTML(containerPrefix) {
-            const imgSrc = gameState.mapSnowCleared ? MEDIA_FILES.visuel_7_carte_complete : MEDIA_FILES.visuel_6_carte_neige;
-            const visibleZones = gameState.mapSnowCleared
-                ? MAP_ZONES
-                : MAP_ZONES.filter(z => z.y > 32); // Masque les zones sous la neige tant que non balayée
-
-            return `
-                <div id="${containerPrefix}-stage" class="relative w-full aspect-video rounded-2xl overflow-hidden border-2 border-amber-500/50 bg-slate-950 select-none">
-                    <!-- Image de fond de la carte -->
-                    <img src="${imgSrc}" alt="Carte du village" class="w-full h-full object-cover pointer-events-none">
-
-                    <!-- Pastilles interactives sur chaque zone -->
-                    ${visibleZones.map((zone, idx) => `
-                        <button type="button"
-                            onmouseenter="activateMapLoupe('${containerPrefix}', '${zone.id}')"
-                            onmouseleave="hideMapLoupe('${containerPrefix}')"
-                            onclick="handleMapZoneClick('${zone.id}')"
-                            style="left: ${zone.x}%; top: ${zone.y}%;"
-                            class="-translate-x-1/2 -translate-y-1/2 absolute group z-10 p-3 focus:outline-none">
-                            <span class="relative flex h-6 w-6 items-center justify-center">
-                                <span class="hotspot-pulse absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-400 border-2 border-slate-950 shadow"></span>
-                            </span>
-                        </button>
-                    `).join('')}
-
-                    <!-- CERCLE LOUPE DYNAMIQUE + GRAND NOM DE ZONE AU SURVOL -->
-                    <div id="${containerPrefix}-loupe-wrapper" class="hidden pointer-events-none absolute inset-0 z-20">
-                        <!-- Bandeau titre géant en haut -->
-                        <div id="${containerPrefix}-loupe-banner" class="absolute top-3 left-1/2 -translate-x-1/2 flex flex-col items-center z-30">
-                            <div class="px-5 py-1.5 rounded-2xl bg-slate-950/90 border-2 border-amber-400 shadow-2xl text-center backdrop-blur-md">
-                                <div id="${containerPrefix}-loupe-title" class="font-display text-xl sm:text-3xl font-bold text-amber-300 tracking-wide uppercase drop-shadow">
-                                    AUBERGE DU SAPIN
-                                </div>
-                                <div id="${containerPrefix}-loupe-sub" class="text-[11px] sm:text-xs font-semibold text-white/90 bg-amber-500/20 px-2.5 py-0.5 rounded-full inline-block mt-0.5">
-                                    Zone 2 • Cliquer pour explorer
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Lentille circulaire zoomant dans l'image -->
-                        <div id="${containerPrefix}-loupe-lens"
-                            style="width: 210px; height: 210px; background-image: url('${imgSrc}'); background-size: 240% 240%; background-repeat: no-repeat;"
-                            class="map-loupe-lens -translate-x-1/2 -translate-y-1/2 absolute rounded-full bg-slate-900">
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function activateMapLoupe(prefix, zoneId) {
-            const zone = MAP_ZONES.find(z => z.id === zoneId);
-            if (!zone) return;
-
-            const wrapper = document.getElementById(`${prefix}-loupe-wrapper`);
-            const lens = document.getElementById(`${prefix}-loupe-lens`);
-            const title = document.getElementById(`${prefix}-loupe-title`);
-            const sub = document.getElementById(`${prefix}-loupe-sub`);
-
-            if (!wrapper || !lens) return;
-
-            title.textContent = zone.name;
-            if (zone.targetScene) {
-                sub.textContent = `${zone.zoneNum} • Cliquer pour s'y rendre`;
-                sub.className = 'text-[11px] sm:text-xs font-bold text-slate-950 bg-amber-400 px-3 py-0.5 rounded-full inline-block mt-1';
-            } else {
-                sub.textContent = `${zone.zoneNum} • Secteur Haute Montagne (Acte 2)`;
-                sub.className = 'text-[11px] sm:text-xs font-semibold text-amber-200 bg-slate-800 px-3 py-0.5 rounded-full inline-block mt-1';
-            }
-
-            // Positionne la lentille légèrement décalée vers le haut pour ne pas masquer le curseur
-            const lensX = Math.min(Math.max(zone.x, 18), 82);
-            const lensY = Math.min(Math.max(zone.y - 12, 24), 78);
-
-            lens.style.left = `${lensX}%`;
-            lens.style.top = `${lensY}%`;
-            lens.style.backgroundPosition = `${zone.x}% ${zone.y}%`;
-
-            wrapper.classList.remove('hidden');
-        }
-
-        function hideMapLoupe(prefix) {
-            const wrapper = document.getElementById(`${prefix}-loupe-wrapper`);
-            if (wrapper) wrapper.classList.add('hidden');
-        }
-
-        function handleMapZoneClick(zoneId) {
-            const zone = MAP_ZONES.find(z => z.id === zoneId);
-            if (!zone) return;
-
-            if (zone.targetScene) {
-                closeZoomModal();
-                document.getElementById('map-modal').classList.add('hidden');
-                if (zone.targetScene === 'vieux_pont' && gameState.currentScene !== 'vieux_pont') {
-                    playTransition({
-                        title: 'Cap vers le Carrefour du Vieux Pont !',
-                        video: MEDIA_FILES.video_motoneige_pont,
-                        next: 'vieux_pont'
-                    });
-                } else {
-                    renderScene(zone.targetScene);
-                }
-            } else {
-                showToast(zone.name, 'Ce secteur sera accessible après le Carrefour du Vieux Pont !', '🏔️');
-            }
-        }
-
-        /* ============================================================================
-           6. SCÈNES DU JEU
-           ============================================================================ */
-        const scenes = {
-            intro_1: {
-                tag: 'Prologue • Étape 1 / 4',
-                hudLocation: 'Quartier Général High-Tech',
-                title: 'Le Briefing du Maître du Jeu',
-                description: 'Devant l’écran géant affichant « MISSION NOËL », le Maître du Jeu confie à <strong>Claudine</strong>, <strong>Léa</strong> et <strong>Christopher</strong> leur mission : retrouver les <strong>8 membres dispersés</strong> de la famille dans le village enneigé afin de rejoindre tous ensemble le Chalet du Père Noël.',
-                image: MEDIA_FILES.visuel_1_bureau,
-                hint: null,
-                hotspots: [],
-                choices: [
-                    { label: 'Embarquer dans l’avion', sub: 'Direction le Grand Nord →', icon: '✈️', primary: true, next: 'intro_2' }
-                ]
-            },
-            intro_2: {
-                tag: 'Prologue • Étape 2 / 4',
-                hudLocation: 'En vol vers le village',
-                title: 'Lecture du rapport de mission',
-                description: 'À bord de l’avion, Claudine, Léa et Christopher étudient les dossiers et les cartes topographiques avant l’atterrissage.',
-                image: MEDIA_FILES.visuel_2_avion,
-                hint: null,
-                hotspots: [],
-                choices: [
-                    { label: 'Atterrir sur la piste enneigée', sub: 'Approche du village →', icon: '🛬', primary: true, next: 'intro_3' }
-                ]
-            },
-            intro_3: {
-                tag: 'Prologue • Étape 3 / 4',
-                hudLocation: 'Piste d’atterrissage enneigée',
-                title: 'Trois motos-neiges au sol',
-                description: 'À la sortie de l’avion, trois motos-neiges attendent nos trois explorateurs pour rejoindre le village.',
-                image: MEDIA_FILES.visuel_3_arrivee,
-                hint: null,
-                hotspots: [],
-                choices: [
-                    { label: 'Enfourcher les motos-neiges', sub: 'Traverser la forêt →', icon: '🛷', primary: true, next: 'intro_4' }
-                ]
-            },
-            intro_4: {
-                tag: 'Prologue • Étape 4 / 4',
-                hudLocation: 'Forêt enneigée',
-                title: 'Les lumières du village au loin',
-                description: 'Les trois héros s’enfoncent dans la forêt sous la neige. Devant eux brillent les lumières de la Place Centrale du village.',
-                image: MEDIA_FILES.visuel_4_foret,
-                hint: null,
-                hotspots: [],
-                choices: [
-                    { label: 'Arriver sur la Place Centrale', sub: 'Début de l’exploration →', icon: '🎄', primary: true, next: 'place_centrale' }
-                ]
-            },
-            place_centrale: {
-                tag: 'Carrefour 1 • Village Bas',
-                hudLocation: 'Place Centrale',
-                title: 'Le Grand Sapin & le Panneau Enneigé',
-                description: 'Vous êtes arrêtés près du sapin de la Place Centrale. Un panneau d’information incliné montre la carte du village, mais le haut est recouvert de neige fraîche !',
-                image: MEDIA_FILES.visuel_5_place,
-                hint: 'Cliquez sur la loupe dorée pour inspecter le panneau de la carte !',
-                hotspots: [
-                    {
-                        x: '76%',
-                        y: '72%',
-                        label: 'Zoomer sur le panneau de la carte',
-                        action: () => openSnowMapZoom()
-                    }
-                ],
-                choices: [
-                    { label: 'Aller à l’Auberge du Sapin', sub: 'À gauche de la place', icon: '🏠', primary: false, next: 'auberge_sapin' },
-                    { label: 'Explorer le Marché de Noël', sub: 'Vers les chalets illuminés', icon: '🎪', primary: false, next: 'marche_noel' },
-                    {
-                        label: 'Prendre la route vers le Vieux Pont',
-                        sub: '🎬 Vidéo trajet moto-neige',
-                        icon: '🌉',
-                        primary: true,
-                        transition: {
-                            title: 'En route vers le Carrefour du Vieux Pont !',
-                            video: MEDIA_FILES.video_motoneige_pont,
-                            next: 'vieux_pont'
-                        }
-                    }
-                ]
-            },
-            auberge_sapin: {
-                tag: 'Lieu 2 • Secteur Village',
-                hudLocation: 'Auberge du Sapin',
-                title: 'Retrouvailles à l’Auberge !',
-                description: 'Vous retrouvez un premier membre de la famille à l’Auberge du Sapin ! Votre équipe compte désormais 4 personnes.',
-                image: MEDIA_FILES.visuel_8_auberge,
-                onEnter: () => unlockMember(4),
-                hint: 'Inspectez le comptoir pour récupérer un indice.',
-                hotspots: [
-                    {
-                        x: '55%',
-                        y: '65%',
-                        label: 'Zoomer sur le pass oublié',
-                        action: () => {
-                            addClue('indice_pass', 'Pass Téléphérique', 'Permettra d’accéder au Refuge d’Altitude plus tard.', '🎫');
-                        }
-                    }
-                ],
-                choices: [
-                    { label: 'Retourner sur la Place Centrale', sub: 'Carrefour principal', icon: '🎄', primary: true, next: 'place_centrale' },
-                    { label: 'Rejoindre le Marché de Noël', sub: 'Par la ruelle', icon: '🎪', primary: false, next: 'marche_noel' }
-                ]
-            },
-            marche_noel: {
-                tag: 'Lieu 3 • Secteur Village',
-                hudLocation: 'Marché de Noël',
-                title: 'Les Chalets du Marché',
-                description: 'Un autre membre de la famille vous attend près des chalets du Marché de Noël !',
-                image: MEDIA_FILES.visuel_9_marche,
-                onEnter: () => unlockMember(5),
-                hint: 'Zoomez derrière les chalets pour repérer le passage secret.',
-                hotspots: [
-                    {
-                        x: '82%',
-                        y: '58%',
-                        label: 'Inspecter la paroi rocheuse',
-                        action: () => {
-                            addClue('indice_grotte', 'Raccourci : Grotte de Glace', 'Tunnel secret reliant le Marché de Noël au Vieux Pont.', '❄️');
-                            renderScene('marche_noel');
-                        }
-                    }
-                ],
-                choices: [
-                    { label: 'Retourner sur la Place Centrale', sub: 'Carrefour principal', icon: '🎄', primary: true, next: 'place_centrale' },
-                    {
-                        label: 'Raccourci : Grotte de Glace',
-                        sub: '🎬 Passage secret vers le Vieux Pont',
-                        icon: '❄️',
-                        requiresClue: 'indice_grotte',
-                        lockedHint: 'Zoomez sur la roche pour découvrir ce passage secret !',
-                        primary: false,
-                        transition: {
-                            title: 'Traversée de la Grotte de Glace !',
-                            video: MEDIA_FILES.video_grotte_glace,
-                            next: 'vieux_pont'
-                        }
-                    }
-                ]
-            },
-            vieux_pont: {
-                tag: 'Carrefour 2 • Fin Démo Acte 1',
-                hudLocation: 'Carrefour du Vieux Pont',
-                title: 'Arrivée au Carrefour du Vieux Pont',
-                description: 'Vous avez atteint le Carrefour du Vieux Pont ! D’ici partent les voies vers le Chalet des Bûcherons, l’Hypertube, le Téléphérique et l’Héliport.',
-                image: MEDIA_FILES.visuel_10_vieux_pont,
-                hint: null,
-                hotspots: [],
-                choices: [
-                    { label: 'Revenir sur la Place Centrale', sub: 'Explorer le village bas', icon: '⬅️', primary: false, next: 'place_centrale' },
-                    { label: 'Recommencer depuis le début', sub: 'Rejouer le prologue', icon: '🔄', primary: true, action: () => resetGame() }
-                ]
-            }
-        };
-
-        /* ============================================================================
-           7. ZOOM SUR LE PANNEAU ENNEIGÉ AVEC LOUPE INTERACTIVE AU SURVOL
-           ============================================================================ */
-        function openSnowMapZoom() {
-            const modal = document.getElementById('zoom-modal');
-            const title = document.getElementById('zoom-title');
-            const content = document.getElementById('zoom-content');
-
-            title.textContent = 'Panneau d’information — Survolez les points pour zoomer';
-
-            content.innerHTML = `
-                <p class="text-sm text-slate-200 text-center">
-                    ${gameState.mapSnowCleared 
-                        ? 'La neige est balayée ! <strong>Survolez les points lumineux</strong> sur la carte pour zoomer sur chaque lieu et afficher son nom en grand.' 
-                        : 'Le haut du panneau est recouvert de neige fraîche. Balayez-la pour révéler les sommets, ou survolez déjà les points du village bas !'}
-                </p>
-                <div class="w-full">
-                    ${buildInteractiveMapHTML('zoompanel')}
-                </div>
-                <div class="flex flex-wrap justify-center gap-3">
-                    ${!gameState.mapSnowCleared ? `
-                        <button onclick="clearSnowOnPanel()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg transition">
-                            🧤 Balayer la neige en haut de la carte
-                        </button>
-                    ` : `
-                        <button onclick="addClue('indice_carte_complete', 'Carte complète du village', 'Les 12 lieux sont dévoilés et zoomables depuis le bouton Carte.', '🗺️'); closeZoomModal();" 
-                            class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg transition">
-                            ✓ Enregistrer la carte complète
-                        </button>
-                    `}
-                </div>
-            `;
-            modal.classList.remove('hidden');
-        }
-
-        function clearSnowOnPanel() {
-            gameState.mapSnowCleared = true;
-            playChime();
-            showToast('Neige balayée !', 'Survolez maintenant les 12 lieux pour zoomer dessus !', '🗺️');
-            openSnowMapZoom();
-        }
-
-        function closeZoomModal() {
-            document.getElementById('zoom-modal').classList.add('hidden');
-        }
-
-        /* ============================================================================
-           8. MODALES CARTE & INVENTAIRE
-           ============================================================================ */
-        function toggleMapModal() {
-            const modal = document.getElementById('map-modal');
-            if (modal.classList.contains('hidden')) {
-                document.getElementById('modal-map-wrapper').innerHTML = buildInteractiveMapHTML('modalmap');
-                document.getElementById('map-subtitle').textContent = gameState.mapSnowCleared
-                    ? 'Survolez les pastilles dorées pour zoomer sur chaque lieu et cliquer dessus !'
-                    : 'Haut de la carte enneigé : balayez la neige sur le panneau de la Place Centrale.';
-                modal.classList.remove('hidden');
-            } else {
-                modal.classList.add('hidden');
-            }
-        }
-
-        function toggleInventoryModal() {
-            const modal = document.getElementById('inventory-modal');
-            const list = document.getElementById('inventory-list');
-            if (modal.classList.contains('hidden')) {
-                list.innerHTML = gameState.clues.length === 0
-                    ? `<p class="text-slate-400 text-sm text-center py-6">Aucun indice récolté pour l’instant.</p>`
-                    : gameState.clues.map(c => `
-                        <div class="flex items-start gap-3 bg-slate-800/90 border border-amber-400/30 p-3.5 rounded-2xl">
-                            <span class="text-2xl">${c.icon}</span>
-                            <div>
-                                <h4 class="font-bold text-amber-300 text-sm">${c.title}</h4>
-                                <p class="text-xs text-slate-300 mt-0.5">${c.desc}</p>
-                            </div>
-                        </div>
-                    `).join('');
-                modal.classList.remove('hidden');
-            } else {
-                modal.classList.add('hidden');
-            }
-        }
-
-        /* ============================================================================
-           9. GESTION DES VIDÉOS DE TRANSITION
-           ============================================================================ */
-        function playTransition(config) {
-            const overlay = document.getElementById('transition-overlay');
-            const video = document.getElementById('transition-video');
-            const fallback = document.getElementById('video-fallback-msg');
-
-            document.getElementById('transition-title').textContent = config.title;
-            document.getElementById('missing-video-path').textContent = config.video;
-            fallback.classList.add('hidden');
-            video.classList.remove('hidden');
-
-            video.src = config.video;
-            overlay.classList.remove('hidden');
-            video.play().catch(() => {});
-
-            gameState.transitionCallback = () => {
-                video.pause();
-                overlay.classList.add('hidden');
-                renderScene(config.next);
-            };
-        }
-
-        function handleVideoFallback() {
-            document.getElementById('transition-video').classList.add('hidden');
-            document.getElementById('video-fallback-msg').classList.remove('hidden');
-            gameState.transitionTimer = setTimeout(finishTransitionNow, 2500);
-        }
-
-        function finishTransitionNow() {
-            if (gameState.transitionTimer) clearTimeout(gameState.transitionTimer);
-            if (gameState.transitionCallback) {
-                const cb = gameState.transitionCallback;
-                gameState.transitionCallback = null;
-                cb();
-            }
-        }
-
-        /* ============================================================================
-           10. RENDU DES SCÈNES
-           ============================================================================ */
-        function handleImageFallback(img) {
-            img.classList.add('hidden');
-            document.getElementById('missing-image-banner').classList.remove('hidden');
-            document.getElementById('missing-image-path').textContent = img.getAttribute('src');
-        }
-
-        function renderScene(sceneId) {
-            const scene = scenes[sceneId];
-            if (!scene) return;
-            gameState.currentScene = sceneId;
-
-            if (scene.onEnter) scene.onEnter();
-
-            document.getElementById('hud-location').textContent = scene.hudLocation;
-            document.getElementById('chapter-tag').textContent = scene.tag;
-            document.getElementById('scene-title').textContent = scene.title;
-            document.getElementById('scene-description').innerHTML = scene.description;
-
-            const img = document.getElementById('scene-image');
-            document.getElementById('missing-image-banner').classList.add('hidden');
-            img.classList.remove('hidden', 'scene-fade');
-            void img.offsetWidth;
-            img.classList.add('scene-fade');
-            img.src = scene.image;
-
-            const hintBanner = document.getElementById('scene-hint-banner');
-            if (scene.hint) {
-                document.getElementById('scene-hint-text').textContent = scene.hint;
-                hintBanner.classList.remove('hidden');
-            } else {
-                hintBanner.classList.add('hidden');
-            }
-
-            const hotspotsLayer = document.getElementById('hotspots-layer');
-            hotspotsLayer.innerHTML = (scene.hotspots || []).map((spot, idx) => `
-                <button onclick="scenes['${sceneId}'].hotspots[${idx}].action()"
-                    style="left: ${spot.x}; top: ${spot.y};"
-                    class="pointer-events-auto -translate-x-1/2 -translate-y-1/2 absolute flex items-center gap-2">
-                    <span class="relative flex h-11 w-11 items-center justify-center">
-                        <span class="hotspot-pulse absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-9 w-9 bg-amber-400 text-slate-950 items-center justify-center font-bold shadow-lg border-2 border-white">🔍</span>
-                    </span>
-                    <span class="hidden sm:inline-block bg-slate-950/90 text-amber-200 text-xs font-semibold px-2.5 py-1 rounded-lg border border-amber-400/40 shadow-md">
-                        ${spot.label}
-                    </span>
-                </button>
-            `).join('');
-
-            const choicesContainer = document.getElementById('choices-container');
-            choicesContainer.innerHTML = scene.choices.map((choice, idx) => {
-                const isLocked = choice.requiresClue && !hasClue(choice.requiresClue);
-                if (isLocked) {
-                    return `
-                        <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-800/40 border border-slate-700/60 opacity-65 cursor-not-allowed">
-                            <span class="text-2xl">🔒</span>
-                            <div class="text-left">
-                                <div class="font-bold text-sm text-slate-400">${choice.label}</div>
-                                <div class="text-xs text-amber-400/80">${choice.lockedHint}</div>
-                            </div>
-                        </div>
-                    `;
-                }
-                const btnStyle = choice.primary
-                    ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 border-amber-300'
-                    : 'bg-slate-800 hover:bg-slate-700 text-white border-slate-600';
-
-                return `
-                    <button onclick="handleChoice('${sceneId}', ${idx})"
-                        class="flex items-center gap-3 p-3.5 rounded-2xl border ${btnStyle} shadow-md transition text-left">
-                        <span class="text-2xl">${choice.icon}</span>
-                        <div>
-                            <div class="font-bold text-sm sm:text-base leading-tight">${choice.label}</div>
-                            <div class="text-xs opacity-80 mt-0.5">${choice.sub}</div>
-                        </div>
-                    </button>
-                `;
-            }).join('');
-
-            updateHUD();
-        }
-
-        function handleChoice(sceneId, idx) {
-            const choice = scenes[sceneId].choices[idx];
-            if (choice.action) return choice.action();
-            if (choice.transition) return playTransition(choice.transition);
-            if (choice.next) renderScene(choice.next);
-        }
-
-        function updateHUD() {
-            document.getElementById('family-count').textContent = `${getFoundCount()} / 11`;
-            document.getElementById('clue-badge').textContent = gameState.clues.length;
-            document.getElementById('family-avatars').innerHTML = gameState.members.map(m => `
-                <div title="${m.found ? m.name : 'Membre à retrouver'}"
-                    style="background-color: ${m.found ? m.color : '#1e293b'};"
-                    class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 ${m.found ? 'border-white text-slate-950' : 'border-slate-600 text-slate-500'} flex items-center justify-center text-[10px] font-bold">
-                    ${m.found ? m.id : '?'}
-                </div>
-            `).join('');
-        }
-
-        function showToast(title, desc, icon = '✨') {
-            const toast = document.getElementById('toast-notification');
-            document.getElementById('toast-title').textContent = title;
-            document.getElementById('toast-desc').textContent = desc;
-            document.getElementById('toast-icon').textContent = icon;
-            toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3600);
-        }
-
-        function resetGame() {
-            gameState.mapSnowCleared = false;
-            gameState.clues = [];
-            gameState.members.forEach(m => { m.found = m.id <= 3; });
-            renderScene('intro_1');
-        }
-
-        window.onload = () => {
-            const container = document.getElementById('snow-container');
-            for (let i = 0; i < 20; i++) {
-                const flake = document.createElement('div');
-                flake.className = 'snowflake';
-                flake.textContent = '❄';
-                flake.style.left = Math.random() * 100 + 'vw';
-                flake.style.fontSize = (Math.random() * 10 + 8) + 'px';
-                flake.style.opacity = Math.random() * 0.4 + 0.15;
-                flake.style.animationDuration = (Math.random() * 8 + 7) + 's';
-                container.appendChild(flake);
-            }
-            renderScene('intro_1');
-        };
-    </script>
+  // Lancement du jeu
+  renderScene('intro_bureau');
+</script>
 </body>
 </html>
