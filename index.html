@@ -47,6 +47,11 @@
             from { opacity: 0; transform: scale(1.02); }
             to { opacity: 1; transform: scale(1); }
         }
+        /* Loupe circulaire dynamique sur la carte */
+        .map-loupe-lens {
+            box-shadow: 0 0 0 4px #fbbf24, 0 0 28px rgba(251, 191, 36, 0.75), inset 0 0 18px rgba(0, 0, 0, 0.45);
+            transition: transform 0.15s ease-out;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-[#070d1f] via-[#0f1c3f] to-[#16254c]">
@@ -102,7 +107,7 @@
         <div class="relative w-full aspect-video max-h-[560px] rounded-3xl overflow-hidden border-2 border-amber-400/30 shadow-2xl bg-slate-950">
             <img id="scene-image" src="" alt="Visuel de la scène" class="w-full h-full object-cover scene-fade" onerror="handleImageFallback(this)">
             
-            <!-- Message de secours si l'image n'est pas encore déposée dans le dossier images/ -->
+            <!-- Message de secours si l'image n'est pas encore déposée -->
             <div id="missing-image-banner" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center">
                 <span class="text-4xl mb-2">🖼️</span>
                 <p class="text-amber-300 font-bold text-lg">Fichier image attendu :</p>
@@ -134,9 +139,9 @@
         </div>
     </main>
 
-    <!-- MODALE ZOOM -->
+    <!-- MODALE ZOOM (DÉTAILS & PANNEAU DE CARTE) -->
     <div id="zoom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-        <div class="bg-slate-900 border-2 border-amber-400/50 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl flex flex-col">
+        <div class="bg-slate-900 border-2 border-amber-400/50 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col">
             <div class="flex items-center justify-between px-5 py-3.5 bg-slate-800/90 border-b border-slate-700">
                 <div class="flex items-center gap-2">
                     <span class="text-xl">🔍</span>
@@ -148,18 +153,18 @@
         </div>
     </div>
 
-    <!-- MODALE CARTE -->
+    <!-- MODALE CARTE INTERACTIVE AVEC LOUPE AU SURVOL -->
     <div id="map-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
         <div class="bg-slate-900 border-2 border-amber-400/50 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl">
             <div class="flex items-center justify-between px-5 py-3.5 bg-slate-800/90 border-b border-slate-700">
                 <div>
-                    <h3 class="font-bold text-lg text-amber-300">🗺️ Carte du Village de Noël</h3>
+                    <h3 class="font-bold text-lg text-amber-300">🗺️ Carte Interactive du Village</h3>
                     <p id="map-subtitle" class="text-xs text-slate-300"></p>
                 </div>
                 <button onclick="toggleMapModal()" class="w-8 h-8 rounded-full bg-slate-700 hover:bg-red-600 text-white flex items-center justify-center font-bold transition">✕</button>
             </div>
-            <div class="p-4 bg-slate-950 relative">
-                <img id="modal-map-image" src="" alt="Carte du village" class="w-full aspect-video object-cover rounded-2xl border-2 border-amber-500/40">
+            <div id="modal-map-wrapper" class="p-4 bg-slate-950 relative">
+                <!-- Conteneur injecté dynamiquement avec la loupe -->
             </div>
         </div>
     </div>
@@ -208,7 +213,7 @@
 
     <script>
         /* ============================================================================
-           CONFIGURATION DES FICHIERS MÉDIAS (DOSSIERS images/ ET videos/)
+           1. CONFIGURATION DES FICHIERS MÉDIAS (DOSSIERS images/ ET videos/)
            ============================================================================ */
         const MEDIA_FILES = {
             visuel_1_bureau:        'images/01_bureau_mission.jpg',
@@ -226,7 +231,25 @@
         };
 
         /* ============================================================================
-           AUDIO SYNTHÉTISÉ
+           2. COORDONNÉES DES 12 ZONES DE LA CARTE POUR LA LOUPE AU SURVOL
+           ============================================================================ */
+        const MAP_ZONES = [
+            { id: 'place_centrale', name: 'Place Centrale',        zoneNum: 'Zone 1',  x: 24, y: 78, targetScene: 'place_centrale' },
+            { id: 'auberge_sapin',  name: 'Auberge du Sapin',      zoneNum: 'Zone 2',  x: 18, y: 65, targetScene: 'auberge_sapin' },
+            { id: 'marche_noel',    name: 'Marché de Noël',        zoneNum: 'Zone 3',  x: 42, y: 76, targetScene: 'marche_noel' },
+            { id: 'forgeron',       name: 'Atelier du Forgeron',   zoneNum: 'Zone 4',  x: 78, y: 72, targetScene: null },
+            { id: 'vieux_pont',     name: 'Vieux Pont',            zoneNum: 'Zone 5',  x: 35, y: 58, targetScene: 'vieux_pont' },
+            { id: 'bucherons',      name: 'Chalet des Bûcherons',  zoneNum: 'Zone 6',  x: 43, y: 47, targetScene: null },
+            { id: 'embarcadere',    name: 'Embarcadère Gelé',      zoneNum: 'Zone 7',  x: 63, y: 51, targetScene: null },
+            { id: 'rennes',         name: 'Clairière aux Rennes',  zoneNum: 'Zone 8',  x: 82, y: 49, targetScene: null },
+            { id: 'telepherique',   name: 'Gare du Téléphérique',  zoneNum: 'Zone 9',  x: 23, y: 41, targetScene: null },
+            { id: 'refuge',         name: 'Refuge d’Altitude',     zoneNum: 'Zone 10', x: 35, y: 23, targetScene: null },
+            { id: 'heliport',       name: 'Héliport des Glaces',   zoneNum: 'Zone 11', x: 55, y: 22, targetScene: null },
+            { id: 'pere_noel',      name: 'Chalet du Père Noël',   zoneNum: 'Objectif',x: 75, y: 25, targetScene: null }
+        ];
+
+        /* ============================================================================
+           3. AUDIO SYNTHÉTISÉ
            ============================================================================ */
         let audioEnabled = true;
         let audioCtx = null;
@@ -256,7 +279,7 @@
         }
 
         /* ============================================================================
-           ÉTAT DU JEU
+           4. ÉTAT DU JEU
            ============================================================================ */
         const gameState = {
             currentScene: 'intro_1',
@@ -307,7 +330,117 @@
         }
 
         /* ============================================================================
-           SCÈNES DU JEU
+           5. COMPOSANT INTERACTIF : CARTE AVEC LOUPE CIRCULAIRE AU SURVOL
+           ============================================================================ */
+        function buildInteractiveMapHTML(containerPrefix) {
+            const imgSrc = gameState.mapSnowCleared ? MEDIA_FILES.visuel_7_carte_complete : MEDIA_FILES.visuel_6_carte_neige;
+            const visibleZones = gameState.mapSnowCleared
+                ? MAP_ZONES
+                : MAP_ZONES.filter(z => z.y > 32); // Masque les zones sous la neige tant que non balayée
+
+            return `
+                <div id="${containerPrefix}-stage" class="relative w-full aspect-video rounded-2xl overflow-hidden border-2 border-amber-500/50 bg-slate-950 select-none">
+                    <!-- Image de fond de la carte -->
+                    <img src="${imgSrc}" alt="Carte du village" class="w-full h-full object-cover pointer-events-none">
+
+                    <!-- Pastilles interactives sur chaque zone -->
+                    ${visibleZones.map((zone, idx) => `
+                        <button type="button"
+                            onmouseenter="activateMapLoupe('${containerPrefix}', '${zone.id}')"
+                            onmouseleave="hideMapLoupe('${containerPrefix}')"
+                            onclick="handleMapZoneClick('${zone.id}')"
+                            style="left: ${zone.x}%; top: ${zone.y}%;"
+                            class="-translate-x-1/2 -translate-y-1/2 absolute group z-10 p-3 focus:outline-none">
+                            <span class="relative flex h-6 w-6 items-center justify-center">
+                                <span class="hotspot-pulse absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-400 border-2 border-slate-950 shadow"></span>
+                            </span>
+                        </button>
+                    `).join('')}
+
+                    <!-- CERCLE LOUPE DYNAMIQUE + GRAND NOM DE ZONE AU SURVOL -->
+                    <div id="${containerPrefix}-loupe-wrapper" class="hidden pointer-events-none absolute inset-0 z-20">
+                        <!-- Bandeau titre géant en haut -->
+                        <div id="${containerPrefix}-loupe-banner" class="absolute top-3 left-1/2 -translate-x-1/2 flex flex-col items-center z-30">
+                            <div class="px-5 py-1.5 rounded-2xl bg-slate-950/90 border-2 border-amber-400 shadow-2xl text-center backdrop-blur-md">
+                                <div id="${containerPrefix}-loupe-title" class="font-display text-xl sm:text-3xl font-bold text-amber-300 tracking-wide uppercase drop-shadow">
+                                    AUBERGE DU SAPIN
+                                </div>
+                                <div id="${containerPrefix}-loupe-sub" class="text-[11px] sm:text-xs font-semibold text-white/90 bg-amber-500/20 px-2.5 py-0.5 rounded-full inline-block mt-0.5">
+                                    Zone 2 • Cliquer pour explorer
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lentille circulaire zoomant dans l'image -->
+                        <div id="${containerPrefix}-loupe-lens"
+                            style="width: 210px; height: 210px; background-image: url('${imgSrc}'); background-size: 240% 240%; background-repeat: no-repeat;"
+                            class="map-loupe-lens -translate-x-1/2 -translate-y-1/2 absolute rounded-full bg-slate-900">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function activateMapLoupe(prefix, zoneId) {
+            const zone = MAP_ZONES.find(z => z.id === zoneId);
+            if (!zone) return;
+
+            const wrapper = document.getElementById(`${prefix}-loupe-wrapper`);
+            const lens = document.getElementById(`${prefix}-loupe-lens`);
+            const title = document.getElementById(`${prefix}-loupe-title`);
+            const sub = document.getElementById(`${prefix}-loupe-sub`);
+
+            if (!wrapper || !lens) return;
+
+            title.textContent = zone.name;
+            if (zone.targetScene) {
+                sub.textContent = `${zone.zoneNum} • Cliquer pour s'y rendre`;
+                sub.className = 'text-[11px] sm:text-xs font-bold text-slate-950 bg-amber-400 px-3 py-0.5 rounded-full inline-block mt-1';
+            } else {
+                sub.textContent = `${zone.zoneNum} • Secteur Haute Montagne (Acte 2)`;
+                sub.className = 'text-[11px] sm:text-xs font-semibold text-amber-200 bg-slate-800 px-3 py-0.5 rounded-full inline-block mt-1';
+            }
+
+            // Positionne la lentille légèrement décalée vers le haut pour ne pas masquer le curseur
+            const lensX = Math.min(Math.max(zone.x, 18), 82);
+            const lensY = Math.min(Math.max(zone.y - 12, 24), 78);
+
+            lens.style.left = `${lensX}%`;
+            lens.style.top = `${lensY}%`;
+            lens.style.backgroundPosition = `${zone.x}% ${zone.y}%`;
+
+            wrapper.classList.remove('hidden');
+        }
+
+        function hideMapLoupe(prefix) {
+            const wrapper = document.getElementById(`${prefix}-loupe-wrapper`);
+            if (wrapper) wrapper.classList.add('hidden');
+        }
+
+        function handleMapZoneClick(zoneId) {
+            const zone = MAP_ZONES.find(z => z.id === zoneId);
+            if (!zone) return;
+
+            if (zone.targetScene) {
+                closeZoomModal();
+                document.getElementById('map-modal').classList.add('hidden');
+                if (zone.targetScene === 'vieux_pont' && gameState.currentScene !== 'vieux_pont') {
+                    playTransition({
+                        title: 'Cap vers le Carrefour du Vieux Pont !',
+                        video: MEDIA_FILES.video_motoneige_pont,
+                        next: 'vieux_pont'
+                    });
+                } else {
+                    renderScene(zone.targetScene);
+                }
+            } else {
+                showToast(zone.name, 'Ce secteur sera accessible après le Carrefour du Vieux Pont !', '🏔️');
+            }
+        }
+
+        /* ============================================================================
+           6. SCÈNES DU JEU
            ============================================================================ */
         const scenes = {
             intro_1: {
@@ -364,7 +497,7 @@
                 title: 'Le Grand Sapin & le Panneau Enneigé',
                 description: 'Vous êtes arrêtés près du sapin de la Place Centrale. Un panneau d’information incliné montre la carte du village, mais le haut est recouvert de neige fraîche !',
                 image: MEDIA_FILES.visuel_5_place,
-                hint: 'Cliquez sur les loupes dorées pour zoomer sur le panneau de la carte !',
+                hint: 'Cliquez sur la loupe dorée pour inspecter le panneau de la carte !',
                 hotspots: [
                     {
                         x: '76%',
@@ -464,35 +597,36 @@
         };
 
         /* ============================================================================
-           ZOOM SUR LE PANNEAU ENNEIGÉ (BASCULE VISUEL 6 -> VISUEL 7)
+           7. ZOOM SUR LE PANNEAU ENNEIGÉ AVEC LOUPE INTERACTIVE AU SURVOL
            ============================================================================ */
         function openSnowMapZoom() {
             const modal = document.getElementById('zoom-modal');
             const title = document.getElementById('zoom-title');
             const content = document.getElementById('zoom-content');
 
-            title.textContent = 'Panneau d’information — Carte du Village';
-            const imgSrc = gameState.mapSnowCleared ? MEDIA_FILES.visuel_7_carte_complete : MEDIA_FILES.visuel_6_carte_neige;
+            title.textContent = 'Panneau d’information — Survolez les points pour zoomer';
 
             content.innerHTML = `
                 <p class="text-sm text-slate-200 text-center">
                     ${gameState.mapSnowCleared 
-                        ? 'La neige est balayée ! Tous les noms des 12 lieux jusqu’au Chalet du Père Noël sont maintenant lisibles.' 
-                        : 'Le haut du panneau est recouvert de neige fraîche. Balayez-la pour découvrir la suite de la carte !'}
+                        ? 'La neige est balayée ! <strong>Survolez les points lumineux</strong> sur la carte pour zoomer sur chaque lieu et afficher son nom en grand.' 
+                        : 'Le haut du panneau est recouvert de neige fraîche. Balayez-la pour révéler les sommets, ou survolez déjà les points du village bas !'}
                 </p>
-                <div class="relative w-full aspect-video rounded-2xl overflow-hidden border-2 border-amber-500/50 bg-slate-950">
-                    <img src="${imgSrc}" alt="Carte zoomée" class="w-full h-full object-cover">
+                <div class="w-full">
+                    ${buildInteractiveMapHTML('zoompanel')}
                 </div>
-                ${!gameState.mapSnowCleared ? `
-                    <button onclick="clearSnowOnPanel()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg transition">
-                        🧤 Balayer la neige en haut de la carte
-                    </button>
-                ` : `
-                    <button onclick="addClue('indice_carte_complete', 'Carte complète du village', 'Les 12 lieux (Refuge d’Altitude, Héliport des Glaces, Chalet du Père Noël...) sont dévoilés.', '🗺️'); closeZoomModal();" 
-                        class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg transition">
-                        ✓ Enregistrer la carte complète
-                    </button>
-                `}
+                <div class="flex flex-wrap justify-center gap-3">
+                    ${!gameState.mapSnowCleared ? `
+                        <button onclick="clearSnowOnPanel()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg transition">
+                            🧤 Balayer la neige en haut de la carte
+                        </button>
+                    ` : `
+                        <button onclick="addClue('indice_carte_complete', 'Carte complète du village', 'Les 12 lieux sont dévoilés et zoomables depuis le bouton Carte.', '🗺️'); closeZoomModal();" 
+                            class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg transition">
+                            ✓ Enregistrer la carte complète
+                        </button>
+                    `}
+                </div>
             `;
             modal.classList.remove('hidden');
         }
@@ -500,7 +634,7 @@
         function clearSnowOnPanel() {
             gameState.mapSnowCleared = true;
             playChime();
-            showToast('Neige balayée !', 'Le haut de la carte est désormais visible !', '🗺️');
+            showToast('Neige balayée !', 'Survolez maintenant les 12 lieux pour zoomer dessus !', '🗺️');
             openSnowMapZoom();
         }
 
@@ -509,17 +643,15 @@
         }
 
         /* ============================================================================
-           MODALES CARTE & INVENTAIRE
+           8. MODALES CARTE & INVENTAIRE
            ============================================================================ */
         function toggleMapModal() {
             const modal = document.getElementById('map-modal');
             if (modal.classList.contains('hidden')) {
-                document.getElementById('modal-map-image').src = gameState.mapSnowCleared
-                    ? MEDIA_FILES.visuel_7_carte_complete
-                    : MEDIA_FILES.visuel_6_carte_neige;
+                document.getElementById('modal-map-wrapper').innerHTML = buildInteractiveMapHTML('modalmap');
                 document.getElementById('map-subtitle').textContent = gameState.mapSnowCleared
-                    ? 'Carte complète débloquée !'
-                    : 'Haut de la carte enneigé : inspectez le panneau sur la Place Centrale.';
+                    ? 'Survolez les pastilles dorées pour zoomer sur chaque lieu et cliquer dessus !'
+                    : 'Haut de la carte enneigé : balayez la neige sur le panneau de la Place Centrale.';
                 modal.classList.remove('hidden');
             } else {
                 modal.classList.add('hidden');
@@ -548,7 +680,7 @@
         }
 
         /* ============================================================================
-           GESTION DES VIDÉOS DE TRANSITION
+           9. GESTION DES VIDÉOS DE TRANSITION
            ============================================================================ */
         function playTransition(config) {
             const overlay = document.getElementById('transition-overlay');
@@ -587,7 +719,7 @@
         }
 
         /* ============================================================================
-           RENDU DES SCÈNES
+           10. RENDU DES SCÈNES
            ============================================================================ */
         function handleImageFallback(img) {
             img.classList.add('hidden');
