@@ -152,19 +152,19 @@
     #clue-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(5, 10, 20, 0.92);
+      background: rgba(5, 10, 20, 0.94);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 25;
-      padding: 18px;
+      padding: 14px;
     }
     #clue-overlay.active { display: flex; }
     #clue-card {
-      max-width: 900px;
-      width: 92%;
-      max-height: 92%;
+      max-width: 1040px;
+      width: 96%;
+      max-height: 95%;
       background: #131e32;
       border: 3px solid #fbbf24;
       border-radius: 14px;
@@ -174,12 +174,13 @@
     }
     #clue-img {
       width: 100%;
-      max-height: 270px;
-      object-fit: cover;
+      max-height: 58vh;
+      object-fit: contain;
+      background: #050a14;
       display: block;
     }
     #clue-body {
-      padding: 14px 18px;
+      padding: 12px 18px;
       color: #fde68a;
       display: flex;
       flex-direction: column;
@@ -188,9 +189,9 @@
     }
     #clue-text {
       font-size: 1rem;
-      font-weight: 600;
-      color: #f8fafc;
-      line-height: 1.45;
+      font-weight: 700;
+      color: #fbbf24;
+      line-height: 1.4;
     }
     #clue-extra {
       display: none;
@@ -214,7 +215,7 @@
       font-weight: 600;
     }
 
-    /* Programme de combinaison des 4 chiffres */
+    /* Programme de combinaison */
     .combo-panel {
       background: rgba(15, 23, 42, 0.95);
       border: 1px solid #fbbf24;
@@ -292,7 +293,7 @@
     #combo-log {
       font-size: 0.86rem;
       color: #cbd5e1;
-      max-height: 70px;
+      max-height: 64px;
       overflow-y: auto;
       background: rgba(5, 10, 20, 0.75);
       padding: 6px 10px;
@@ -783,7 +784,7 @@
       </div>
     </div>
 
-    <!-- Roue des défis (6 personnages au Marché de Noël / 11 visages dans les 4 autres lieux) -->
+    <!-- Roue des défis -->
     <div id="wheel-overlay">
       <div id="wheel-modal">
         <button id="close-wheel-btn" onclick="closeChallengeWheel()">✕ Fermer</button>
@@ -877,14 +878,10 @@
     { id: 'celine', name: 'Céline', img: 'images/celine.jpeg', color: '#6d28d9' }
   ];
 
-  // Les 4 chiffres gravés sur les chalets (1, 2, 2, 5)
   const CHALET_DIGITS = ['1', '2', '2', '5'];
   const CORRECT_COMBINATION = '1225';
 
-  // Roue 6 personnages : uniquement au Marché de Noël
   const WHEEL_6_SCENES = new Set(['marche_noel']);
-
-  // Roue 11 visages : Gare du Téléphérique, Chalet des Bûcherons, Embarcadère Gelé, Atelier du Forgeron
   const WHEEL_11_SCENES = new Set([
     'gare_telepherique',
     'chalet_bucherons',
@@ -903,7 +900,6 @@
     "🛷 Raconte en 3 phrases improvisées comment tu as échappé au Yéti de l'Auberge du Sapin !"
   ];
 
-  // Définition des 12 zones de la carte (coordonnées en % + voisins accessibles)
   const MAP_ZONES = [
     {
       id: 'place_centrale',
@@ -991,7 +987,6 @@
     }
   ];
 
-  // Définition des scènes du jeu
   const SCENES = {
     intro_bureau: {
       title: 'Quartier Général — Briefing',
@@ -1164,44 +1159,44 @@
       ]
     },
 
-    /* === SCÈNE DES 4 CHALETS APRÈS VALIDATION DES 6 DÉFIS === */
+    /* === SCÈNE DES CHALETS APRÈS VALIDATION DES 6 DÉFIS (4 LOUPES) === */
     marche_chalets_liberes: {
-      title: 'Marché de Noël — Les 4 Chalets',
+      title: 'Marché de Noël — Les Chalets',
       image: 'images/09_marche_noel_chalets.jpg',
       mapZoneId: 'marche_noel',
       showHeaderMap: true,
-      text: "Les 6 défis sont validés ! La roue s'efface et laisse apparaître les 4 chalets derrière elle (chiffres 1, 2, 2 et 5 gravés en haut). Inspectez le chalet au sac cadeau, les chalets marionnettes et lutins, ou le chalet fermé à cadenas !",
+      text: "Les 6 défis sont validés ! Cliquez sur chaque loupe pour observer le chalet en grand et repérer visuellement les numéros sur les chalets : Lutin, Marionnette, Jouets et Chalets fermés.",
       hotspots: [
         {
           x: 20, y: 58,
-          tag: 'Chalet 1',
-          title: "🔍 Chalet 1 — Sac cadeau",
-          action: () => openChalet1Modal()
+          tag: 'Jouets',
+          title: "🔍 Jouets",
+          action: () => openJouetsModal()
         },
         {
           x: 42, y: 58,
-          tag: 'Chalet 2',
-          title: "🔍 Chalet 2 — Marionnettes",
-          action: () => openMarionnettesModal()
+          tag: 'Marionnette',
+          title: "🔍 Marionnette",
+          action: () => openMarionnetteModal()
         },
         {
           x: 62, y: 58,
-          tag: 'Chalet 5',
-          title: "🔍 Chalet 5 — Lutins & Cadeaux",
-          action: () => openLutinsModal()
+          tag: 'Lutin',
+          title: "🔍 Lutin",
+          action: () => openLutinModal()
         },
         {
           x: 82, y: 58,
-          tag: 'Cadenas',
-          title: "🔍 Chalet fermé — Cadenas",
-          action: () => openChalet2Modal()
+          tag: 'Chalets fermés',
+          title: "🔍 Chalets fermés",
+          action: () => openChaletsFermesModal()
         }
       ],
       choices: [
-        { label: "🎁 Chalet 1 (Sac cadeau)", style: 'door-btn', action: () => openChalet1Modal() },
-        { label: "🎭 Chalet 2 (Marionnettes)", style: 'secondary', action: () => openMarionnettesModal() },
-        { label: "🧝 Chalet 5 (Lutins cadeaux)", style: 'secondary', action: () => openLutinsModal() },
-        { label: "🔓 Essayer de trouver la combinaison", style: 'door-btn', action: () => openChalet2Modal() },
+        { label: "🎁 Jouets", style: 'door-btn', action: () => openJouetsModal() },
+        { label: "🎭 Marionnette", style: 'secondary', action: () => openMarionnetteModal() },
+        { label: "🧝 Lutin", style: 'secondary', action: () => openLutinModal() },
+        { label: "🔒 Chalets fermés", style: 'door-btn', action: () => openChaletsFermesModal() },
         { label: "🎄 Retourner sur la Place Centrale", next: 'place_centrale' }
       ]
     },
@@ -1284,16 +1279,15 @@
 
   // === LOGIQUE DES DEUX ROUES & VALIDATION (MAX 6 / 1 PAR PERSONNAGE) ===
   const loadedAvatars = {};
-  let wheelRotation = 0; // en radians
+  let wheelRotation = 0;
   let isSpinning = false;
   let lastTickSlice = -1;
   let usedChallengeIndices = [];
-  let validatedByScene = {}; // { sceneId: Set(characterId) }
+  let validatedByScene = {};
   let currentDrawnCharacterId = null;
   let giftBagCollected = false;
   let audioCtx = null;
 
-  // État du programme de combinaison des 4 chiffres
   let usedDigitIndices = [];
   let enteredComboSlots = [];
   let triedCombinations = [];
@@ -1671,15 +1665,15 @@
     document.getElementById('wheel-overlay').classList.remove('active');
   }
 
-  // === BARRE DE BOUTONS DE NAVIGATION ENTRE CHALETS ===
+  // === NAVIGATION ENTRE LES 4 CHALETS (Lutin, Marionnette, Jouets, Chalets fermés) ===
   function renderChaletNavButtons(activeKey) {
     const navEl = document.getElementById('clue-nav-buttons');
     if (!navEl) return;
     const buttons = [
-      { key: 'chalet1', label: '🎁 Chalet 1 (Sac)', fn: () => openChalet1Modal() },
-      { key: 'marionnettes', label: '🎭 Chalet 2 (Marionnettes)', fn: () => openMarionnettesModal() },
-      { key: 'lutins', label: '🧝 Chalet 5 (Lutins)', fn: () => openLutinsModal() },
-      { key: 'chalet2', label: '🔒 Chalet Cadenas', fn: () => openChalet2Modal() }
+      { key: 'lutin', label: '🧝 Lutin', fn: () => openLutinModal() },
+      { key: 'marionnette', label: '🎭 Marionnette', fn: () => openMarionnetteModal() },
+      { key: 'jouets', label: '🎁 Jouets', fn: () => openJouetsModal() },
+      { key: 'fermes', label: '🔒 Chalets fermés', fn: () => openChaletsFermesModal() }
     ];
     navEl.innerHTML = '';
     buttons.forEach(b => {
@@ -1691,8 +1685,23 @@
     });
   }
 
-  // === MODALES DES CHALETS & PROGRAMME DE COMBINAISON ===
-  function openChalet1Modal() {
+  function openLutinModal() {
+    const extraEl = document.getElementById('clue-extra');
+    extraEl.innerHTML = '';
+    extraEl.classList.remove('active');
+    renderChaletNavButtons('lutin');
+    openClueModal('images/chalet_lutins.jpg', '🧝 Lutin');
+  }
+
+  function openMarionnetteModal() {
+    const extraEl = document.getElementById('clue-extra');
+    extraEl.innerHTML = '';
+    extraEl.classList.remove('active');
+    renderChaletNavButtons('marionnette');
+    openClueModal('images/chalet_marionnettes.jpg', '🎭 Marionnette');
+  }
+
+  function openJouetsModal() {
     giftBagCollected = true;
     const extraEl = document.getElementById('clue-extra');
     extraEl.innerHTML = `
@@ -1704,41 +1713,16 @@
       </div>
     `;
     extraEl.classList.add('active');
-    renderChaletNavButtons('chalet1');
-    openClueModal(
-      'images/image_chalet_1.jpg',
-      "🎁 Chalet (1) : vous récupérez le sac cadeau aux couleurs de Noël ! À l'intérieur se trouvent :"
-    );
+    renderChaletNavButtons('jouets');
+    openClueModal('images/image_chalet_1.jpg', '🎁 Jouets — Sac cadeau récupéré');
   }
 
-  function openMarionnettesModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = '';
-    extraEl.classList.remove('active');
-    renderChaletNavButtons('marionnettes');
-    openClueModal(
-      'images/chalet_marionnettes.jpg',
-      "🎭 Chalet des marionnettes : chiffre gravé au sommet = 2."
-    );
-  }
-
-  function openLutinsModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = '';
-    extraEl.classList.remove('active');
-    renderChaletNavButtons('lutins');
-    openClueModal(
-      'images/chalet_lutins.jpg',
-      "🧝 Chalet des lutins emballant des cadeaux : chiffre gravé au sommet = 5."
-    );
-  }
-
-  function openChalet2Modal() {
+  function openChaletsFermesModal() {
     const extraEl = document.getElementById('clue-extra');
     extraEl.innerHTML = `
       <div class="combo-panel">
         <div class="available-digits-row">
-          <span>Chiffres des 4 chalets :</span>
+          <span>Chiffres à assembler :</span>
           <span id="available-digits-container"></span>
         </div>
         <div class="combo-slots-row">
@@ -1753,16 +1737,13 @@
           <button class="clue-secondary-btn" onclick="resetComboSlots()">↺ Effacer</button>
           <span id="combo-status-msg" style="font-size:0.9rem;font-weight:700;color:#fca5a5;"></span>
         </div>
-        <div id="combo-log">Cliquez sur les chiffres disponibles pour composer un code, ou cliquez sur « Essayer de trouver la combinaison » pour tester automatiquement une combinaison avec les 4 chiffres.</div>
+        <div id="combo-log">Repérez visuellement les numéros sur les chalets puis composez ou testez une combinaison.</div>
       </div>
     `;
     extraEl.classList.add('active');
     renderComboUI();
-    renderChaletNavButtons('chalet2');
-    openClueModal(
-      'images/chalet_2.jpg',
-      "🔒 Chalet fermé à cadenas : utilisez les 4 chiffres gravés sur les chalets (1, 2, 2, 5) pour trouver la bonne combinaison."
-    );
+    renderChaletNavButtons('fermes');
+    openClueModal('images/chalet_2.jpg', '🔒 Chalets fermés');
   }
 
   function addDigitToCombo(digitIdx) {
