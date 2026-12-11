@@ -684,21 +684,21 @@
 <script>
   // === CONFIGURATION DES 6 PERSONNAGES & DES 11 VISAGES ===
   const SIX_CHARACTERS = [
-    { id: 'claudine', name: 'Claudine', img: 'images/clo.jpeg', color: '#b91c1c' },
+    { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
     { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
-    { id: 'christopher', name: 'Christopher', img: 'images/topher.jpeg', color: '#1d4ed8' },
+    { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
     { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
-    { id: 'jessica', name: 'Jessica', img: 'images/jess.jpeg', color: '#d97706' },
-    { id: 'xavier', name: 'Xavier', img: 'images/xav.jpeg', color: '#0f766e' }
+    { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
+    { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' }
   ];
 
   const ELEVEN_FACES = [
-    { id: 'claudine', name: 'Claudine', img: 'images/clo.jpeg', color: '#b91c1c' },
+    { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
     { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
-    { id: 'christopher', name: 'Christopher', img: 'images/topher.jpeg', color: '#1d4ed8' },
+    { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
     { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
-    { id: 'jessica', name: 'Jessica', img: 'images/jess.jpeg', color: '#d97706' },
-    { id: 'xavier', name: 'Xavier', img: 'images/xav.jpeg', color: '#0f766e' },
+    { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
+    { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' },
     { id: 'visage_7', name: 'Visage 7', img: 'images/visage7.jpg', color: '#be123c' },
     { id: 'visage_8', name: 'Visage 8', img: 'images/visage8.jpg', color: '#4338ca' },
     { id: 'visage_9', name: 'Visage 9', img: 'images/visage9.jpg', color: '#a16207' },
@@ -970,17 +970,19 @@
       ]
     },
 
-    /* === LIEU AVEC ROUE À 6 PERSONNAGES === */
+    /* === LIEU AVEC ROUE À 6 PERSONNAGES (ARRÊT SUR JESSICA) === */
     marche_noel: {
       title: 'Marché de Noël',
       image: 'images/09_marche_noel.jpg',
       mapZoneId: 'marche_noel',
       showHeaderMap: true,
-      text: "Les chalets illuminés embaument le pain d'épices ! Ici, la roue à 6 personnages est disponible pour lancer un défi.",
+      text: "Les chalets illuminés embaument le pain d'épices ! Cliquez sur « Lancer la roue » pour faire tourner la roue sur Jessica.",
       hotspots: [
-        { x: 21, y: 67, tag: 'Carte', title: "Consulter le panneau carte du Marché", action: () => openInteractiveMap() }
+        { x: 28, y: 69, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() },
+        { x: 50, y: 47, tag: 'Roue', title: "Lancer la roue sur Jessica", action: () => openChallengeWheel('jessica') }
       ],
       choices: [
+        { label: "🎡 Lancer la roue (Jessica)", style: 'door-btn', action: () => openChallengeWheel('jessica') },
         { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
         { label: "🎄 Retourner sur la Place Centrale", next: 'place_centrale' },
         { label: "🌉 Aller vers le Vieux Pont", next: 'vieux_pont' }
@@ -1010,9 +1012,10 @@
       image: 'images/11_gare_telepherique.jpg',
       mapZoneId: 'gare_telepherique',
       showHeaderMap: true,
-      text: "À la Gare du Téléphérique, le vent glacial fait vibrer les câbles. La roue à 11 visages est prête pour lancer un défi !",
+      text: "À la Gare du Téléphérique, le vent glacial fait vibrer les câbles. Cliquez sur « Lancer la roue » pour faire tourner la roue à 11 visages.",
       hotspots: [],
       choices: [
+        { label: "🎡 Lancer la roue", style: 'door-btn', action: () => openChallengeWheel() },
         { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
         { label: "🌉 Revenir au Carrefour du Vieux Pont", next: 'vieux_pont' }
       ]
@@ -1022,9 +1025,10 @@
       image: 'images/12_chalet_bucherons.jpg',
       mapZoneId: 'chalet_bucherons',
       showHeaderMap: true,
-      text: "Devant le Chalet des Bûcherons, des piles de bois attendent près de la piste enneigée. La roue à 11 visages est disponible ici.",
+      text: "Devant le Chalet des Bûcherons, des piles de bois attendent près de la piste enneigée. Cliquez sur « Lancer la roue » pour faire tourner la roue à 11 visages.",
       hotspots: [],
       choices: [
+        { label: "🎡 Lancer la roue", style: 'door-btn', action: () => openChallengeWheel() },
         { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
         { label: "🌉 Revenir au Carrefour du Vieux Pont", next: 'vieux_pont' },
         { label: "⛵ Aller à l'Embarcadère Gelé", next: 'embarcadere_gele' }
@@ -1035,9 +1039,10 @@
       image: 'images/13_embarcadere_gele.jpg',
       mapZoneId: 'embarcadere_gele',
       showHeaderMap: true,
-      text: "Sur l'Embarcadère Gelé, le lac est pris par les glaces. La roue à 11 visages peut être lancée ici.",
+      text: "Sur l'Embarcadère Gelé, le lac est pris par les glaces. Cliquez sur « Lancer la roue » pour faire tourner la roue à 11 visages.",
       hotspots: [],
       choices: [
+        { label: "🎡 Lancer la roue", style: 'door-btn', action: () => openChallengeWheel() },
         { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
         { label: "🪵 Revenir au Chalet des Bûcherons", next: 'chalet_bucherons' },
         { label: "⚒️ Aller à l'Atelier du Forgeron", next: 'atelier_forgeron' }
@@ -1048,9 +1053,10 @@
       image: 'images/14_atelier_forgeron.jpg',
       mapZoneId: 'atelier_forgeron',
       showHeaderMap: true,
-      text: "Dans l'Atelier du Forgeron, les braises éclairent les outils de fer. La roue à 11 visages est disponible ici.",
+      text: "Dans l'Atelier du Forgeron, les braises éclairent les outils de fer. Cliquez sur « Lancer la roue » pour faire tourner la roue à 11 visages.",
       hotspots: [],
       choices: [
+        { label: "🎡 Lancer la roue", style: 'door-btn', action: () => openChallengeWheel() },
         { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
         { label: "⛵ Revenir à l'Embarcadère Gelé", next: 'embarcadere_gele' }
       ]
@@ -1065,6 +1071,7 @@
   let isSpinning = false;
   let lastTickSlice = -1;
   let usedChallengeIndices = [];
+  let forcedTargetCharacterId = null;
   let audioCtx = null;
 
   function getActiveWheelRoster() {
@@ -1267,7 +1274,7 @@
     document.getElementById('challenge-text').textContent = pickRandomChallenge();
   }
 
-  function spinChallengeWheel() {
+  function spinChallengeWheel(targetCharacterId = null) {
     const roster = getActiveWheelRoster();
     if (isSpinning || !roster) return;
     isSpinning = true;
@@ -1277,10 +1284,25 @@
     spinBtn.disabled = true;
     resultCard.classList.remove('active');
 
+    const sliceCount = roster.length;
+    const sliceAngle = (Math.PI * 2) / sliceCount;
     const startRotation = wheelRotation;
     const fullSpins = (7 + Math.floor(Math.random() * 4)) * Math.PI * 2;
-    const randomOffset = Math.random() * Math.PI * 2;
-    const totalDelta = fullSpins + randomOffset;
+
+    let totalDelta;
+    const effectiveTargetId = targetCharacterId || forcedTargetCharacterId;
+    const targetIdx = effectiveTargetId ? roster.findIndex(c => c.id === effectiveTargetId) : -1;
+
+    if (targetIdx !== -1) {
+      const targetSliceCenter = targetIdx * sliceAngle + sliceAngle / 2;
+      const desiredFinalMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
+      let delta = (desiredFinalMod - (startRotation % (Math.PI * 2))) % (Math.PI * 2);
+      if (delta < 0) delta += Math.PI * 2;
+      totalDelta = fullSpins + delta;
+      forcedTargetCharacterId = null;
+    } else {
+      totalDelta = fullSpins + Math.random() * Math.PI * 2;
+    }
 
     const duration = 5200;
     const startTime = performance.now();
@@ -1304,7 +1326,7 @@
       } else {
         isSpinning = false;
         spinBtn.disabled = false;
-        const winnerIndex = getSelectedSliceIndex(wheelRotation);
+        const winnerIndex = targetIdx !== -1 ? targetIdx : getSelectedSliceIndex(wheelRotation);
         const landedChar = roster[winnerIndex];
 
         setSelectedCharacterById(landedChar.id);
@@ -1321,7 +1343,7 @@
     closeChallengeWheel();
   }
 
-  function openChallengeWheel() {
+  function openChallengeWheel(autoTargetCharacterId = null) {
     const roster = getActiveWheelRoster();
     if (!roster) return;
     const scene = SCENES[currentSceneId];
@@ -1332,10 +1354,16 @@
     populateWinnerSelect(roster);
     drawChallengeWheel();
     document.getElementById('wheel-overlay').classList.add('active');
+
+    if (autoTargetCharacterId) {
+      forcedTargetCharacterId = autoTargetCharacterId;
+      spinChallengeWheel(autoTargetCharacterId);
+    }
   }
 
   function closeChallengeWheel() {
     if (isSpinning) return;
+    forcedTargetCharacterId = null;
     document.getElementById('wheel-overlay').classList.remove('active');
   }
 
