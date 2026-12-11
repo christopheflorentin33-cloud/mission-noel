@@ -372,7 +372,8 @@
       muted
       playsinline
       loop
-      onerror="console.error('Vidéo introuvable :', this.src);"
+      preload="auto"
+      onerror="console.error('Vidéo introuvable ou illisible :', this.src);"
     ></video>
     <div id="hotspots-layer"></div>
 
@@ -623,7 +624,7 @@
     },
     auberge_mauvaise_porte: {
       title: 'Auberge du Sapin — Danger : Alerte au Yéti !',
-      video: 'video/porteyeti.mp4',
+      video: 'video/yeti.mp4',
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
       text: "C'était bien derrière cette porte que ça grondait ! En ouvrant la porte de droite (« AVALANCHE DU GRAND SAPIN »), un gigantesque Yéti approche dans la neige !",
@@ -695,6 +696,27 @@
 
   let currentSceneId = 'intro_bureau';
 
+  function startSceneVideo(videoEl, src) {
+    videoEl.pause();
+    videoEl.innerHTML = '';
+    const source = document.createElement('source');
+    source.src = src;
+    source.type = 'video/mp4';
+    videoEl.appendChild(source);
+    videoEl.muted = true;
+    videoEl.load();
+
+    const tryPlay = () => {
+      const p = videoEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    };
+
+    videoEl.addEventListener('loadeddata', tryPlay, { once: true });
+    tryPlay();
+  }
+
   function renderScene(sceneId) {
     const scene = SCENES[sceneId];
     if (!scene) return;
@@ -713,12 +735,11 @@
       sceneImg.style.display = 'none';
       sceneImg.removeAttribute('src');
       sceneVideo.style.display = 'block';
-      sceneVideo.src = scene.video;
-      sceneVideo.load();
-      sceneVideo.play().catch(() => {});
+      startSceneVideo(sceneVideo, scene.video);
     } else {
       sceneVideo.pause();
       sceneVideo.style.display = 'none';
+      sceneVideo.innerHTML = '';
       sceneVideo.removeAttribute('src');
       sceneImg.style.display = 'block';
       sceneImg.src = scene.image;
