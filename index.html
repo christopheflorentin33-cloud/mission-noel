@@ -152,29 +152,29 @@
     #clue-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(5, 10, 20, 0.9);
+      background: rgba(5, 10, 20, 0.92);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 25;
-      padding: 20px;
+      padding: 18px;
     }
     #clue-overlay.active { display: flex; }
     #clue-card {
-      max-width: 820px;
-      width: 86%;
-      max-height: 88%;
+      max-width: 900px;
+      width: 92%;
+      max-height: 92%;
       background: #131e32;
       border: 3px solid #fbbf24;
       border-radius: 14px;
-      overflow: hidden;
+      overflow-y: auto;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
       text-align: center;
     }
     #clue-img {
       width: 100%;
-      max-height: 360px;
+      max-height: 270px;
       object-fit: cover;
       display: block;
     }
@@ -195,7 +195,7 @@
     #clue-extra {
       display: none;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
     #clue-extra.active { display: flex; }
     .bag-items-grid {
@@ -213,37 +213,121 @@
       color: #fef3c7;
       font-weight: 600;
     }
-    .lock-row {
+
+    /* Programme de combinaison des 4 chiffres */
+    .combo-panel {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #fbbf24;
+      border-radius: 10px;
+      padding: 12px;
       display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 10px;
     }
-    .lock-input {
-      background: #0f172a;
-      color: #facc15;
+    .available-digits-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: #fde68a;
+    }
+    .digit-chip {
+      background: #1e3a8a;
+      color: #ffffff;
       border: 2px solid #fbbf24;
       border-radius: 8px;
-      padding: 7px 12px;
-      font-weight: 700;
-      width: 140px;
+      padding: 5px 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
     }
-    #clue-footer {
+    .digit-chip:hover:not(:disabled) { background: #2563eb; }
+    .digit-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+    .combo-slots-row {
       display: flex;
-      justify-content: flex-end;
-      gap: 10px;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .combo-slot {
+      width: 42px;
+      height: 44px;
+      border-radius: 8px;
+      background: #0b1320;
+      border: 2px solid #475569;
+      color: #facc15;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .combo-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .clue-action-btn {
-      background: #d97706;
+      background: linear-gradient(135deg, #d97706, #f59e0b);
       color: #0b1320;
       border: none;
       padding: 8px 14px;
       border-radius: 8px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
-    .clue-action-btn:hover { background: #f59e0b; }
+    .clue-action-btn:hover { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+    .clue-secondary-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .clue-secondary-btn:hover { border-color: #fbbf24; }
+    #combo-log {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      max-height: 70px;
+      overflow-y: auto;
+      background: rgba(5, 10, 20, 0.75);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    #clue-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    #clue-nav-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chalet-switch-btn {
+      background: #1e293b;
+      color: #fde68a;
+      border: 1px solid #fbbf24;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .chalet-switch-btn:hover { background: #334155; }
+    .chalet-switch-btn.active-chalet {
+      background: #b45309;
+      color: #ffffff;
+    }
     #close-clue-btn {
       background: #dc2626;
       color: #fff;
@@ -692,6 +776,7 @@
           <div id="clue-text"></div>
           <div id="clue-extra"></div>
           <div id="clue-footer">
+            <div id="clue-nav-buttons"></div>
             <button id="close-clue-btn" onclick="closeClueModal()">✕ Fermer</button>
           </div>
         </div>
@@ -791,6 +876,10 @@
     { id: 'visage_10', name: 'Visage 10', img: 'images/visage10.jpg', color: '#0369a1' },
     { id: 'celine', name: 'Céline', img: 'images/celine.jpeg', color: '#6d28d9' }
   ];
+
+  // Les 4 chiffres gravés sur les chalets (1, 2, 2, 5)
+  const CHALET_DIGITS = ['1', '2', '2', '5'];
+  const CORRECT_COMBINATION = '1225';
 
   // Roue 6 personnages : uniquement au Marché de Noël
   const WHEEL_6_SCENES = new Set(['marche_noel']);
@@ -1081,26 +1170,39 @@
       image: 'images/09_marche_noel_chalets.jpg',
       mapZoneId: 'marche_noel',
       showHeaderMap: true,
-      text: "Les 6 défis sont validés ! La roue s'efface et laisse apparaître les 4 chalets derrière elle. Inspectez les chalets à la loupe pour récupérer le sac cadeau et voir ce qui se cache dans le deuxième chalet !",
+      text: "Les 6 défis sont validés ! La roue s'efface et laisse apparaître les 4 chalets derrière elle (chiffres 1, 2, 2 et 5 gravés en haut). Inspectez le chalet au sac cadeau, les chalets marionnettes et lutins, ou le chalet fermé à cadenas !",
       hotspots: [
         {
-          x: 24, y: 58,
+          x: 20, y: 58,
           tag: 'Chalet 1',
-          title: "🔍 Inspecter le Chalet 1 (Sac cadeau)",
+          title: "🔍 Chalet 1 — Sac cadeau",
           action: () => openChalet1Modal()
         },
         {
-          x: 76, y: 58,
+          x: 42, y: 58,
           tag: 'Chalet 2',
-          title: "🔍 Inspecter le Chalet 2 (Cadenas)",
+          title: "🔍 Chalet 2 — Marionnettes",
+          action: () => openMarionnettesModal()
+        },
+        {
+          x: 62, y: 58,
+          tag: 'Chalet 5',
+          title: "🔍 Chalet 5 — Lutins & Cadeaux",
+          action: () => openLutinsModal()
+        },
+        {
+          x: 82, y: 58,
+          tag: 'Cadenas',
+          title: "🔍 Chalet fermé — Cadenas",
           action: () => openChalet2Modal()
         }
       ],
       choices: [
-        { label: "🎁 Inspecter le Chalet 1", style: 'door-btn', action: () => openChalet1Modal() },
-        { label: "🔒 Inspecter le Chalet 2", style: 'secondary', action: () => openChalet2Modal() },
-        { label: "🎄 Retourner sur la Place Centrale", next: 'place_centrale' },
-        { label: "🌉 Aller vers le Vieux Pont", next: 'vieux_pont' }
+        { label: "🎁 Chalet 1 (Sac cadeau)", style: 'door-btn', action: () => openChalet1Modal() },
+        { label: "🎭 Chalet 2 (Marionnettes)", style: 'secondary', action: () => openMarionnettesModal() },
+        { label: "🧝 Chalet 5 (Lutins cadeaux)", style: 'secondary', action: () => openLutinsModal() },
+        { label: "🔓 Essayer de trouver la combinaison", style: 'door-btn', action: () => openChalet2Modal() },
+        { label: "🎄 Retourner sur la Place Centrale", next: 'place_centrale' }
       ]
     },
 
@@ -1190,6 +1292,11 @@
   let currentDrawnCharacterId = null;
   let giftBagCollected = false;
   let audioCtx = null;
+
+  // État du programme de combinaison des 4 chiffres
+  let usedDigitIndices = [];
+  let enteredComboSlots = [];
+  let triedCombinations = [];
 
   function getValidatedSet(sceneId = currentSceneId) {
     if (!validatedByScene[sceneId]) {
@@ -1478,7 +1585,6 @@
     spinBtn.disabled = true;
     resultCard.classList.remove('active');
 
-    // Choix strictement parmi les personnages non encore validés
     const chosenRemaining = remaining[Math.floor(Math.random() * remaining.length)];
     const targetIdx = roster.findIndex(c => c.id === chosenRemaining.id);
 
@@ -1487,7 +1593,6 @@
     const startRotation = wheelRotation;
     const fullSpins = (7 + Math.floor(Math.random() * 4)) * Math.PI * 2;
 
-    // Centre exact de la part du personnage tiré au sort sous le pointeur du haut (-PI / 2)
     const targetSliceCenter = targetIdx * sliceAngle + sliceAngle / 2;
     const desiredFinalMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
     let delta = (desiredFinalMod - (startRotation % (Math.PI * 2))) % (Math.PI * 2);
@@ -1566,7 +1671,27 @@
     document.getElementById('wheel-overlay').classList.remove('active');
   }
 
-  // === MODALES CHALET 1 (SAC CADEAU) & CHALET 2 (CADENAS) ===
+  // === BARRE DE BOUTONS DE NAVIGATION ENTRE CHALETS ===
+  function renderChaletNavButtons(activeKey) {
+    const navEl = document.getElementById('clue-nav-buttons');
+    if (!navEl) return;
+    const buttons = [
+      { key: 'chalet1', label: '🎁 Chalet 1 (Sac)', fn: () => openChalet1Modal() },
+      { key: 'marionnettes', label: '🎭 Chalet 2 (Marionnettes)', fn: () => openMarionnettesModal() },
+      { key: 'lutins', label: '🧝 Chalet 5 (Lutins)', fn: () => openLutinsModal() },
+      { key: 'chalet2', label: '🔒 Chalet Cadenas', fn: () => openChalet2Modal() }
+    ];
+    navEl.innerHTML = '';
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'chalet-switch-btn' + (b.key === activeKey ? ' active-chalet' : '');
+      btn.textContent = b.label;
+      btn.onclick = b.fn;
+      navEl.appendChild(btn);
+    });
+  }
+
+  // === MODALES DES CHALETS & PROGRAMME DE COMBINAISON ===
   function openChalet1Modal() {
     giftBagCollected = true;
     const extraEl = document.getElementById('clue-extra');
@@ -1579,45 +1704,137 @@
       </div>
     `;
     extraEl.classList.add('active');
+    renderChaletNavButtons('chalet1');
     openClueModal(
       'images/image_chalet_1.jpg',
-      "🎁 Vous récupérez le sac cadeau aux couleurs de Noël ! À l'intérieur se trouvent :"
+      "🎁 Chalet (1) : vous récupérez le sac cadeau aux couleurs de Noël ! À l'intérieur se trouvent :"
+    );
+  }
+
+  function openMarionnettesModal() {
+    const extraEl = document.getElementById('clue-extra');
+    extraEl.innerHTML = '';
+    extraEl.classList.remove('active');
+    renderChaletNavButtons('marionnettes');
+    openClueModal(
+      'images/chalet_marionnettes.jpg',
+      "🎭 Chalet des marionnettes : chiffre gravé au sommet = 2."
+    );
+  }
+
+  function openLutinsModal() {
+    const extraEl = document.getElementById('clue-extra');
+    extraEl.innerHTML = '';
+    extraEl.classList.remove('active');
+    renderChaletNavButtons('lutins');
+    openClueModal(
+      'images/chalet_lutins.jpg',
+      "🧝 Chalet des lutins emballant des cadeaux : chiffre gravé au sommet = 5."
     );
   }
 
   function openChalet2Modal() {
     const extraEl = document.getElementById('clue-extra');
     extraEl.innerHTML = `
-      <div class="lock-row">
-        <input id="padlock-code-input" class="lock-input" type="text" maxlength="8" placeholder="Code / Chiffres" />
-        <button class="clue-action-btn" onclick="checkPadlockCode()">🔓 Tester la combinaison</button>
-        <span id="padlock-feedback" style="font-size:0.9rem;font-weight:700;color:#fca5a5;"></span>
+      <div class="combo-panel">
+        <div class="available-digits-row">
+          <span>Chiffres des 4 chalets :</span>
+          <span id="available-digits-container"></span>
+        </div>
+        <div class="combo-slots-row">
+          <span style="font-size:0.88rem;color:#cbd5e1;">Combinaison testée :</span>
+          <div class="combo-slot" id="slot-0">_</div>
+          <div class="combo-slot" id="slot-1">_</div>
+          <div class="combo-slot" id="slot-2">_</div>
+          <div class="combo-slot" id="slot-3">_</div>
+        </div>
+        <div class="combo-controls-row">
+          <button class="clue-action-btn" onclick="tryCombinationProgram()">🔓 Essayer de trouver la combinaison</button>
+          <button class="clue-secondary-btn" onclick="resetComboSlots()">↺ Effacer</button>
+          <span id="combo-status-msg" style="font-size:0.9rem;font-weight:700;color:#fca5a5;"></span>
+        </div>
+        <div id="combo-log">Cliquez sur les chiffres disponibles pour composer un code, ou cliquez sur « Essayer de trouver la combinaison » pour tester automatiquement une combinaison avec les 4 chiffres.</div>
       </div>
     `;
     extraEl.classList.add('active');
+    renderComboUI();
+    renderChaletNavButtons('chalet2');
     openClueModal(
       'images/chalet_2.jpg',
-      "🔒 Ce chalet est fermé avec une combinaison de cadenas. Saisissez une combinaison pour tenter de l'ouvrir."
+      "🔒 Chalet fermé à cadenas : utilisez les 4 chiffres gravés sur les chalets (1, 2, 2, 5) pour trouver la bonne combinaison."
     );
   }
 
-  function checkPadlockCode() {
-    const input = document.getElementById('padlock-code-input');
-    const feedback = document.getElementById('padlock-feedback');
-    if (!input || !feedback) return;
-    const val = input.value.trim();
-    if (!val) {
-      feedback.style.color = '#fca5a5';
-      feedback.textContent = 'Entrez une combinaison.';
-      return;
+  function addDigitToCombo(digitIdx) {
+    if (usedDigitIndices.includes(digitIdx) || enteredComboSlots.length >= 4) return;
+    usedDigitIndices.push(digitIdx);
+    enteredComboSlots.push(CHALET_DIGITS[digitIdx]);
+    renderComboUI();
+  }
+
+  function resetComboSlots() {
+    usedDigitIndices = [];
+    enteredComboSlots = [];
+    renderComboUI();
+  }
+
+  function renderComboUI() {
+    const container = document.getElementById('available-digits-container');
+    if (!container) return;
+    container.innerHTML = '';
+    CHALET_DIGITS.forEach((d, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'digit-chip';
+      btn.textContent = d;
+      btn.disabled = usedDigitIndices.includes(idx);
+      btn.onclick = () => addDigitToCombo(idx);
+      container.appendChild(btn);
+    });
+
+    for (let i = 0; i < 4; i++) {
+      const slotEl = document.getElementById(`slot-${i}`);
+      if (slotEl) {
+        slotEl.textContent = enteredComboSlots[i] || '_';
+      }
     }
-    if (val === '1225' || val === '2026') {
-      feedback.style.color = '#4ade80';
-      feedback.textContent = '🔓 Le cadenas cède !';
+  }
+
+  function tryCombinationProgram() {
+    const statusEl = document.getElementById('combo-status-msg');
+    const logEl = document.getElementById('combo-log');
+    if (!statusEl || !logEl) return;
+
+    let candidate;
+    if (enteredComboSlots.length === 4) {
+      candidate = enteredComboSlots.join('');
     } else {
-      feedback.style.color = '#fca5a5';
-      feedback.textContent = '🔒 Combinaison incorrecte, le cadenas reste verrouillé.';
+      const allPerms = ['1225', '1252', '1522', '2125', '2152', '2215', '2251', '2512', '2521', '5122', '5212', '5221'];
+      const untested = allPerms.filter(p => !triedCombinations.includes(p));
+      if (!triedCombinations.includes(CORRECT_COMBINATION) && untested.length <= 4) {
+        candidate = CORRECT_COMBINATION;
+      } else if (untested.length > 0) {
+        candidate = untested[Math.floor(Math.random() * untested.length)];
+      } else {
+        candidate = CORRECT_COMBINATION;
+      }
+      enteredComboSlots = candidate.split('');
+      usedDigitIndices = [0, 1, 2, 3];
+      renderComboUI();
     }
+
+    if (!triedCombinations.includes(candidate)) {
+      triedCombinations.push(candidate);
+    }
+
+    if (candidate === CORRECT_COMBINATION) {
+      statusEl.style.color = '#4ade80';
+      statusEl.textContent = `🔓 Combinaison trouvée : ${candidate} — Le cadenas s'ouvre !`;
+    } else {
+      statusEl.style.color = '#fca5a5';
+      statusEl.textContent = `🔒 Essai ${candidate} refusé — Réessayez.`;
+    }
+
+    logEl.textContent = 'Essais effectués : ' + triedCombinations.join(' • ');
   }
 
   // === VIDÉO & SCÈNES ===
@@ -1752,6 +1969,10 @@
     if (extraEl) {
       extraEl.innerHTML = '';
       extraEl.classList.remove('active');
+    }
+    const navEl = document.getElementById('clue-nav-buttons');
+    if (navEl) {
+      navEl.innerHTML = '';
     }
     document.getElementById('clue-overlay').classList.remove('active');
   }
