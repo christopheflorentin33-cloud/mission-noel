@@ -357,7 +357,12 @@
 
   <!-- Fenêtre principale 16:9 -->
   <div id="viewport">
-    <img id="scene-img" src="images/01_bureau_mission.jpg" alt="Scène du jeu" />
+    <img
+      id="scene-img"
+      src="images/01_bureau_mission.jpg"
+      alt="Scène du jeu"
+      onerror="console.error('Image introuvable :', this.src);"
+    />
     <div id="hotspots-layer"></div>
 
     <!-- Zoom Indice / Rébus -->
@@ -365,7 +370,7 @@
       <div id="clue-card" onclick="event.stopPropagation()">
         <img id="clue-img" src="" alt="Détail zoomé" />
         <div id="clue-caption">
-          <span id="clue-text">Indice</span>
+          <span id="clue-text"></span>
           <button id="close-clue-btn" onclick="closeClueModal()">✕ Revenir au hall</button>
         </div>
       </div>
@@ -553,37 +558,37 @@
       ]
     },
 
-    /* === SÉQUENCE AUBERGE DU SAPIN + CHOIX IMMÉDIAT DES 2 PORTES + 4 LOUPES RÉBUS === */
+    /* === SÉQUENCE AUBERGE DU SAPIN + 4 LOUPES RÉBUS + 2 PORTES === */
     auberge_sapin: {
       title: 'Auberge du Sapin — Choix des Portes & Rébus',
-      image: 'images/08_entree_auberge_sapin.jpeg',
+      image: 'images/08_entree_auberge-sapin.jpg',
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
-      text: "Dès l'arrivée dans l'Auberge du Sapin, deux portes se dressent devant vous : « BATAILLE DE BOULES DE NEIGE » à gauche et « AVALANCHE DU GRAND SAPIN » à droite. On entend grogner derrière l'une des deux portes — l'une d'elles peut être dangereuse ! Choisissez une porte dès maintenant ou inspectez les 4 loupes rébus dans la pièce.",
+      text: "Dès l'arrivée dans l'Auberge du Sapin, deux portes se dressent devant vous : « BATAILLE DE BOULES DE NEIGE » à gauche et « AVALANCHE DU GRAND SAPIN » à droite. On entend grogner derrière l'une des deux portes — l'une d'elles peut être dangereuse ! Choisissez une porte ou inspectez les 4 loupes rébus dans la pièce.",
       hotspots: [
         {
           x: 13.5, y: 54.5,
-          tag: 'Rébus 1 • Cheminée',
-          title: "🔍 Loupe Cheminée & Chaussettes (Rébus 1)",
-          action: () => openClueModal('images/rebus3.jpg', 'Rébus (Cheminée & chaussettes) : Neige')
+          tag: 'Loupe 1',
+          title: "🔍 Loupe 1",
+          action: () => openClueModal('images/rebus3.jpg', '')
         },
         {
           x: 29.0, y: 45.0,
-          tag: 'Rébus 2 • Bibliothèque',
-          title: "🔍 Loupe Bibliothèque (Rébus 2)",
-          action: () => openClueModal('images/rebus1.jpg', 'Rébus (Bibliothèque) : Bas + Taille')
+          tag: 'Loupe 2',
+          title: "🔍 Loupe 2",
+          action: () => openClueModal('images/rebus1.jpg', '')
         },
         {
           x: 35.0, y: 76.5,
-          tag: 'Rébus 3 • Table basse',
-          title: "🔍 Loupe Table basse (Rébus 3)",
-          action: () => openClueModal('images/rebus2.jpg', 'Rébus (Table basse) : 2 + Boule')
+          tag: 'Loupe 3',
+          title: "🔍 Loupe 3",
+          action: () => openClueModal('images/rebus2.jpg', '')
         },
         {
           x: 75.0, y: 76.0,
-          tag: 'Rébus 4 • Sapin',
-          title: "🔍 Loupe Sapin & Cadeaux (Rébus 4)",
-          action: () => openClueModal('images/rebus4.jpg', 'Rébus (Sapin & cadeaux) : 2')
+          tag: 'Loupe 4',
+          title: "🔍 Loupe 4",
+          action: () => openClueModal('images/rebus4.jpg', '')
         }
       ],
       choices: [
@@ -597,7 +602,7 @@
       image: 'images/09_auberge_sapin_bonneporte.jpg',
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
-      text: "Bravo ! Les rébus formaient bien « BATAILLE DE BOULES DE NEIGE » ! La porte de gauche s'ouvre sur la pièce communicante : Clara, Jessica et Xavier rejoignent Claudine, Léa et Christopher !",
+      text: "La porte de gauche s'ouvre sur la pièce communicante : Clara, Jessica et Xavier rejoignent Claudine, Léa et Christopher !",
       hotspots: [],
       choices: [
         { label: "🚪 Essayer d'ouvrir la porte de droite pour sortir", style: 'door-btn', next: 'auberge_mauvaise_porte' },
@@ -697,7 +702,9 @@
 
   function openClueModal(imgSrc, captionText) {
     document.getElementById('clue-img').src = imgSrc;
-    document.getElementById('clue-text').textContent = captionText;
+    const captionEl = document.getElementById('clue-text');
+    captionEl.textContent = captionText || '';
+    captionEl.style.display = captionText ? 'inline' : 'none';
     document.getElementById('clue-overlay').classList.add('active');
   }
 
