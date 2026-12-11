@@ -615,12 +615,26 @@
       image: 'images/10_porte_yeti.jpg',
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
-      text: "C'était bien derrière cette porte que ça grondait ! En ouvrant la porte de droite (« AVALANCHE DU GRAND SAPIN »), les six amis s'apprêtent à sortir mais aperçoivent au loin dans le paysage enneigé un gigantesque Yéti blanc qui approche !",
+      text: "C'était bien derrière cette porte que ça grondait ! En ouvrant la porte de droite (« AVALANCHE DU GRAND SAPIN »), les six amis aperçoivent au loin dans la neige un gigantesque Yéti blanc qui approche !",
       hotspots: [],
       choices: [
-        { label: "🌉 Rejoindre le Carrefour du Vieux Pont (Image 10)", style: 'door-btn', next: 'vieux_pont' },
-        { label: "🚪 Refermer vite la porte et revenir au hall", next: 'auberge_sapin' },
-        { label: "🤝 Revenir aux retrouvailles (porte de gauche)", style: 'secondary', next: 'auberge_bonne_porte' }
+        { label: "🚪 Vite refermer la porte et sortir de l'auberge", style: 'door-btn', next: 'place_orientation' }
+      ]
+    },
+    place_orientation: {
+      title: "Place Centrale — Table d'Orientation",
+      image: 'images/orientation.jpg',
+      mapZoneId: 'place_centrale',
+      showHeaderMap: true,
+      text: "Vous refermez la porte en vitesse et sortez de l'auberge ! Les six amis, bien couverts de leurs manteaux, se retrouvent autour de la table d'orientation pour étudier la carte et décider de la suite.",
+      hotspots: [
+        { x: 68, y: 72, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
+      ],
+      choices: [
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "🌉 Rejoindre le Carrefour du Vieux Pont", next: 'vieux_pont' },
+        { label: "🎁 Explorer le Marché de Noël", next: 'marche_noel' },
+        { label: "🏠 Retourner à l'Auberge du Sapin", style: 'secondary', next: 'auberge_sapin' }
       ]
     },
 
