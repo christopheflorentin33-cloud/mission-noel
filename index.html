@@ -36,6 +36,7 @@
       padding: 12px 20px;
       background: rgba(11, 19, 32, 0.9);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 12px;
     }
     #location-badge {
       font-weight: 700;
@@ -44,6 +45,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+    #top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .top-btn {
       background: #1e293b;
@@ -56,6 +62,15 @@
       transition: all 0.2s;
     }
     .top-btn:hover { background: #334155; border-color: #fbbf24; }
+    .top-btn.wheel-trigger {
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      border-color: #fbbf24;
+      color: #fef3c7;
+      display: none;
+    }
+    .top-btn.wheel-trigger:hover {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+    }
 
     /* Zone visuelle 16:9 */
     #viewport {
@@ -91,9 +106,7 @@
       display: none;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
     }
-    #unmute-video-btn:hover {
-      background: #1e293b;
-    }
+    #unmute-video-btn:hover { background: #1e293b; }
 
     /* Loupes interactives sur les scènes */
     .scene-hotspot {
@@ -321,6 +334,200 @@
     }
     #close-map-btn:hover { background: #b91c1c; }
 
+    /* === OVERLAY ROUE DES DÉFIS === */
+    #wheel-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(19, 30, 50, 0.96), rgba(5, 10, 20, 0.98));
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 18px;
+    }
+    #wheel-overlay.active { display: flex; }
+
+    #wheel-modal {
+      width: 100%;
+      max-width: 1020px;
+      height: 100%;
+      max-height: 580px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #fbbf24;
+      border-radius: 18px;
+      padding: 18px 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      position: relative;
+    }
+
+    #close-wheel-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #close-wheel-btn:hover { background: #dc2626; border-color: #ef4444; }
+
+    #wheel-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    #wheel-canvas {
+      max-width: 100%;
+      max-height: 450px;
+      border-radius: 50%;
+      box-shadow: 0 0 35px rgba(251, 191, 36, 0.35), 0 12px 30px rgba(0, 0, 0, 0.8);
+    }
+    #wheel-pointer {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-top: 34px solid #fbbf24;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));
+      z-index: 5;
+    }
+
+    #wheel-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      height: 100%;
+      padding-right: 6px;
+    }
+    #wheel-heading {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+    #wheel-place-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+    #wheel-sub {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    #spin-btn {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #0b1320;
+      border: 2px solid #fef3c7;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
+      transition: transform 0.15s, filter 0.2s;
+    }
+    #spin-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+    #spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    #challenge-result-card {
+      display: none;
+      background: #1e293b;
+      border: 2px solid #fbbf24;
+      border-radius: 14px;
+      padding: 14px;
+      animation: popIn 0.3s ease-out;
+    }
+    #challenge-result-card.active { display: block; }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    #winner-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    #winner-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      border: 3px solid #fbbf24;
+      background: #0f172a;
+    }
+    #winner-picker-label {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    #winner-select {
+      background: #0f172a;
+      color: #facc15;
+      border: 2px solid #fbbf24;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #challenge-text {
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: #f8fafc;
+      background: rgba(11, 19, 32, 0.65);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 4px solid #ef4444;
+      margin-bottom: 10px;
+    }
+    #challenge-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mini-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: #fbbf24; background: #1e293b; }
+    .mini-btn.validate {
+      background: #15803d;
+      border-color: #22c55e;
+      color: #ffffff;
+    }
+    .mini-btn.validate:hover { background: #16a34a; }
+
     /* Panneau narratif & choix multiples en bas */
     #bottom-panel {
       padding: 20px 24px;
@@ -374,7 +581,10 @@
   <!-- Barre supérieure -->
   <div id="top-bar">
     <div id="location-badge">🎄 <span id="scene-title">Quartier Général — Briefing</span></div>
-    <button class="top-btn" id="open-map-header-btn" onclick="openInteractiveMap()" style="display:none;">🗺️ Consulter la carte</button>
+    <div id="top-actions">
+      <button class="top-btn wheel-trigger" id="open-wheel-header-btn" onclick="openChallengeWheel()">🎡 Roue des défis</button>
+      <button class="top-btn" id="open-map-header-btn" onclick="openInteractiveMap()" style="display:none;">🗺️ Consulter la carte</button>
+    </div>
   </div>
 
   <!-- Fenêtre principale 16:9 -->
@@ -402,6 +612,41 @@
         <div id="clue-caption">
           <span id="clue-text"></span>
           <button id="close-clue-btn" onclick="closeClueModal()">✕ Revenir au hall</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Roue des défis (6 personnages au Marché de Noël / 11 visages dans les 4 autres lieux) -->
+    <div id="wheel-overlay">
+      <div id="wheel-modal">
+        <button id="close-wheel-btn" onclick="closeChallengeWheel()">✕ Fermer</button>
+
+        <div id="wheel-stage">
+          <div id="wheel-pointer"></div>
+          <canvas id="wheel-canvas" width="450" height="450"></canvas>
+        </div>
+
+        <div id="wheel-side">
+          <div id="wheel-heading">🎡 La Roue des Défis</div>
+          <div id="wheel-place-label">Lieu : —</div>
+          <p id="wheel-sub">Lancez la roue pour plusieurs tours complets, puis indiquez sur quel personnage elle s'est arrêtée pour lui lancer un défi !</p>
+
+          <button id="spin-btn" onclick="spinChallengeWheel()">🎲 Lancer la roue (plusieurs tours)</button>
+
+          <div id="challenge-result-card">
+            <div id="winner-header">
+              <img id="winner-avatar" src="" alt="Personnage choisi" />
+              <div>
+                <div id="winner-picker-label">PERSONNAGE SUR LEQUEL LA ROUE S'EST ARRÊTÉE</div>
+                <select id="winner-select" onchange="onManualCharacterChange(this.value)"></select>
+              </div>
+            </div>
+            <div id="challenge-text">Défi</div>
+            <div id="challenge-actions">
+              <button class="mini-btn" onclick="pickAnotherChallenge()">🔄 Autre défi</button>
+              <button class="mini-btn validate" onclick="validateChallengeAndClose()">✅ Défi validé — Continuer</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -437,6 +682,52 @@
 </div>
 
 <script>
+  // === CONFIGURATION DES 6 PERSONNAGES & DES 11 VISAGES ===
+  const SIX_CHARACTERS = [
+    { id: 'claudine', name: 'Claudine', img: 'images/clo.jpeg', color: '#b91c1c' },
+    { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
+    { id: 'christopher', name: 'Christopher', img: 'images/topher.jpeg', color: '#1d4ed8' },
+    { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
+    { id: 'jessica', name: 'Jessica', img: 'images/jess.jpeg', color: '#d97706' },
+    { id: 'xavier', name: 'Xavier', img: 'images/xav.jpeg', color: '#0f766e' }
+  ];
+
+  const ELEVEN_FACES = [
+    { id: 'claudine', name: 'Claudine', img: 'images/clo.jpeg', color: '#b91c1c' },
+    { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
+    { id: 'christopher', name: 'Christopher', img: 'images/topher.jpeg', color: '#1d4ed8' },
+    { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
+    { id: 'jessica', name: 'Jessica', img: 'images/jess.jpeg', color: '#d97706' },
+    { id: 'xavier', name: 'Xavier', img: 'images/xav.jpeg', color: '#0f766e' },
+    { id: 'visage_7', name: 'Visage 7', img: 'images/visage7.jpg', color: '#be123c' },
+    { id: 'visage_8', name: 'Visage 8', img: 'images/visage8.jpg', color: '#4338ca' },
+    { id: 'visage_9', name: 'Visage 9', img: 'images/visage9.jpg', color: '#a16207' },
+    { id: 'visage_10', name: 'Visage 10', img: 'images/visage10.jpg', color: '#0369a1' },
+    { id: 'celine', name: 'Céline', img: 'images/celine.jpeg', color: '#6d28d9' }
+  ];
+
+  // Roue 6 personnages : uniquement au Marché de Noël
+  const WHEEL_6_SCENES = new Set(['marche_noel']);
+
+  // Roue 11 visages : Gare du Téléphérique, Chalet des Bûcherons, Embarcadère Gelé, Atelier du Forgeron
+  const WHEEL_11_SCENES = new Set([
+    'gare_telepherique',
+    'chalet_bucherons',
+    'embarcadere_gele',
+    'atelier_forgeron'
+  ]);
+
+  const CHALLENGES = [
+    "❄️ Mime un Yéti en train de glisser sur une plaque de verglas pendant 15 secondes sans parler !",
+    "🎄 Chante le refrain d'un chant de Noël connu en remplaçant toutes les voyelles par « O » !",
+    "🦌 Imite le cri et la démarche d'un renne du Père Noël qui cherche son chemin dans le brouillard !",
+    "⛄ Cite 5 mots liés à Noël en moins de 8 secondes sans hésiter !",
+    "🎁 Fais deviner un objet de Noël à l'équipe en 20 secondes uniquement par des mimes !",
+    "🔔 Lance un « HO ! HO ! HO ! » de Père Noël digne d'un acteur de cinéma pour motiver toute l'équipe !",
+    "🧊 Tiens en équilibre sur un pied pendant 15 secondes comme sur un lac gelé tout en souhaitant Joyeux Noël !",
+    "🛷 Raconte en 3 phrases improvisées comment tu as échappé au Yéti de l'Auberge du Sapin !"
+  ];
+
   // Définition des 12 zones de la carte (coordonnées en % + voisins accessibles)
   const MAP_ZONES = [
     {
@@ -471,28 +762,28 @@
       id: 'gare_telepherique',
       name: 'Gare du Téléphérique',
       x: 22.5, y: 47.0,
-      sceneId: null,
+      sceneId: 'gare_telepherique',
       neighbors: ['vieux_pont', 'refuge_altitude']
     },
     {
       id: 'chalet_bucherons',
       name: 'Chalet des Bûcherons',
       x: 44.5, y: 51.5,
-      sceneId: null,
+      sceneId: 'chalet_bucherons',
       neighbors: ['vieux_pont', 'embarcadere_gele']
     },
     {
       id: 'embarcadere_gele',
       name: 'Embarcadère Gelé',
       x: 64.5, y: 52.5,
-      sceneId: null,
+      sceneId: 'embarcadere_gele',
       neighbors: ['chalet_bucherons', 'atelier_forgeron', 'clairiere_rennes']
     },
     {
       id: 'atelier_forgeron',
       name: 'Atelier du Forgeron',
       x: 78.5, y: 69.5,
-      sceneId: null,
+      sceneId: 'atelier_forgeron',
       neighbors: ['embarcadere_gele', 'clairiere_rennes']
     },
     {
@@ -679,12 +970,13 @@
       ]
     },
 
+    /* === LIEU AVEC ROUE À 6 PERSONNAGES === */
     marche_noel: {
       title: 'Marché de Noël',
       image: 'images/09_marche_noel.jpg',
       mapZoneId: 'marche_noel',
       showHeaderMap: true,
-      text: "Les chalets illuminés embaument le pain d'épices ! Un panneau d'orientation est installé à gauche près des stands.",
+      text: "Les chalets illuminés embaument le pain d'épices ! Ici, la roue à 6 personnages est disponible pour lancer un défi.",
       hotspots: [
         { x: 21, y: 67, tag: 'Carte', title: "Consulter le panneau carte du Marché", action: () => openInteractiveMap() }
       ],
@@ -694,6 +986,7 @@
         { label: "🌉 Aller vers le Vieux Pont", next: 'vieux_pont' }
       ]
     },
+
     vieux_pont: {
       title: 'Carrefour du Vieux Pont',
       image: 'images/10_carrefour_vieux_pont.jpg',
@@ -709,11 +1002,344 @@
         { label: "🏠 Aller à l'Auberge du Sapin", next: 'auberge_sapin' },
         { label: "🎁 Aller au Marché de Noël", next: 'marche_noel' }
       ]
+    },
+
+    /* === 4 LIEUX AVEC ROUE À 11 VISAGES === */
+    gare_telepherique: {
+      title: 'Gare du Téléphérique',
+      image: 'images/11_gare_telepherique.jpg',
+      mapZoneId: 'gare_telepherique',
+      showHeaderMap: true,
+      text: "À la Gare du Téléphérique, le vent glacial fait vibrer les câbles. La roue à 11 visages est prête pour lancer un défi !",
+      hotspots: [],
+      choices: [
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "🌉 Revenir au Carrefour du Vieux Pont", next: 'vieux_pont' }
+      ]
+    },
+    chalet_bucherons: {
+      title: 'Chalet des Bûcherons',
+      image: 'images/12_chalet_bucherons.jpg',
+      mapZoneId: 'chalet_bucherons',
+      showHeaderMap: true,
+      text: "Devant le Chalet des Bûcherons, des piles de bois attendent près de la piste enneigée. La roue à 11 visages est disponible ici.",
+      hotspots: [],
+      choices: [
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "🌉 Revenir au Carrefour du Vieux Pont", next: 'vieux_pont' },
+        { label: "⛵ Aller à l'Embarcadère Gelé", next: 'embarcadere_gele' }
+      ]
+    },
+    embarcadere_gele: {
+      title: 'Embarcadère Gelé',
+      image: 'images/13_embarcadere_gele.jpg',
+      mapZoneId: 'embarcadere_gele',
+      showHeaderMap: true,
+      text: "Sur l'Embarcadère Gelé, le lac est pris par les glaces. La roue à 11 visages peut être lancée ici.",
+      hotspots: [],
+      choices: [
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "🪵 Revenir au Chalet des Bûcherons", next: 'chalet_bucherons' },
+        { label: "⚒️ Aller à l'Atelier du Forgeron", next: 'atelier_forgeron' }
+      ]
+    },
+    atelier_forgeron: {
+      title: 'Atelier du Forgeron',
+      image: 'images/14_atelier_forgeron.jpg',
+      mapZoneId: 'atelier_forgeron',
+      showHeaderMap: true,
+      text: "Dans l'Atelier du Forgeron, les braises éclairent les outils de fer. La roue à 11 visages est disponible ici.",
+      hotspots: [],
+      choices: [
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "⛵ Revenir à l'Embarcadère Gelé", next: 'embarcadere_gele' }
+      ]
     }
   };
 
   let currentSceneId = 'intro_bureau';
 
+  // === LOGIQUE DES DEUX ROUES (6 PERSONNAGES / 11 VISAGES) ===
+  const loadedAvatars = {};
+  let wheelRotation = 0; // en radians
+  let isSpinning = false;
+  let lastTickSlice = -1;
+  let usedChallengeIndices = [];
+  let audioCtx = null;
+
+  function getActiveWheelRoster() {
+    if (WHEEL_6_SCENES.has(currentSceneId)) return SIX_CHARACTERS;
+    if (WHEEL_11_SCENES.has(currentSceneId)) return ELEVEN_FACES;
+    return null;
+  }
+
+  function populateWinnerSelect(roster) {
+    const select = document.getElementById('winner-select');
+    if (!select || !roster) return;
+    select.innerHTML = '';
+    roster.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      select.appendChild(opt);
+    });
+  }
+
+  function setSelectedCharacterById(charId) {
+    const roster = getActiveWheelRoster() || ELEVEN_FACES;
+    const found = roster.find(c => c.id === charId) || roster[0];
+    const select = document.getElementById('winner-select');
+    const avatar = document.getElementById('winner-avatar');
+    if (select) select.value = found.id;
+    if (avatar) avatar.src = found.img;
+  }
+
+  function onManualCharacterChange(charId) {
+    setSelectedCharacterById(charId);
+  }
+
+  function preloadAllCharacterImages() {
+    const allItems = [...SIX_CHARACTERS, ...ELEVEN_FACES];
+    allItems.forEach(char => {
+      if (char.id in loadedAvatars) return;
+      const img = new Image();
+      img.onload = () => {
+        loadedAvatars[char.id] = img;
+        drawChallengeWheel();
+      };
+      img.onerror = () => {
+        loadedAvatars[char.id] = null;
+        drawChallengeWheel();
+      };
+      img.src = char.img;
+    });
+  }
+
+  function playWheelTick(freq = 520, duration = 0.03) {
+    try {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function playVictoryChime() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      setTimeout(() => playWheelTick(f, 0.18), idx * 90);
+    });
+  }
+
+  function drawChallengeWheel() {
+    const roster = getActiveWheelRoster();
+    if (!roster) return;
+
+    const canvas = document.getElementById('wheel-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const size = canvas.width;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size / 2 - 14;
+    const sliceCount = roster.length;
+    const sliceAngle = (Math.PI * 2) / sliceCount;
+
+    const isEleven = sliceCount === 11;
+    const avatarRadius = isEleven ? 25 : 40;
+    const labelFontSize = isEleven ? 10.5 : 14;
+
+    ctx.clearRect(0, 0, size, size);
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 10, 0, Math.PI * 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fill();
+
+    roster.forEach((char, i) => {
+      const startAngle = wheelRotation + i * sliceAngle;
+      const endAngle = startAngle + sliceAngle;
+      const midAngle = startAngle + sliceAngle / 2;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, startAngle, endAngle);
+      ctx.closePath();
+      ctx.fillStyle = char.color;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#fde68a';
+      ctx.stroke();
+
+      const avatarDist = radius * (isEleven ? 0.68 : 0.62);
+      const ax = cx + Math.cos(midAngle) * avatarDist;
+      const ay = cy + Math.sin(midAngle) * avatarDist;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ax, ay, avatarRadius, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.clip();
+
+      const img = loadedAvatars[char.id];
+      if (img && img.complete && img.naturalWidth > 0) {
+        const srcSize = Math.min(img.naturalWidth, img.naturalHeight) * 0.68;
+        const sx = (img.naturalWidth - srcSize) / 2;
+        const sy = Math.max(0, img.naturalHeight * 0.05);
+        ctx.drawImage(
+          img,
+          sx, sy, srcSize, srcSize,
+          ax - avatarRadius, ay - avatarRadius, avatarRadius * 2, avatarRadius * 2
+        );
+      } else {
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `bold ${isEleven ? 14 : 24}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isEleven ? String(i + 1) : char.name.charAt(0), ax, ay);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(midAngle + Math.PI / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${labelFontSize}px Segoe UI, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,0.85)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(char.name.toUpperCase(), 0, -radius * (isEleven ? 0.42 : 0.30));
+      ctx.restore();
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#fbbf24';
+    ctx.stroke();
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🎄', cx, cy + 1);
+  }
+
+  function getSelectedSliceIndex(rotation) {
+    const roster = getActiveWheelRoster() || SIX_CHARACTERS;
+    const sliceCount = roster.length;
+    const sliceAngle = (Math.PI * 2) / sliceCount;
+    const pointerAngle = -Math.PI / 2;
+    let relative = (pointerAngle - rotation) % (Math.PI * 2);
+    if (relative < 0) relative += Math.PI * 2;
+    return Math.floor(relative / sliceAngle) % sliceCount;
+  }
+
+  function pickRandomChallenge() {
+    if (usedChallengeIndices.length >= CHALLENGES.length) {
+      usedChallengeIndices = [];
+    }
+    const available = CHALLENGES.map((_, idx) => idx).filter(idx => !usedChallengeIndices.includes(idx));
+    const chosenIdx = available[Math.floor(Math.random() * available.length)];
+    usedChallengeIndices.push(chosenIdx);
+    return CHALLENGES[chosenIdx];
+  }
+
+  function pickAnotherChallenge() {
+    document.getElementById('challenge-text').textContent = pickRandomChallenge();
+  }
+
+  function spinChallengeWheel() {
+    const roster = getActiveWheelRoster();
+    if (isSpinning || !roster) return;
+    isSpinning = true;
+
+    const spinBtn = document.getElementById('spin-btn');
+    const resultCard = document.getElementById('challenge-result-card');
+    spinBtn.disabled = true;
+    resultCard.classList.remove('active');
+
+    const startRotation = wheelRotation;
+    const fullSpins = (7 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+    const randomOffset = Math.random() * Math.PI * 2;
+    const totalDelta = fullSpins + randomOffset;
+
+    const duration = 5200;
+    const startTime = performance.now();
+
+    function animate(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      const easeOut = 1 - Math.pow(1 - t, 3.4);
+      wheelRotation = startRotation + totalDelta * easeOut;
+
+      const currentSlice = getSelectedSliceIndex(wheelRotation);
+      if (currentSlice !== lastTickSlice) {
+        lastTickSlice = currentSlice;
+        playWheelTick(440 + currentSlice * 28, 0.025);
+      }
+
+      drawChallengeWheel();
+
+      if (t < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        isSpinning = false;
+        spinBtn.disabled = false;
+        const winnerIndex = getSelectedSliceIndex(wheelRotation);
+        const landedChar = roster[winnerIndex];
+
+        setSelectedCharacterById(landedChar.id);
+        document.getElementById('challenge-text').textContent = pickRandomChallenge();
+        resultCard.classList.add('active');
+        playVictoryChime();
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  function validateChallengeAndClose() {
+    closeChallengeWheel();
+  }
+
+  function openChallengeWheel() {
+    const roster = getActiveWheelRoster();
+    if (!roster) return;
+    const scene = SCENES[currentSceneId];
+    document.getElementById('wheel-heading').textContent =
+      roster.length === 11 ? '🎡 La Roue des Défis (11 visages)' : '🎡 La Roue des Défis (6 personnages)';
+    document.getElementById('wheel-place-label').textContent = 'Lieu : ' + (scene ? scene.title : currentSceneId);
+    document.getElementById('challenge-result-card').classList.remove('active');
+    populateWinnerSelect(roster);
+    drawChallengeWheel();
+    document.getElementById('wheel-overlay').classList.add('active');
+  }
+
+  function closeChallengeWheel() {
+    if (isSpinning) return;
+    document.getElementById('wheel-overlay').classList.remove('active');
+  }
+
+  // === VIDÉO & SCÈNES ===
   function enableSceneVideoSound() {
     const videoEl = document.getElementById('scene-video');
     const unmuteBtn = document.getElementById('unmute-video-btn');
@@ -767,9 +1393,21 @@
 
     closeInteractiveMap();
     closeClueModal();
+    closeChallengeWheel();
 
     document.getElementById('scene-title').textContent = scene.title;
     document.getElementById('narrative-text').textContent = scene.text;
+
+    const wheelHeaderBtn = document.getElementById('open-wheel-header-btn');
+    const activeRoster = getActiveWheelRoster();
+    if (activeRoster) {
+      wheelHeaderBtn.style.display = 'inline-block';
+      wheelHeaderBtn.textContent = activeRoster.length === 11
+        ? '🎡 Roue (11 visages)'
+        : '🎡 Roue (6 personnages)';
+    } else {
+      wheelHeaderBtn.style.display = 'none';
+    }
 
     const sceneImg = document.getElementById('scene-img');
     const sceneVideo = document.getElementById('scene-video');
@@ -919,6 +1557,7 @@
     document.getElementById('map-overlay').classList.remove('active');
   }
 
+  preloadAllCharacterImages();
   renderScene('intro_bureau');
 </script>
 </body>
