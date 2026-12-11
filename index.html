@@ -174,7 +174,7 @@
     }
     #clue-img {
       width: 100%;
-      max-height: 58vh;
+      max-height: 52vh;
       object-fit: contain;
       background: #050a14;
       display: block;
@@ -215,89 +215,95 @@
       font-weight: 600;
     }
 
-    /* Programme de combinaison */
-    .combo-panel {
+    /* Cadenas rotatif à 4 molettes (0 à 9) avec flèches haut / bas */
+    .padlock-panel {
       background: rgba(15, 23, 42, 0.95);
-      border: 1px solid #fbbf24;
-      border-radius: 10px;
-      padding: 12px;
+      border: 2px solid #fbbf24;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .padlock-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(180deg, #b45309, #78350f);
+      border: 3px solid #fbbf24;
+      border-radius: 14px;
+      padding: 10px 16px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 6px 18px rgba(0, 0, 0, 0.7);
+    }
+    .padlock-wheel-col {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-    .available-digits-row {
-      display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.9rem;
-      color: #fde68a;
+      gap: 4px;
     }
-    .digit-chip {
-      background: #1e3a8a;
-      color: #ffffff;
-      border: 2px solid #fbbf24;
-      border-radius: 8px;
-      padding: 5px 12px;
-      font-size: 1rem;
+    .wheel-arrow-btn {
+      width: 46px;
+      height: 26px;
+      background: #1e293b;
+      color: #fbbf24;
+      border: 1px solid #fbbf24;
+      border-radius: 6px;
+      font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
-    }
-    .digit-chip:hover:not(:disabled) { background: #2563eb; }
-    .digit-chip:disabled { opacity: 0.35; cursor: not-allowed; }
-    .combo-slots-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .combo-slot {
-      width: 42px;
-      height: 44px;
-      border-radius: 8px;
-      background: #0b1320;
-      border: 2px solid #475569;
-      color: #facc15;
-      font-size: 1.25rem;
-      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.15s, transform 0.1s;
     }
-    .combo-controls-row {
+    .wheel-arrow-btn:hover {
+      background: #334155;
+      color: #fef3c7;
+    }
+    .wheel-arrow-btn:active {
+      transform: scale(0.94);
+    }
+    .wheel-drum {
+      width: 46px;
+      height: 54px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #0b1320 0%, #1e293b 50%, #0b1320 100%);
+      border: 2px solid #fde68a;
+      color: #facc15;
+      font-size: 1.65rem;
+      font-weight: 900;
       display: flex;
       align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.85);
+      user-select: none;
+    }
+    .padlock-actions-col {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      flex-wrap: wrap;
+      flex: 1;
+      min-width: 220px;
     }
     .clue-action-btn {
       background: linear-gradient(135deg, #d97706, #f59e0b);
       color: #0b1320;
       border: none;
-      padding: 8px 14px;
+      padding: 10px 16px;
       border-radius: 8px;
+      font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
+      align-self: flex-start;
     }
     .clue-action-btn:hover { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
-    .clue-secondary-btn {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .clue-secondary-btn:hover { border-color: #fbbf24; }
-    #combo-log {
-      font-size: 0.86rem;
-      color: #cbd5e1;
-      max-height: 64px;
-      overflow-y: auto;
-      background: rgba(5, 10, 20, 0.75);
-      padding: 6px 10px;
-      border-radius: 8px;
+    #padlock-status-msg {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      min-height: 22px;
     }
 
     #clue-footer {
@@ -878,7 +884,6 @@
     { id: 'celine', name: 'Céline', img: 'images/celine.jpeg', color: '#6d28d9' }
   ];
 
-  const CHALET_DIGITS = ['1', '2', '2', '5'];
   const CORRECT_COMBINATION = '1225';
 
   const WHEEL_6_SCENES = new Set(['marche_noel']);
@@ -1165,7 +1170,7 @@
       image: 'images/09_marche_noel_chalets.jpg',
       mapZoneId: 'marche_noel',
       showHeaderMap: true,
-      text: "Les 6 défis sont validés ! Cliquez sur chaque loupe pour observer le chalet en grand et repérer visuellement les numéros sur les chalets : Lutin, Marionnette, Jouets et Chalets fermés.",
+      text: "Les 6 défis sont validés ! Inspectez les 4 chalets à la loupe pour observer chaque devanture en grand et aligner la bonne combinaison sur le cadenas.",
       hotspots: [
         {
           x: 20, y: 58,
@@ -1288,9 +1293,8 @@
   let giftBagCollected = false;
   let audioCtx = null;
 
-  let usedDigitIndices = [];
-  let enteredComboSlots = [];
-  let triedCombinations = [];
+  // État des 4 molettes rotatives du cadenas (0 à 9)
+  let padlockDigits = [0, 0, 0, 0];
 
   function getValidatedSet(sceneId = currentSceneId) {
     if (!validatedByScene[sceneId]) {
@@ -1720,102 +1724,71 @@
   function openChaletsFermesModal() {
     const extraEl = document.getElementById('clue-extra');
     extraEl.innerHTML = `
-      <div class="combo-panel">
-        <div class="available-digits-row">
-          <span>Chiffres à assembler :</span>
-          <span id="available-digits-container"></span>
+      <div class="padlock-panel">
+        <div class="padlock-body" id="padlock-wheels-container"></div>
+        <div class="padlock-actions-col">
+          <button class="clue-action-btn" onclick="checkPadlockWheels()">🔓 Tester le cadenas</button>
+          <div id="padlock-status-msg">Utilisez les flèches ▲ et ▼ pour faire tourner chaque chiffre de 0 à 9.</div>
         </div>
-        <div class="combo-slots-row">
-          <span style="font-size:0.88rem;color:#cbd5e1;">Combinaison testée :</span>
-          <div class="combo-slot" id="slot-0">_</div>
-          <div class="combo-slot" id="slot-1">_</div>
-          <div class="combo-slot" id="slot-2">_</div>
-          <div class="combo-slot" id="slot-3">_</div>
-        </div>
-        <div class="combo-controls-row">
-          <button class="clue-action-btn" onclick="tryCombinationProgram()">🔓 Essayer de trouver la combinaison</button>
-          <button class="clue-secondary-btn" onclick="resetComboSlots()">↺ Effacer</button>
-          <span id="combo-status-msg" style="font-size:0.9rem;font-weight:700;color:#fca5a5;"></span>
-        </div>
-        <div id="combo-log">Repérez visuellement les numéros sur les chalets puis composez ou testez une combinaison.</div>
       </div>
     `;
     extraEl.classList.add('active');
-    renderComboUI();
+    renderPadlockWheels();
     renderChaletNavButtons('fermes');
     openClueModal('images/chalet_2.jpg', '🔒 Chalets fermés');
   }
 
-  function addDigitToCombo(digitIdx) {
-    if (usedDigitIndices.includes(digitIdx) || enteredComboSlots.length >= 4) return;
-    usedDigitIndices.push(digitIdx);
-    enteredComboSlots.push(CHALET_DIGITS[digitIdx]);
-    renderComboUI();
+  function stepPadlockWheel(wheelIndex, delta) {
+    padlockDigits[wheelIndex] = (padlockDigits[wheelIndex] + delta + 10) % 10;
+    playWheelTick(620, 0.02);
+    renderPadlockWheels();
   }
 
-  function resetComboSlots() {
-    usedDigitIndices = [];
-    enteredComboSlots = [];
-    renderComboUI();
-  }
-
-  function renderComboUI() {
-    const container = document.getElementById('available-digits-container');
+  function renderPadlockWheels() {
+    const container = document.getElementById('padlock-wheels-container');
     if (!container) return;
     container.innerHTML = '';
-    CHALET_DIGITS.forEach((d, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'digit-chip';
-      btn.textContent = d;
-      btn.disabled = usedDigitIndices.includes(idx);
-      btn.onclick = () => addDigitToCombo(idx);
-      container.appendChild(btn);
-    });
-
     for (let i = 0; i < 4; i++) {
-      const slotEl = document.getElementById(`slot-${i}`);
-      if (slotEl) {
-        slotEl.textContent = enteredComboSlots[i] || '_';
-      }
+      const col = document.createElement('div');
+      col.className = 'padlock-wheel-col';
+
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'wheel-arrow-btn';
+      upBtn.textContent = '▲';
+      upBtn.title = 'Chiffre suivant (0 à 9)';
+      upBtn.onclick = () => stepPadlockWheel(i, 1);
+
+      const drum = document.createElement('div');
+      drum.className = 'wheel-drum';
+      drum.textContent = String(padlockDigits[i]);
+
+      const downBtn = document.createElement('button');
+      downBtn.type = 'button';
+      downBtn.className = 'wheel-arrow-btn';
+      downBtn.textContent = '▼';
+      downBtn.title = 'Chiffre précédent (0 à 9)';
+      downBtn.onclick = () => stepPadlockWheel(i, -1);
+
+      col.appendChild(upBtn);
+      col.appendChild(drum);
+      col.appendChild(downBtn);
+      container.appendChild(col);
     }
   }
 
-  function tryCombinationProgram() {
-    const statusEl = document.getElementById('combo-status-msg');
-    const logEl = document.getElementById('combo-log');
-    if (!statusEl || !logEl) return;
-
-    let candidate;
-    if (enteredComboSlots.length === 4) {
-      candidate = enteredComboSlots.join('');
-    } else {
-      const allPerms = ['1225', '1252', '1522', '2125', '2152', '2215', '2251', '2512', '2521', '5122', '5212', '5221'];
-      const untested = allPerms.filter(p => !triedCombinations.includes(p));
-      if (!triedCombinations.includes(CORRECT_COMBINATION) && untested.length <= 4) {
-        candidate = CORRECT_COMBINATION;
-      } else if (untested.length > 0) {
-        candidate = untested[Math.floor(Math.random() * untested.length)];
-      } else {
-        candidate = CORRECT_COMBINATION;
-      }
-      enteredComboSlots = candidate.split('');
-      usedDigitIndices = [0, 1, 2, 3];
-      renderComboUI();
-    }
-
-    if (!triedCombinations.includes(candidate)) {
-      triedCombinations.push(candidate);
-    }
-
-    if (candidate === CORRECT_COMBINATION) {
+  function checkPadlockWheels() {
+    const statusEl = document.getElementById('padlock-status-msg');
+    if (!statusEl) return;
+    const currentCode = padlockDigits.join('');
+    if (currentCode === CORRECT_COMBINATION) {
       statusEl.style.color = '#4ade80';
-      statusEl.textContent = `🔓 Combinaison trouvée : ${candidate} — Le cadenas s'ouvre !`;
+      statusEl.textContent = '🔓 Le cadenas est déverrouillé !';
+      playVictoryChime();
     } else {
       statusEl.style.color = '#fca5a5';
-      statusEl.textContent = `🔒 Essai ${candidate} refusé — Réessayez.`;
+      statusEl.textContent = '🔒 Le cadenas reste fermé. Continuez de tourner les molettes.';
     }
-
-    logEl.textContent = 'Essais effectués : ' + triedCombinations.join(' • ');
   }
 
   // === VIDÉO & SCÈNES ===
