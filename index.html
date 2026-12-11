@@ -65,12 +65,15 @@
       background: #050a14;
       overflow: hidden;
     }
-    #scene-img {
+    #scene-img,
+    #scene-video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: opacity 0.35s ease;
+    }
+    #scene-video {
+      display: none;
     }
 
     /* Loupes interactives sur les scènes */
@@ -363,6 +366,14 @@
       alt="Scène du jeu"
       onerror="console.error('Image introuvable :', this.src);"
     />
+    <video
+      id="scene-video"
+      autoplay
+      muted
+      playsinline
+      loop
+      onerror="console.error('Vidéo introuvable :', this.src);"
+    ></video>
     <div id="hotspots-layer"></div>
 
     <!-- Zoom Indice / Rébus -->
@@ -612,13 +623,24 @@
     },
     auberge_mauvaise_porte: {
       title: 'Auberge du Sapin — Danger : Alerte au Yéti !',
-      image: 'images/10_porte_yeti.jpg',
+      video: 'video/porteyeti.mp4',
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
-      text: "C'était bien derrière cette porte que ça grondait ! En ouvrant la porte de droite (« AVALANCHE DU GRAND SAPIN »), les six amis aperçoivent au loin dans la neige un gigantesque Yéti blanc qui approche !",
+      text: "C'était bien derrière cette porte que ça grondait ! En ouvrant la porte de droite (« AVALANCHE DU GRAND SAPIN »), un gigantesque Yéti approche dans la neige !",
       hotspots: [],
       choices: [
-        { label: "🚪 Vite refermer la porte et sortir de l'auberge", style: 'door-btn', next: 'place_orientation' }
+        { label: "🚪 Refermer vite la porte et revenir au hall", style: 'door-btn', next: 'hall_depart_auberge' }
+      ]
+    },
+    hall_depart_auberge: {
+      title: 'Auberge du Sapin — Porte Refermée',
+      image: 'images/depart_bas_auberge.jpg',
+      mapZoneId: 'auberge_sapin',
+      showHeaderMap: false,
+      text: "La porte du Yéti est refermée ! Dans le hall apaisé, les six amis se rassurent en se serrant dans les bras avant d'enfiler leurs six doudounes sur le porte-manteau et de sortir.",
+      hotspots: [],
+      choices: [
+        { label: "🧥 Enfiler les doudounes et sortir vers la table d'orientation", style: 'door-btn', next: 'place_orientation' }
       ]
     },
     place_orientation: {
@@ -626,7 +648,7 @@
       image: 'images/orientation.jpg',
       mapZoneId: 'place_centrale',
       showHeaderMap: true,
-      text: "Vous refermez la porte en vitesse et sortez de l'auberge ! Les six amis, bien couverts de leurs manteaux, se retrouvent autour de la table d'orientation pour étudier la carte et décider de la suite.",
+      text: "Les six amis, bien couverts de leurs manteaux, se retrouvent autour de la table d'orientation sur la place pour étudier la carte et décider de la suite.",
       hotspots: [
         { x: 68, y: 72, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
       ],
@@ -682,8 +704,25 @@
     closeClueModal();
 
     document.getElementById('scene-title').textContent = scene.title;
-    document.getElementById('scene-img').src = scene.image;
     document.getElementById('narrative-text').textContent = scene.text;
+
+    const sceneImg = document.getElementById('scene-img');
+    const sceneVideo = document.getElementById('scene-video');
+
+    if (scene.video) {
+      sceneImg.style.display = 'none';
+      sceneImg.removeAttribute('src');
+      sceneVideo.style.display = 'block';
+      sceneVideo.src = scene.video;
+      sceneVideo.load();
+      sceneVideo.play().catch(() => {});
+    } else {
+      sceneVideo.pause();
+      sceneVideo.style.display = 'none';
+      sceneVideo.removeAttribute('src');
+      sceneImg.style.display = 'block';
+      sceneImg.src = scene.image;
+    }
 
     const headerMapBtn = document.getElementById('open-map-header-btn');
     headerMapBtn.style.display = scene.showHeaderMap ? 'inline-block' : 'none';
