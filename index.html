@@ -148,11 +148,11 @@
       50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
     }
 
-    /* Modal Zoom Indice / Rébus */
+    /* Modal Zoom Indice / Rébus / Chalet */
     #clue-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(5, 10, 20, 0.88);
+      background: rgba(5, 10, 20, 0.9);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -162,8 +162,9 @@
     }
     #clue-overlay.active { display: flex; }
     #clue-card {
-      max-width: 78%;
-      max-height: 82%;
+      max-width: 820px;
+      width: 86%;
+      max-height: 88%;
       background: #131e32;
       border: 3px solid #fbbf24;
       border-radius: 14px;
@@ -173,20 +174,76 @@
     }
     #clue-img {
       width: 100%;
-      max-height: 440px;
+      max-height: 360px;
       object-fit: cover;
       display: block;
     }
-    #clue-caption {
-      padding: 12px 18px;
-      font-size: 1.05rem;
-      font-weight: 600;
+    #clue-body {
+      padding: 14px 18px;
       color: #fde68a;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
     }
+    #clue-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.45;
+    }
+    #clue-extra {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #clue-extra.active { display: flex; }
+    .bag-items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .bag-item-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #fbbf24;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      color: #fef3c7;
+      font-weight: 600;
+    }
+    .lock-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .lock-input {
+      background: #0f172a;
+      color: #facc15;
+      border: 2px solid #fbbf24;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 700;
+      width: 140px;
+    }
+    #clue-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .clue-action-btn {
+      background: #d97706;
+      color: #0b1320;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .clue-action-btn:hover { background: #f59e0b; }
     #close-clue-btn {
       background: #dc2626;
       color: #fff;
@@ -349,14 +406,14 @@
 
     #wheel-modal {
       width: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
       height: 100%;
-      max-height: 580px;
+      max-height: 590px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1.05fr;
       gap: 22px;
       align-items: center;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       border: 2px solid #fbbf24;
       border-radius: 18px;
       padding: 18px 24px;
@@ -409,38 +466,60 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       height: 100%;
       padding-right: 6px;
     }
     #wheel-heading {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       color: #fbbf24;
     }
-    #wheel-place-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #fde68a;
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      padding: 4px 10px;
-      border-radius: 999px;
-      align-self: flex-start;
+    #wheel-objective-banner {
+      background: rgba(185, 28, 28, 0.25);
+      border: 1px solid #fbbf24;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      line-height: 1.35;
+      color: #fef3c7;
+      font-weight: 600;
     }
-    #wheel-sub {
-      font-size: 0.92rem;
-      color: #cbd5e1;
-      line-height: 1.4;
+    #wheel-progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+    #wheel-roster-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .roster-pill {
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+    }
+    .roster-pill.validated {
+      background: rgba(21, 128, 61, 0.28);
+      border-color: #22c55e;
+      color: #86efac;
+      text-decoration: line-through;
     }
 
     #spin-btn {
       background: linear-gradient(135deg, #d97706, #f59e0b);
       color: #0b1320;
       border: 2px solid #fef3c7;
-      padding: 13px 20px;
+      padding: 12px 18px;
       border-radius: 12px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
@@ -454,7 +533,7 @@
       background: #1e293b;
       border: 2px solid #fbbf24;
       border-radius: 14px;
-      padding: 14px;
+      padding: 12px 14px;
       animation: popIn 0.3s ease-out;
     }
     #challenge-result-card.active { display: block; }
@@ -467,11 +546,11 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     #winner-avatar {
-      width: 64px;
-      height: 64px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       object-fit: cover;
       object-position: center 20%;
@@ -479,28 +558,28 @@
       background: #0f172a;
     }
     #winner-picker-label {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: #94a3b8;
       font-weight: 700;
       text-transform: uppercase;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     #winner-select {
       background: #0f172a;
       color: #facc15;
       border: 2px solid #fbbf24;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 1.05rem;
+      padding: 5px 9px;
+      font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
     }
     #challenge-text {
-      font-size: 0.98rem;
-      line-height: 1.45;
+      font-size: 0.95rem;
+      line-height: 1.4;
       color: #f8fafc;
       background: rgba(11, 19, 32, 0.65);
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border-left: 4px solid #ef4444;
       margin-bottom: 10px;
@@ -511,13 +590,13 @@
       gap: 8px;
     }
     .mini-btn {
-      padding: 8px 12px;
+      padding: 7px 12px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #0f172a;
       color: #f8fafc;
       font-weight: 600;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
     .mini-btn:hover { border-color: #fbbf24; background: #1e293b; }
@@ -605,13 +684,16 @@
     <button id="unmute-video-btn" onclick="enableSceneVideoSound()">🔊 Activer le son</button>
     <div id="hotspots-layer"></div>
 
-    <!-- Zoom Indice / Rébus -->
+    <!-- Modal Zoom Indice / Rébus / Chalet -->
     <div id="clue-overlay" onclick="closeClueModal()">
       <div id="clue-card" onclick="event.stopPropagation()">
         <img id="clue-img" src="" alt="Détail zoomé" />
-        <div id="clue-caption">
-          <span id="clue-text"></span>
-          <button id="close-clue-btn" onclick="closeClueModal()">✕ Revenir au hall</button>
+        <div id="clue-body">
+          <div id="clue-text"></div>
+          <div id="clue-extra"></div>
+          <div id="clue-footer">
+            <button id="close-clue-btn" onclick="closeClueModal()">✕ Fermer</button>
+          </div>
         </div>
       </div>
     </div>
@@ -628,8 +710,12 @@
 
         <div id="wheel-side">
           <div id="wheel-heading">🎡 La Roue des Défis</div>
-          <div id="wheel-place-label">Lieu : —</div>
-          <p id="wheel-sub">Lancez la roue pour plusieurs tours complets, puis indiquez sur quel personnage elle s'est arrêtée pour lui lancer un défi !</p>
+          <div id="wheel-objective-banner">Objectif : lancer un défi à chaque personnage jusqu'à validation.</div>
+          <div id="wheel-progress-row">
+            <span id="wheel-place-label">Lieu : —</span>
+            <span id="wheel-validated-count"></span>
+          </div>
+          <div id="wheel-roster-chips"></div>
 
           <button id="spin-btn" onclick="spinChallengeWheel()">🎲 Lancer la roue (plusieurs tours)</button>
 
@@ -644,7 +730,7 @@
             <div id="challenge-text">Défi</div>
             <div id="challenge-actions">
               <button class="mini-btn" onclick="pickAnotherChallenge()">🔄 Autre défi</button>
-              <button class="mini-btn validate" onclick="validateChallengeAndClose()">✅ Défi validé — Continuer</button>
+              <button class="mini-btn validate" id="validate-challenge-btn" onclick="validateCurrentCharacterChallenge()">✅ Défi validé</button>
             </div>
           </div>
         </div>
@@ -970,20 +1056,49 @@
       ]
     },
 
-    /* === LIEU AVEC ROUE À 6 PERSONNAGES (ARRÊT SUR JESSICA) === */
+    /* === LIEU AVEC ROUE À 6 PERSONNAGES === */
     marche_noel: {
       title: 'Marché de Noël',
       image: 'images/09_marche_noel.jpg',
       mapZoneId: 'marche_noel',
       showHeaderMap: true,
-      text: "Les chalets illuminés embaument le pain d'épices ! Cliquez sur « Lancer la roue » pour faire tourner la roue sur Jessica.",
+      text: "Les chalets illuminés embaument le pain d'épices ! Objectif : gagner les 6 défis (un par personnage) pour aller chercher un cadeau dans une échoppe du Marché de Noël.",
       hotspots: [
         { x: 28, y: 69, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() },
-        { x: 50, y: 47, tag: 'Roue', title: "Lancer la roue sur Jessica", action: () => openChallengeWheel('jessica') }
+        { x: 50, y: 47, tag: 'Roue', title: "Lancer la roue des défis", action: () => openChallengeWheel() }
       ],
       choices: [
-        { label: "🎡 Lancer la roue (Jessica)", style: 'door-btn', action: () => openChallengeWheel('jessica') },
+        { label: "🎡 Lancer la roue", style: 'door-btn', action: () => openChallengeWheel() },
         { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
+        { label: "🎄 Retourner sur la Place Centrale", next: 'place_centrale' },
+        { label: "🌉 Aller vers le Vieux Pont", next: 'vieux_pont' }
+      ]
+    },
+
+    /* === SCÈNE DES 4 CHALETS APRÈS VALIDATION DES 6 DÉFIS === */
+    marche_chalets_liberes: {
+      title: 'Marché de Noël — Les 4 Chalets',
+      image: 'images/09_marche_noel_chalets.jpg',
+      mapZoneId: 'marche_noel',
+      showHeaderMap: true,
+      text: "Les 6 défis sont validés ! La roue s'efface et laisse apparaître les 4 chalets derrière elle. Inspectez les chalets à la loupe pour récupérer le sac cadeau et voir ce qui se cache dans le deuxième chalet !",
+      hotspots: [
+        {
+          x: 24, y: 58,
+          tag: 'Chalet 1',
+          title: "🔍 Inspecter le Chalet 1 (Sac cadeau)",
+          action: () => openChalet1Modal()
+        },
+        {
+          x: 76, y: 58,
+          tag: 'Chalet 2',
+          title: "🔍 Inspecter le Chalet 2 (Cadenas)",
+          action: () => openChalet2Modal()
+        }
+      ],
+      choices: [
+        { label: "🎁 Inspecter le Chalet 1", style: 'door-btn', action: () => openChalet1Modal() },
+        { label: "🔒 Inspecter le Chalet 2", style: 'secondary', action: () => openChalet2Modal() },
         { label: "🎄 Retourner sur la Place Centrale", next: 'place_centrale' },
         { label: "🌉 Aller vers le Vieux Pont", next: 'vieux_pont' }
       ]
@@ -1065,14 +1180,23 @@
 
   let currentSceneId = 'intro_bureau';
 
-  // === LOGIQUE DES DEUX ROUES (6 PERSONNAGES / 11 VISAGES) ===
+  // === LOGIQUE DES DEUX ROUES & VALIDATION (MAX 6 / 1 PAR PERSONNAGE) ===
   const loadedAvatars = {};
   let wheelRotation = 0; // en radians
   let isSpinning = false;
   let lastTickSlice = -1;
   let usedChallengeIndices = [];
-  let forcedTargetCharacterId = null;
+  let validatedByScene = {}; // { sceneId: Set(characterId) }
+  let currentDrawnCharacterId = null;
+  let giftBagCollected = false;
   let audioCtx = null;
+
+  function getValidatedSet(sceneId = currentSceneId) {
+    if (!validatedByScene[sceneId]) {
+      validatedByScene[sceneId] = new Set();
+    }
+    return validatedByScene[sceneId];
+  }
 
   function getActiveWheelRoster() {
     if (WHEEL_6_SCENES.has(currentSceneId)) return SIX_CHARACTERS;
@@ -1080,11 +1204,19 @@
     return null;
   }
 
-  function populateWinnerSelect(roster) {
+  function getRemainingRoster() {
+    const roster = getActiveWheelRoster();
+    if (!roster) return [];
+    const done = getValidatedSet();
+    return roster.filter(c => !done.has(c.id));
+  }
+
+  function populateWinnerSelect() {
+    const remaining = getRemainingRoster();
     const select = document.getElementById('winner-select');
-    if (!select || !roster) return;
+    if (!select) return;
     select.innerHTML = '';
-    roster.forEach(c => {
+    remaining.forEach(c => {
       const opt = document.createElement('option');
       opt.value = c.id;
       opt.textContent = c.name;
@@ -1093,16 +1225,60 @@
   }
 
   function setSelectedCharacterById(charId) {
-    const roster = getActiveWheelRoster() || ELEVEN_FACES;
-    const found = roster.find(c => c.id === charId) || roster[0];
+    const remaining = getRemainingRoster();
+    const found = remaining.find(c => c.id === charId) || remaining[0];
     const select = document.getElementById('winner-select');
     const avatar = document.getElementById('winner-avatar');
+    if (!found) {
+      currentDrawnCharacterId = null;
+      return;
+    }
+    currentDrawnCharacterId = found.id;
     if (select) select.value = found.id;
     if (avatar) avatar.src = found.img;
   }
 
   function onManualCharacterChange(charId) {
     setSelectedCharacterById(charId);
+  }
+
+  function updateWheelHeaderAndRoster() {
+    const roster = getActiveWheelRoster();
+    if (!roster) return;
+    const scene = SCENES[currentSceneId];
+    const doneSet = getValidatedSet();
+    const remaining = getRemainingRoster();
+
+    if (WHEEL_6_SCENES.has(currentSceneId)) {
+      document.getElementById('wheel-heading').textContent = '🎡 La Roue des Défis — Marché de Noël';
+      document.getElementById('wheel-objective-banner').textContent =
+        '🎯 Objectif : gagner les 6 défis (1 par personnage, max 6) pour aller chercher un cadeau dans une échoppe du Marché de Noël.';
+    } else {
+      document.getElementById('wheel-heading').textContent = '🎡 La Roue des Défis (11 visages)';
+      document.getElementById('wheel-objective-banner').textContent =
+        '🎯 Objectif : faire tourner la roue et valider le défi du personnage désigné (1 validation par personnage).';
+    }
+
+    document.getElementById('wheel-place-label').textContent = 'Lieu : ' + (scene ? scene.title : currentSceneId);
+    document.getElementById('wheel-validated-count').textContent =
+      `Validés : ${doneSet.size} / ${roster.length}`;
+
+    const chipsEl = document.getElementById('wheel-roster-chips');
+    chipsEl.innerHTML = '';
+    roster.forEach(c => {
+      const isDone = doneSet.has(c.id);
+      const chip = document.createElement('span');
+      chip.className = 'roster-pill' + (isDone ? ' validated' : '');
+      chip.textContent = (isDone ? '✓ ' : '') + c.name;
+      chipsEl.appendChild(chip);
+    });
+
+    const spinBtn = document.getElementById('spin-btn');
+    const limitReached = doneSet.size >= 6 || remaining.length === 0;
+    spinBtn.disabled = limitReached || isSpinning;
+    spinBtn.textContent = limitReached
+      ? '🎉 Limite atteinte : tous les défis sont validés !'
+      : `🎲 Lancer la roue (${doneSet.size}/6 validés)`;
   }
 
   function preloadAllCharacterImages() {
@@ -1153,6 +1329,7 @@
     const roster = getActiveWheelRoster();
     if (!roster) return;
 
+    const doneSet = getValidatedSet();
     const canvas = document.getElementById('wheel-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -1175,6 +1352,7 @@
     ctx.fill();
 
     roster.forEach((char, i) => {
+      const isDone = doneSet.has(char.id);
       const startAngle = wheelRotation + i * sliceAngle;
       const endAngle = startAngle + sliceAngle;
       const midAngle = startAngle + sliceAngle / 2;
@@ -1183,10 +1361,10 @@
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, radius, startAngle, endAngle);
       ctx.closePath();
-      ctx.fillStyle = char.color;
+      ctx.fillStyle = isDone ? '#334155' : char.color;
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#fde68a';
+      ctx.strokeStyle = isDone ? '#64748b' : '#fde68a';
       ctx.stroke();
 
       const avatarDist = radius * (isEleven ? 0.68 : 0.62);
@@ -1200,9 +1378,13 @@
       ctx.fillStyle = '#0f172a';
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = isDone ? '#22c55e' : '#ffffff';
       ctx.stroke();
       ctx.clip();
+
+      if (isDone) {
+        ctx.globalAlpha = 0.45;
+      }
 
       const img = loadedAvatars[char.id];
       if (img && img.complete && img.naturalWidth > 0) {
@@ -1223,10 +1405,20 @@
       }
       ctx.restore();
 
+      if (isDone) {
+        ctx.save();
+        ctx.fillStyle = '#4ade80';
+        ctx.font = `bold ${isEleven ? 13 : 18}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✓', ax, ay);
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(midAngle + Math.PI / 2);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = isDone ? '#94a3b8' : '#ffffff';
       ctx.font = `bold ${labelFontSize}px Segoe UI, sans-serif`;
       ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(0,0,0,0.85)';
@@ -1274,35 +1466,33 @@
     document.getElementById('challenge-text').textContent = pickRandomChallenge();
   }
 
-  function spinChallengeWheel(targetCharacterId = null) {
+  function spinChallengeWheel() {
     const roster = getActiveWheelRoster();
-    if (isSpinning || !roster) return;
-    isSpinning = true;
+    const doneSet = getValidatedSet();
+    const remaining = getRemainingRoster();
+    if (isSpinning || !roster || doneSet.size >= 6 || remaining.length === 0) return;
 
+    isSpinning = true;
     const spinBtn = document.getElementById('spin-btn');
     const resultCard = document.getElementById('challenge-result-card');
     spinBtn.disabled = true;
     resultCard.classList.remove('active');
+
+    // Choix strictement parmi les personnages non encore validés
+    const chosenRemaining = remaining[Math.floor(Math.random() * remaining.length)];
+    const targetIdx = roster.findIndex(c => c.id === chosenRemaining.id);
 
     const sliceCount = roster.length;
     const sliceAngle = (Math.PI * 2) / sliceCount;
     const startRotation = wheelRotation;
     const fullSpins = (7 + Math.floor(Math.random() * 4)) * Math.PI * 2;
 
-    let totalDelta;
-    const effectiveTargetId = targetCharacterId || forcedTargetCharacterId;
-    const targetIdx = effectiveTargetId ? roster.findIndex(c => c.id === effectiveTargetId) : -1;
-
-    if (targetIdx !== -1) {
-      const targetSliceCenter = targetIdx * sliceAngle + sliceAngle / 2;
-      const desiredFinalMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
-      let delta = (desiredFinalMod - (startRotation % (Math.PI * 2))) % (Math.PI * 2);
-      if (delta < 0) delta += Math.PI * 2;
-      totalDelta = fullSpins + delta;
-      forcedTargetCharacterId = null;
-    } else {
-      totalDelta = fullSpins + Math.random() * Math.PI * 2;
-    }
+    // Centre exact de la part du personnage tiré au sort sous le pointeur du haut (-PI / 2)
+    const targetSliceCenter = targetIdx * sliceAngle + sliceAngle / 2;
+    const desiredFinalMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
+    let delta = (desiredFinalMod - (startRotation % (Math.PI * 2))) % (Math.PI * 2);
+    if (delta < 0) delta += Math.PI * 2;
+    const totalDelta = fullSpins + delta;
 
     const duration = 5200;
     const startTime = performance.now();
@@ -1324,14 +1514,14 @@
       if (t < 1) {
         requestAnimationFrame(animate);
       } else {
+        wheelRotation = startRotation + totalDelta;
+        drawChallengeWheel();
         isSpinning = false;
-        spinBtn.disabled = false;
-        const winnerIndex = targetIdx !== -1 ? targetIdx : getSelectedSliceIndex(wheelRotation);
-        const landedChar = roster[winnerIndex];
-
-        setSelectedCharacterById(landedChar.id);
+        populateWinnerSelect();
+        setSelectedCharacterById(chosenRemaining.id);
         document.getElementById('challenge-text').textContent = pickRandomChallenge();
         resultCard.classList.add('active');
+        updateWheelHeaderAndRoster();
         playVictoryChime();
       }
     }
@@ -1339,32 +1529,95 @@
     requestAnimationFrame(animate);
   }
 
-  function validateChallengeAndClose() {
-    closeChallengeWheel();
+  function validateCurrentCharacterChallenge() {
+    const select = document.getElementById('winner-select');
+    const charId = (select && select.value) || currentDrawnCharacterId;
+    if (!charId) return;
+
+    const doneSet = getValidatedSet();
+    if (doneSet.size >= 6) return;
+    doneSet.add(charId);
+
+    document.getElementById('challenge-result-card').classList.remove('active');
+    populateWinnerSelect();
+    setSelectedCharacterById(null);
+    drawChallengeWheel();
+    updateWheelHeaderAndRoster();
+
+    if (WHEEL_6_SCENES.has(currentSceneId) && doneSet.size >= 6) {
+      giftBagCollected = true;
+      closeChallengeWheel();
+      renderScene('marche_chalets_liberes');
+    }
   }
 
-  function openChallengeWheel(autoTargetCharacterId = null) {
+  function openChallengeWheel() {
     const roster = getActiveWheelRoster();
     if (!roster) return;
-    const scene = SCENES[currentSceneId];
-    document.getElementById('wheel-heading').textContent =
-      roster.length === 11 ? '🎡 La Roue des Défis (11 visages)' : '🎡 La Roue des Défis (6 personnages)';
-    document.getElementById('wheel-place-label').textContent = 'Lieu : ' + (scene ? scene.title : currentSceneId);
+    populateWinnerSelect();
     document.getElementById('challenge-result-card').classList.remove('active');
-    populateWinnerSelect(roster);
+    updateWheelHeaderAndRoster();
     drawChallengeWheel();
     document.getElementById('wheel-overlay').classList.add('active');
-
-    if (autoTargetCharacterId) {
-      forcedTargetCharacterId = autoTargetCharacterId;
-      spinChallengeWheel(autoTargetCharacterId);
-    }
   }
 
   function closeChallengeWheel() {
     if (isSpinning) return;
-    forcedTargetCharacterId = null;
     document.getElementById('wheel-overlay').classList.remove('active');
+  }
+
+  // === MODALES CHALET 1 (SAC CADEAU) & CHALET 2 (CADENAS) ===
+  function openChalet1Modal() {
+    giftBagCollected = true;
+    const extraEl = document.getElementById('clue-extra');
+    extraEl.innerHTML = `
+      <div class="bag-items-grid">
+        <div class="bag-item-box">🔑 Une clé</div>
+        <div class="bag-item-box">🔭 Des jumelles</div>
+        <div class="bag-item-box">💶 Quelques billets à l'effigie du Père Noël</div>
+        <div class="bag-item-box">🧣 Une couverture</div>
+      </div>
+    `;
+    extraEl.classList.add('active');
+    openClueModal(
+      'images/image_chalet_1.jpg',
+      "🎁 Vous récupérez le sac cadeau aux couleurs de Noël ! À l'intérieur se trouvent :"
+    );
+  }
+
+  function openChalet2Modal() {
+    const extraEl = document.getElementById('clue-extra');
+    extraEl.innerHTML = `
+      <div class="lock-row">
+        <input id="padlock-code-input" class="lock-input" type="text" maxlength="8" placeholder="Code / Chiffres" />
+        <button class="clue-action-btn" onclick="checkPadlockCode()">🔓 Tester la combinaison</button>
+        <span id="padlock-feedback" style="font-size:0.9rem;font-weight:700;color:#fca5a5;"></span>
+      </div>
+    `;
+    extraEl.classList.add('active');
+    openClueModal(
+      'images/chalet_2.jpg',
+      "🔒 Ce chalet est fermé avec une combinaison de cadenas. Saisissez une combinaison pour tenter de l'ouvrir."
+    );
+  }
+
+  function checkPadlockCode() {
+    const input = document.getElementById('padlock-code-input');
+    const feedback = document.getElementById('padlock-feedback');
+    if (!input || !feedback) return;
+    const val = input.value.trim();
+    if (!val) {
+      feedback.style.color = '#fca5a5';
+      feedback.textContent = 'Entrez une combinaison.';
+      return;
+    }
+    if (val === '1225' || val === '2026') {
+      feedback.style.color = '#4ade80';
+      feedback.textContent = '🔓 Le cadenas cède !';
+    } else {
+      feedback.style.color = '#fca5a5';
+      feedback.textContent = '🔒 Combinaison incorrecte, le cadenas reste verrouillé.';
+    }
   }
 
   // === VIDÉO & SCÈNES ===
@@ -1490,11 +1743,16 @@
     document.getElementById('clue-img').src = imgSrc;
     const captionEl = document.getElementById('clue-text');
     captionEl.textContent = captionText || '';
-    captionEl.style.display = captionText ? 'inline' : 'none';
+    captionEl.style.display = captionText ? 'block' : 'none';
     document.getElementById('clue-overlay').classList.add('active');
   }
 
   function closeClueModal() {
+    const extraEl = document.getElementById('clue-extra');
+    if (extraEl) {
+      extraEl.innerHTML = '';
+      extraEl.classList.remove('active');
+    }
     document.getElementById('clue-overlay').classList.remove('active');
   }
 
