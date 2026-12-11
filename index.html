@@ -76,6 +76,25 @@
       display: none;
     }
 
+    #unmute-video-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      background: rgba(11, 19, 32, 0.9);
+      color: #fde68a;
+      border: 2px solid #fbbf24;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    }
+    #unmute-video-btn:hover {
+      background: #1e293b;
+    }
+
     /* Loupes interactives sur les scènes */
     .scene-hotspot {
       position: absolute;
@@ -369,12 +388,11 @@
     <video
       id="scene-video"
       autoplay
-      muted
       playsinline
-      loop
       preload="auto"
       onerror="console.error('Vidéo introuvable ou illisible :', this.src);"
     ></video>
+    <button id="unmute-video-btn" onclick="enableSceneVideoSound()">🔊 Activer le son</button>
     <div id="hotspots-layer"></div>
 
     <!-- Zoom Indice / Rébus -->
@@ -696,25 +714,50 @@
 
   let currentSceneId = 'intro_bureau';
 
+  function enableSceneVideoSound() {
+    const videoEl = document.getElementById('scene-video');
+    const unmuteBtn = document.getElementById('unmute-video-btn');
+    videoEl.muted = false;
+    videoEl.volume = 1;
+    unmuteBtn.style.display = 'none';
+    const p = videoEl.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {});
+    }
+  }
+
   function startSceneVideo(videoEl, src) {
+    const unmuteBtn = document.getElementById('unmute-video-btn');
     videoEl.pause();
+    videoEl.loop = false;
+    videoEl.muted = false;
+    videoEl.volume = 1;
     videoEl.innerHTML = '';
+
     const source = document.createElement('source');
     source.src = src;
     source.type = 'video/mp4';
     videoEl.appendChild(source);
-    videoEl.muted = true;
     videoEl.load();
 
-    const tryPlay = () => {
+    unmuteBtn.style.display = 'none';
+
+    const tryPlayWithSound = () => {
       const p = videoEl.play();
       if (p && typeof p.catch === 'function') {
-        p.catch(() => {});
+        p.catch(() => {
+          videoEl.muted = true;
+          unmuteBtn.style.display = 'block';
+          const pMuted = videoEl.play();
+          if (pMuted && typeof pMuted.catch === 'function') {
+            pMuted.catch(() => {});
+          }
+        });
       }
     };
 
-    videoEl.addEventListener('loadeddata', tryPlay, { once: true });
-    tryPlay();
+    videoEl.addEventListener('loadeddata', tryPlayWithSound, { once: true });
+    tryPlayWithSound();
   }
 
   function renderScene(sceneId) {
@@ -730,6 +773,7 @@
 
     const sceneImg = document.getElementById('scene-img');
     const sceneVideo = document.getElementById('scene-video');
+    const unmuteBtn = document.getElementById('unmute-video-btn');
 
     if (scene.video) {
       sceneImg.style.display = 'none';
@@ -741,6 +785,7 @@
       sceneVideo.style.display = 'none';
       sceneVideo.innerHTML = '';
       sceneVideo.removeAttribute('src');
+      unmuteBtn.style.display = 'none';
       sceneImg.style.display = 'block';
       sceneImg.src = scene.image;
     }
