@@ -905,27 +905,28 @@
     "🛷 Raconte en 3 phrases improvisées comment tu as échappé au Yéti de l'Auberge du Sapin !"
   ];
 
+  // Au début du jeu, la Place Centrale ne propose que l'Auberge du Sapin et le Vieux Pont (pas le Marché de Noël)
   const MAP_ZONES = [
     {
       id: 'place_centrale',
       name: 'Place Centrale',
       x: 27.5, y: 81.5,
       sceneId: 'place_centrale',
-      neighbors: ['auberge_sapin', 'marche_noel', 'vieux_pont']
+      neighbors: ['auberge_sapin', 'vieux_pont']
     },
     {
       id: 'auberge_sapin',
       name: 'Auberge du Sapin',
       x: 18.5, y: 69.0,
       sceneId: 'auberge_sapin',
-      neighbors: ['place_centrale', 'vieux_pont']
+      neighbors: ['place_centrale', 'vieux_pont', 'marche_noel']
     },
     {
       id: 'marche_noel',
       name: 'Marché de Noël',
       x: 41.5, y: 76.5,
       sceneId: 'marche_noel',
-      neighbors: ['place_centrale', 'vieux_pont']
+      neighbors: ['auberge_sapin', 'vieux_pont']
     },
     {
       id: 'vieux_pont',
@@ -1042,14 +1043,13 @@
       image: 'images/05_place_centrale_panneau.jpg',
       mapZoneId: 'place_centrale',
       showHeaderMap: true,
-      text: "Vous arrivez sur la Place Centrale. À droite, un panneau présente la carte de la vallée. D'ici, seuls l'Auberge du Sapin, le Marché de Noël et le Vieux Pont sont accessibles à proximité.",
+      text: "Vous arrivez sur la Place Centrale. À droite, un panneau présente la carte de la vallée. D'ici, seuls l'Auberge du Sapin et le Vieux Pont sont accessibles sur la carte.",
       hotspots: [
         { x: 73, y: 66, tag: 'Carte', title: "Consulter le panneau de la carte", action: () => openInteractiveMap() }
       ],
       choices: [
         { label: "🗺️ Observer le panneau carte", style: 'secondary', action: () => openInteractiveMap() },
         { label: "🏠 Entrer dans l'Auberge du Sapin", next: 'auberge_sapin' },
-        { label: "🎁 Explorer le Marché de Noël", next: 'marche_noel' },
         { label: "🌉 Rejoindre le Carrefour du Vieux Pont", next: 'vieux_pont' }
       ]
     },
@@ -1140,7 +1140,6 @@
       choices: [
         { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
         { label: "🌉 Rejoindre le Carrefour du Vieux Pont", next: 'vieux_pont' },
-        { label: "🎁 Explorer le Marché de Noël", next: 'marche_noel' },
         { label: "🏠 Retourner à l'Auberge du Sapin", style: 'secondary', next: 'auberge_sapin' }
       ]
     },
