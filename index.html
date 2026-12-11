@@ -804,6 +804,20 @@
     .choice-btn.door-btn:hover {
       background: linear-gradient(135deg, #d97706, #f59e0b);
     }
+    .choice-btn.urgent-blue-btn {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      border: 2px solid #93c5fd;
+      color: #ffffff;
+      font-size: 1.12rem;
+      font-weight: 800;
+      padding: 15px 24px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 0 24px rgba(37, 99, 235, 0.75);
+    }
+    .choice-btn.urgent-blue-btn:hover {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.95);
+    }
   </style>
 </head>
 <body>
@@ -974,7 +988,7 @@
     { id: 'loeline', name: 'Loéline', img: 'images/visage10.jpg', color: '#a16207' }
   ];
 
-  const CORRECT_COMBINATION = '1225';
+  const CORRECT_COMBINATION = '5121';
   const CORRECT_TRAP_COMBINATION = '4829';
 
   const WHEEL_6_SCENES = new Set(['marche_noel', 'rebrousser_marche_chalets']);
@@ -1425,8 +1439,7 @@
       text: "La porte de gauche s'ouvre sur la pièce communicante : Clara, Jessica et Xavier rejoignent Claudine, Léa et Christopher !",
       hotspots: [],
       choices: [
-        { label: "🚪 Revenir dans le hall", style: 'door-btn', next: 'retour_dans_le_hall' },
-        { label: "🚪 Essayer d'ouvrir la porte de droite pour voir ce qui s'y cache", style: 'secondary', next: 'auberge_mauvaise_porte' }
+        { label: "🚪 Revenir dans le hall", style: 'door-btn', next: 'retour_dans_le_hall' }
       ]
     },
     auberge_mauvaise_porte: {
@@ -1437,7 +1450,7 @@
       text: "C'était bien derrière cette porte que ça grondait ! En ouvrant la porte de droite (« AVALANCHE DU GRAND SAPIN »), un gigantesque Yéti approche dans la neige !",
       hotspots: [],
       choices: [
-        { label: "🚪 Revenir dans le hall", style: 'door-btn', next: 'retour_dans_le_hall' }
+        { label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !", style: 'urgent-blue-btn', next: 'retour_dans_le_hall' }
       ]
     },
     retour_dans_le_hall: {
