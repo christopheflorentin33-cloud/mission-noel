@@ -977,7 +977,7 @@
   const CORRECT_COMBINATION = '1225';
   const CORRECT_TRAP_COMBINATION = '4829';
 
-  const WHEEL_6_SCENES = new Set(['marche_noel']);
+  const WHEEL_6_SCENES = new Set(['marche_noel', 'rebrousser_marche_chalets']);
   const WHEEL_5_SCENES = new Set(['gare_telepherique']);
   const WHEEL_FORGERON_SCENES = new Set(['atelier_forgeron']);
   const WHEEL_SANTA_10_SCENES = new Set(['pere_noel_roue_details']);
@@ -993,7 +993,6 @@
     "🛷 Raconte en 3 phrases improvisées comment tu as échappé au Yéti de l'Auberge du Sapin !"
   ];
 
-  // Questions du Père Noël sur les détails du parcours (prêtes pour les ~20 détails à renseigner)
   const SANTA_DETAIL_QUESTIONS = [
     "🎅 Question du Père Noël — Train magique : quel détail ou quelle couleur caractérisait le train rapide / super sub dans le tube ?",
     "🎅 Question du Père Noël — Auberge & Yéti : quel détail marquait la rencontre avec le Yéti ou le choix des portes dans l'Auberge du Sapin ?",
@@ -1304,13 +1303,11 @@
       title: 'Le Pont — Rencontre Menacée',
       image: 'images/pont_scrooge.jpg',
       mapZoneId: 'vieux_pont',
-      showHeaderMap: true,
+      showHeaderMap: false,
       getText: () => tenCharactersFree
-        ? "Le groupe de 10 personnages retrouve le personnage désagréable sur le pont. Vous pouvez lui payer le passage avec les billets du sac cadeau, rebrousser chemin ou essayer de forcer le passage."
-        : "Claudine, Léa et Christopher arrivent sur le pont. Un personnage bourru et désagréable, façon Scrooge qui n'aime pas Noël, leur barre la route d'un air menaçant et réclame quelques billets pour les laisser passer.",
-      hotspots: [
-        { x: 73, y: 68, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
-      ],
+        ? "Le groupe de 10 personnages retrouve le personnage désagréable sur le pont qui demande à être payé pour laisser passer. Vous pouvez payer avec les billets du sac cadeau, rebrousser chemin ou forcer le passage."
+        : "Claudine, Léa et Christopher tombent nez à nez sur le pont avec un personnage désagréable, sorte de lutin grincheux ou de Scrooge qui n'aime pas Noël, et qui demande à être payé pour les laisser passer.",
+      hotspots: [],
       getChoices: () => {
         const backScene = tenCharactersFree
           ? 'place_centrale_10_personnages'
@@ -1324,8 +1321,8 @@
           });
         }
         list.push(
-          { label: "↩️ Rebrousser chemin et revenir plus tard", style: 'secondary', next: backScene },
-          { label: "💥 Essayer de forcer le passage", style: 'door-btn', next: 'forcer_passage_pont' }
+          { label: "↩️ Rebrousser chemin et revenir à la Place Centrale", style: 'secondary', next: backScene },
+          { label: "💥 Forcer le passage", style: 'door-btn', next: 'forcer_passage_pont' }
         );
         return list;
       }
@@ -1383,7 +1380,7 @@
 
     /* === SÉQUENCE AUBERGE DU SAPIN + 4 LOUPES RÉBUS + 2 PORTES === */
     auberge_sapin: {
-      title: 'Auberge du Sapin — Choix des Portes & Rébus',
+      title: "Vous êtes dans l'auberge des sapins, commencez à explorer les lieux.",
       image: 'images/08_entree_auberge-sapin.jpg',
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
@@ -1421,15 +1418,15 @@
       ]
     },
     auberge_bonne_porte: {
-      title: 'Auberge du Sapin — Retrouvailles !',
+      title: 'Retrouvailles',
       image: 'images/09_auberge_sapin_bonneporte.jpg',
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
       text: "La porte de gauche s'ouvre sur la pièce communicante : Clara, Jessica et Xavier rejoignent Claudine, Léa et Christopher !",
       hotspots: [],
       choices: [
-        { label: "🚪 Sortir vers la Place Centrale", style: 'door-btn', next: 'sortie_auberge_place_centrale' },
-        { label: "🚪 Essayer d'ouvrir la porte de droite (« AVALANCHE DU GRAND SAPIN »)", style: 'secondary', next: 'auberge_mauvaise_porte' }
+        { label: "🚪 Revenir dans le hall", style: 'door-btn', next: 'retour_dans_le_hall' },
+        { label: "🚪 Essayer d'ouvrir la porte de droite pour voir ce qui s'y cache", style: 'secondary', next: 'auberge_mauvaise_porte' }
       ]
     },
     auberge_mauvaise_porte: {
@@ -1475,10 +1472,10 @@
       }
     },
 
-    /* === LIEU AVEC ROUE À 6 PERSONNAGES === */
+    /* === LIEU AVEC ROUE À 6 PERSONNAGES (VISUEL D'ACCUEIL : 09_marche_noel.jpg) === */
     marche_noel: {
       title: 'Marché de Noël',
-      image: 'images/09_marche_noel_plan_roue.jpg',
+      image: 'images/09_marche_noel.jpg',
       mapZoneId: 'marche_noel',
       showHeaderMap: true,
       text: "Les chalets illuminés embaument le pain d'épices ! Objectif : gagner les 6 défis (un par personnage) pour aller chercher un cadeau dans une échoppe du Marché de Noël.",
@@ -1491,6 +1488,24 @@
         { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
         { label: "🎄 Retourner sur la Place Centrale", next: 'sortie_auberge_place_centrale' },
         { label: "🌉 Aller vers le Pont", next: 'pont_scrooge' }
+      ]
+    },
+
+    /* === REBROUSSEMENT APRÈS ÉCHEC AU CODE DU CHALET FERMÉ (VISUEL : 09_marche_noel_plan_roue.jpg) === */
+    rebrousser_marche_chalets: {
+      title: 'Marché de Noël — Demi-tour vers la Roue',
+      image: 'images/09_marche_noel_plan_roue.jpg',
+      mapZoneId: 'marche_noel',
+      showHeaderMap: true,
+      text: "Le groupe rebrousse chemin après avoir tenté le code du cadenas du chalet fermé sans réussir. Vous pouvez relancer la roue ou inspecter à nouveau les chalets.",
+      hotspots: [
+        { x: 28, y: 69, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() },
+        { x: 50, y: 47, tag: 'Roue', title: "Lancer la roue des défis", action: () => openChallengeWheel() }
+      ],
+      choices: [
+        { label: "🎡 Lancer la roue", style: 'door-btn', action: () => openChallengeWheel() },
+        { label: "🏠 Revenir aux chalets", style: 'secondary', next: 'marche_chalets_liberes' },
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
       ]
     },
 
@@ -1539,6 +1554,7 @@
         if (chaletLockedUnlocked) {
           list.push({ label: "🎄 Continuer vers la Place Centrale (10 personnages)", style: 'door-btn', next: 'place_centrale_10_personnages' });
         } else {
+          list.push({ label: "↩️ Rebrousser chemin sans avoir réussi le code", style: 'secondary', next: 'rebrousser_marche_chalets' });
           list.push({ label: "🎄 Continuer vers la Place Centrale", next: 'sortie_auberge_place_centrale' });
           list.push({ label: "🌉 Continuer vers le Pont", next: 'pont_scrooge' });
         }
@@ -2115,7 +2131,6 @@
       : `🎲 Lancer la roue (${doneSet.size}/${roster.length} validés)`;
   }
 
-  // Tour de roue complémentaire aléatoire sur les 10 personnages (3 tirages)
   function runComplementaryTenWheelSpin() {
     if (isSpinning || complementarySpinCount >= 3) return;
     isSpinning = true;
@@ -2717,13 +2732,21 @@
       marcheUnlocked = true;
     }
 
-    const wasInMarche = (previousSceneId === 'marche_noel' || previousSceneId === 'marche_chalets_liberes');
-    const stayingInMarche = (nextSceneId === 'marche_noel' || nextSceneId === 'marche_chalets_liberes');
+    const wasInMarche = (
+      previousSceneId === 'marche_noel' ||
+      previousSceneId === 'rebrousser_marche_chalets' ||
+      previousSceneId === 'marche_chalets_liberes'
+    );
+    const stayingInMarche = (
+      nextSceneId === 'marche_noel' ||
+      nextSceneId === 'rebrousser_marche_chalets' ||
+      nextSceneId === 'marche_chalets_liberes'
+    );
     if (wasInMarche && !stayingInMarche) {
       completedZones.add('marche_noel');
     }
 
-    if (nextSceneId === 'marche_chalets_liberes') {
+    if (nextSceneId === 'marche_chalets_liberes' || nextSceneId === 'rebrousser_marche_chalets') {
       marcheUnlocked = true;
     }
 
