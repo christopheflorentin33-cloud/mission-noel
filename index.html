@@ -3,3025 +3,1532 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mission Noël — L'Aventure Interactive</title>
+  <title>Mission Noël — Jeu Narratif Interactif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: #0b1320;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top, #0f294a 0%, #071324 55%, #040a14 100%);
       color: #f8fafc;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
       overflow-x: hidden;
     }
-
-    #game-container {
-      width: 100%;
-      max-width: 1200px;
-      background: #131e32;
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    /* Barre supérieure */
-    #top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 20px;
-      background: rgba(11, 19, 32, 0.9);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    #location-badge {
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: #fbbf24;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    #top-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .top-btn {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-    .top-btn:hover { background: #334155; border-color: #fbbf24; }
-    .top-btn.wheel-trigger {
-      background: linear-gradient(135deg, #991b1b, #dc2626);
-      border-color: #fbbf24;
-      color: #fef3c7;
-      display: none;
-    }
-    .top-btn.wheel-trigger:hover {
-      background: linear-gradient(135deg, #b91c1c, #ef4444);
-    }
-
-    /* Bandeau contenu du sac cadeau */
-    #gift-bag-hud {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 7px 20px;
-      background: rgba(15, 23, 42, 0.95);
-      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
-      font-size: 0.85rem;
-      color: #fde68a;
-    }
-    #gift-bag-hud.active { display: flex; }
-    .bag-hud-chip {
-      background: #1e293b;
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      border-radius: 999px;
-      padding: 2px 10px;
-      font-weight: 600;
-      color: #fef3c7;
-    }
-    .bag-hud-chip.spent {
-      text-decoration: line-through;
-      opacity: 0.5;
-      color: #fca5a5;
-      border-color: #ef4444;
-    }
-    .bag-hud-chip.invalid-item {
-      border-color: #ef4444;
-      color: #fca5a5;
-    }
-    .bag-hud-chip.valid-item {
-      border-color: #22c55e;
-      color: #86efac;
-    }
-
-    /* Zone visuelle 16:9 */
-    #viewport {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #050a14;
-      overflow: hidden;
-    }
-    #scene-img,
-    #scene-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    #scene-video {
-      display: none;
-    }
-
-    #unmute-video-btn {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      z-index: 20;
-      background: rgba(11, 19, 32, 0.9);
-      color: #fde68a;
-      border: 2px solid #fbbf24;
-      padding: 9px 15px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-    }
-    #unmute-video-btn:hover { background: #1e293b; }
-
-    /* Loupes interactives sur les scènes */
-    .scene-hotspot {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(251, 191, 36, 0.28);
-      border: 2px solid #fbbf24;
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.85);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      animation: pulse 2s infinite;
-      z-index: 10;
-    }
-    .scene-hotspot:hover {
-      transform: translate(-50%, -50%) scale(1.18);
-      background: rgba(251, 191, 36, 0.55);
-    }
-    .hotspot-tag {
-      position: absolute;
-      bottom: -22px;
-      background: rgba(11, 19, 32, 0.92);
-      color: #fde68a;
-      border: 1px solid rgba(251, 191, 36, 0.6);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 6px;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
-      50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
-    }
-
-    /* Modal Zoom Indice / Rébus / Chalet / Trappe / Forgeron */
-    #clue-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(5, 10, 20, 0.94);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 25;
-      padding: 14px;
-    }
-    #clue-overlay.active { display: flex; }
-    #clue-card {
-      max-width: 1040px;
-      width: 96%;
-      max-height: 95%;
-      background: #131e32;
-      border: 3px solid #fbbf24;
-      border-radius: 14px;
-      overflow-y: auto;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-      text-align: center;
-    }
-    #clue-img {
-      width: 100%;
-      max-height: 50vh;
-      object-fit: contain;
-      background: #050a14;
-      display: block;
-    }
-    #clue-body {
-      padding: 12px 18px;
-      color: #fde68a;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: left;
-    }
-    #clue-text {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #fbbf24;
-      line-height: 1.4;
-    }
-    #clue-extra {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-    #clue-extra.active { display: flex; }
-    .bag-items-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .bag-item-box {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #fbbf24;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.92rem;
-      color: #fef3c7;
-      font-weight: 600;
-    }
-
-    /* Choix des 3 propositions dans l'Atelier des Forgerons */
-    .forgeron-choices-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    .forgeron-choice-card {
-      background: #0f172a;
-      border: 2px solid #fbbf24;
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: #fef3c7;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      text-align: center;
-      transition: transform 0.15s, background 0.2s;
-    }
-    .forgeron-choice-card:hover {
-      background: #1e293b;
-      transform: translateY(-2px);
-    }
-
-    /* Cadenas rotatif à 4 molettes (0 à 9) avec flèches haut / bas */
-    .padlock-panel {
-      background: rgba(15, 23, 42, 0.95);
-      border: 2px solid #fbbf24;
-      border-radius: 12px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .padlock-body {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: linear-gradient(180deg, #b45309, #78350f);
-      border: 3px solid #fbbf24;
-      border-radius: 14px;
-      padding: 10px 16px;
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 6px 18px rgba(0, 0, 0, 0.7);
-    }
-    .padlock-wheel-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .wheel-arrow-btn {
-      width: 46px;
-      height: 26px;
-      background: #1e293b;
-      color: #fbbf24;
-      border: 1px solid #fbbf24;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s, transform 0.1s;
-    }
-    .wheel-arrow-btn:hover {
-      background: #334155;
-      color: #fef3c7;
-    }
-    .wheel-arrow-btn:active {
-      transform: scale(0.94);
-    }
-    .wheel-drum {
-      width: 46px;
-      height: 54px;
-      border-radius: 8px;
-      background: linear-gradient(180deg, #0b1320 0%, #1e293b 50%, #0b1320 100%);
-      border: 2px solid #fde68a;
-      color: #facc15;
-      font-size: 1.65rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.85);
-      user-select: none;
-    }
-    .padlock-actions-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-      min-width: 220px;
-    }
-    .clue-action-btn {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #0b1320;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      align-self: flex-start;
-    }
-    .clue-action-btn:hover { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
-    #padlock-status-msg {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #e2e8f0;
-      min-height: 22px;
-    }
-
-    #clue-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    #clue-nav-buttons {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .chalet-switch-btn {
-      background: #1e293b;
-      color: #fde68a;
-      border: 1px solid #fbbf24;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    .chalet-switch-btn:hover { background: #334155; }
-    .chalet-switch-btn.active-chalet {
-      background: #b45309;
-      color: #ffffff;
-    }
-    #close-clue-btn {
-      background: #dc2626;
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    #close-clue-btn:hover { background: #b91c1c; }
-
-    /* Overlay Carte Interactive */
-    #map-overlay {
-      position: absolute;
-      inset: 0;
-      background: #050a14;
-      display: none;
-      z-index: 30;
-    }
-    #map-overlay.active { display: block; }
-    #map-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* Points sur la carte */
-    .map-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      cursor: pointer;
-      z-index: 35;
-      transition: transform 0.2s;
-      border: 3px solid #ffffff;
-    }
-    .map-pin:hover { transform: translate(-50%, -50%) scale(1.3); }
-
-    .map-pin.accessible {
-      background: #facc15;
-      box-shadow: 0 0 16px #facc15, 0 0 6px #000;
-      animation: pulse-yellow 1.8s infinite;
-    }
-    @keyframes pulse-yellow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85); }
-      50% { box-shadow: 0 0 0 11px rgba(250, 204, 21, 0); }
-    }
-    .map-pin.locked {
-      background: #ef4444;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.8), 0 0 5px #000;
-    }
-    .map-pin.current {
-      background: #22c55e;
-      box-shadow: 0 0 16px #22c55e, 0 0 6px #000;
-    }
-
-    /* Loupe circulaire dynamique */
-    #map-loupe {
-      position: absolute;
-      width: 230px;
-      height: 230px;
-      border-radius: 50%;
-      border: 4px solid #fbbf24;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), inset 0 0 20px rgba(0, 0, 0, 0.4);
-      pointer-events: none;
-      display: none;
-      z-index: 40;
-      background-image: url('images/07_carte_complete_noms.jpg');
-      background-repeat: no-repeat;
-      transform: translate(-50%, -50%);
-    }
-    #map-loupe.locked-border { border-color: #ef4444; }
-    #map-loupe.current-border { border-color: #22c55e; }
-
-    #map-banner {
-      position: absolute;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(11, 19, 32, 0.92);
-      border: 2px solid #fbbf24;
-      padding: 10px 26px;
-      border-radius: 999px;
-      text-align: center;
-      display: none;
-      z-index: 45;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-      pointer-events: none;
-    }
-    #map-banner-title {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      color: #facc15;
-    }
-    #map-banner-sub {
-      font-size: 0.9rem;
-      color: #e2e8f0;
-      margin-top: 2px;
-    }
-
-    #map-controls {
-      position: absolute;
-      bottom: 14px;
-      left: 16px;
-      right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 45;
-      pointer-events: none;
-    }
-    #map-legend {
-      background: rgba(11, 19, 32, 0.88);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      display: flex;
-      gap: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      pointer-events: auto;
-    }
-    .dot {
-      display: inline-block;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      margin-right: 5px;
-      vertical-align: middle;
-    }
-    #close-map-btn {
-      background: #dc2626;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      pointer-events: auto;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    }
-    #close-map-btn:hover { background: #b91c1c; }
-
-    /* === OVERLAY ROUE DES DÉFIS === */
-    #wheel-overlay {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, rgba(19, 30, 50, 0.96), rgba(5, 10, 20, 0.98));
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 18px;
-    }
-    #wheel-overlay.active { display: flex; }
-
-    #wheel-modal {
-      width: 100%;
-      max-width: 1040px;
-      height: 100%;
-      max-height: 590px;
-      display: grid;
-      grid-template-columns: 1fr 1.05fr;
-      gap: 22px;
-      align-items: center;
-      background: rgba(15, 23, 42, 0.94);
-      border: 2px solid #fbbf24;
-      border-radius: 18px;
-      padding: 18px 24px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
-      position: relative;
-    }
-
-    #close-wheel-btn {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      background: #334155;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    #close-wheel-btn:hover { background: #dc2626; border-color: #ef4444; }
-
-    #wheel-stage {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-    }
-    #wheel-canvas {
-      max-width: 100%;
-      max-height: 450px;
-      border-radius: 50%;
-      box-shadow: 0 0 35px rgba(251, 191, 36, 0.35), 0 12px 30px rgba(0, 0, 0, 0.8);
-    }
-    #wheel-pointer {
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 18px solid transparent;
-      border-right: 18px solid transparent;
-      border-top: 34px solid #fbbf24;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));
-      z-index: 5;
-    }
-
-    #wheel-side {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-      height: 100%;
-      padding-right: 6px;
-    }
-    #wheel-heading {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: #fbbf24;
-    }
-    #wheel-objective-banner {
-      background: rgba(185, 28, 28, 0.25);
-      border: 1px solid #fbbf24;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
-      line-height: 1.35;
-      color: #fef3c7;
-      font-weight: 600;
-    }
-    #wheel-progress-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: #94a3b8;
-    }
-    #wheel-roster-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    .roster-pill {
-      font-size: 0.76rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #e2e8f0;
-    }
-    .roster-pill.validated {
-      background: rgba(21, 128, 61, 0.28);
-      border-color: #22c55e;
-      color: #86efac;
-      text-decoration: line-through;
-    }
-
-    #spin-btn {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #0b1320;
-      border: 2px solid #fef3c7;
-      padding: 12px 18px;
-      border-radius: 12px;
-      font-size: 1.02rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
-      transition: transform 0.15s, filter 0.2s;
-    }
-    #spin-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
-    #spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    #challenge-result-card {
-      display: none;
-      background: #1e293b;
-      border: 2px solid #fbbf24;
-      border-radius: 14px;
-      padding: 12px 14px;
-      animation: popIn 0.3s ease-out;
-    }
-    #challenge-result-card.active { display: block; }
-    @keyframes popIn {
-      0% { transform: scale(0.92); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    #winner-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-    #winner-avatar {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      object-fit: cover;
-      object-position: center 20%;
-      border: 3px solid #fbbf24;
-      background: #0f172a;
-    }
-    #winner-picker-label {
-      font-size: 0.74rem;
-      color: #94a3b8;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 3px;
-    }
-    #winner-select {
-      background: #0f172a;
-      color: #facc15;
-      border: 2px solid #fbbf24;
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    #challenge-text {
-      font-size: 0.95rem;
-      line-height: 1.4;
-      color: #f8fafc;
-      background: rgba(11, 19, 32, 0.65);
-      padding: 9px 12px;
-      border-radius: 10px;
-      border-left: 4px solid #ef4444;
-      margin-bottom: 10px;
-    }
-    #challenge-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .mini-btn {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .mini-btn:hover { border-color: #fbbf24; background: #1e293b; }
-    .mini-btn.validate {
-      background: #15803d;
-      border-color: #22c55e;
-      color: #ffffff;
-    }
-    .mini-btn.validate:hover { background: #16a34a; }
-
-    /* Panneau narratif & choix multiples en bas */
-    #bottom-panel {
-      padding: 20px 24px;
-      background: #131e32;
-    }
-    #narrative-text {
-      font-size: 1.05rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-      margin-bottom: 16px;
-      min-height: 48px;
-    }
-    #choices-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .choice-btn {
-      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 0.98rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
-    }
-    .choice-btn:hover {
-      transform: translateY(-2px);
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
-    }
-    .choice-btn.secondary {
-      background: #1e293b;
-      border-color: #475569;
-    }
-    .choice-btn.secondary:hover { background: #334155; }
-    .choice-btn.door-btn {
-      background: linear-gradient(135deg, #b45309, #d97706);
-      border-color: #fbbf24;
-    }
-    .choice-btn.door-btn:hover {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-    }
-    .choice-btn.urgent-blue-btn {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
-      border: 2px solid #93c5fd;
-      color: #ffffff;
-      font-size: 1.12rem;
-      font-weight: 800;
-      padding: 15px 24px;
-      letter-spacing: 0.4px;
-      box-shadow: 0 0 24px rgba(37, 99, 235, 0.75);
-    }
-    .choice-btn.urgent-blue-btn:hover {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      box-shadow: 0 0 30px rgba(59, 130, 246, 0.95);
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+    }
+    .glass-soft {
+      background: rgba(30, 41, 59, 0.55);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes stalactiteFall {
+      0% { transform: translateY(-120%) rotate(0deg); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(115vh) rotate(12deg); opacity: 0.9; }
+    }
+    @keyframes heliFlight {
+      0% { transform: translate(-18%, 12%) scale(0.85) rotate(-4deg); }
+      50% { transform: translate(6%, -10%) scale(1.05) rotate(2deg); }
+      100% { transform: translate(22%, 6%) scale(0.95) rotate(-2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    .stalactite-anim {
+      animation: stalactiteFall 1.35s cubic-bezier(0.32, 0, 0.67, 1) forwards;
+    }
+    .heli-anim {
+      animation: heliFlight 5s ease-in-out infinite alternate;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
     }
   </style>
 </head>
-<body>
-
-<div id="game-container">
-  <!-- Barre supérieure -->
-  <div id="top-bar">
-    <div id="location-badge">🎄 <span id="scene-title">Quartier Général — Briefing</span></div>
-    <div id="top-actions">
-      <button class="top-btn wheel-trigger" id="open-wheel-header-btn" onclick="openChallengeWheel()">🎡 Roue des défis</button>
-      <button class="top-btn" id="open-map-header-btn" onclick="openInteractiveMap()" style="display:none;">🗺️ Consulter la carte</button>
-    </div>
-  </div>
-
-  <!-- Bandeau contenu du sac cadeau (visible dès que le sac est gagné) -->
-  <div id="gift-bag-hud">
-    <span>🎒 Sac cadeau :</span>
-    <span class="bag-hud-chip">🔑 Clé</span>
-    <span class="bag-hud-chip">🔭 Jumelles</span>
-    <span class="bag-hud-chip" id="hud-money-chip">💶 Billets</span>
-    <span class="bag-hud-chip">🧣 Couverture</span>
-    <span id="hud-forgeron-slot"></span>
-    <span id="hud-santa-rewards-slot"></span>
-  </div>
-
-  <!-- Fenêtre principale 16:9 -->
-  <div id="viewport">
-    <img
-      id="scene-img"
-      src="images/01_bureau_mission.jpg"
-      alt="Scène du jeu"
-      onerror="console.error('Image introuvable :', this.src);"
-    />
-    <video
-      id="scene-video"
-      autoplay
-      playsinline
-      preload="auto"
-      onerror="console.error('Vidéo introuvable ou illisible :', this.src);"
-    ></video>
-    <button id="unmute-video-btn" onclick="enableSceneVideoSound()">🔊 Activer le son</button>
-    <div id="hotspots-layer"></div>
-
-    <!-- Modal Zoom Indice / Rébus / Chalet / Trappe / Forgeron -->
-    <div id="clue-overlay" onclick="closeClueModal()">
-      <div id="clue-card" onclick="event.stopPropagation()">
-        <img id="clue-img" src="" alt="Détail zoomé" />
-        <div id="clue-body">
-          <div id="clue-text"></div>
-          <div id="clue-extra"></div>
-          <div id="clue-footer">
-            <div id="clue-nav-buttons"></div>
-            <button id="close-clue-btn" onclick="closeClueModal()">✕ Fermer</button>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-200">
+  <!-- Conteneur principal de l'application -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Barre supérieure / En-tête -->
+    <header class="sticky top-0 z-30 glass-card border-b border-slate-700/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-rose-500 flex items-center justify-center text-xl shadow-lg shadow-sky-500/20">
+            🎄
           </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Mission Noël</h1>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                11 Étapes • Équipe de 11
+              </span>
+            </div>
+            <p id="headerSubtitle" class="text-xs text-slate-300 truncate max-w-md sm:max-w-xl">
+              Arrivée en scooter sur la Place du Sapin
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button
+            id="btnToggleStepDrawer"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600/60 transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>🧭</span>
+            <span>Étapes (1–11)</span>
+          </button>
+          <button
+            id="btnResetGame"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/30 transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>↺</span>
+            <span class="hidden sm:inline">Réinitialiser</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre de progression globale -->
+      <div class="w-full h-1.5 bg-slate-900/90">
+        <div id="globalProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-300 transition-all duration-500" style="width: 9%;"></div>
+      </div>
+    </header>
+
+    <!-- Bandeau de navigation rapide des 11 étapes (repliable / défilable) -->
+    <div id="stepQuickBar" class="bg-slate-950/60 border-b border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+        <div id="stepsPillContainer" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- Généré dynamiquement par JS -->
         </div>
       </div>
     </div>
 
-    <!-- Roue des défis -->
-    <div id="wheel-overlay">
-      <div id="wheel-modal">
-        <button id="close-wheel-btn" onclick="closeChallengeWheel()">✕ Fermer</button>
+    <!-- Bannière de notification / feedback (jamais alert()) -->
+    <div id="toastBanner" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 hidden">
+      <div id="toastInner" class="rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border shadow-lg">
+        <div class="flex items-center gap-2.5">
+          <span id="toastIcon" class="text-lg">❄️</span>
+          <span id="toastMessage"></span>
+        </div>
+        <button id="toastClose" type="button" class="text-xs opacity-75 hover:opacity-100 px-2 py-1 rounded-lg bg-black/20 cursor-pointer">
+          Fermer
+        </button>
+      </div>
+    </div>
 
-        <div id="wheel-stage">
-          <div id="wheel-pointer"></div>
-          <canvas id="wheel-canvas" width="450" height="450"></canvas>
+    <!-- Contenu principal : Grille responsive -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Colonne Gauche (7 cols) : Scène active, Carrefours de décisions & Mini-interactions -->
+      <section class="lg:col-span-7 space-y-6">
+        <div id="sceneContainer" class="glass-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+          <!-- Contenu dynamique de la scène active -->
         </div>
 
-        <div id="wheel-side">
-          <div id="wheel-heading">🎡 La Roue des Défis</div>
-          <div id="wheel-objective-banner">Objectif : lancer un défi à chaque personnage jusqu'à validation.</div>
-          <div id="wheel-progress-row">
-            <span id="wheel-place-label">Lieu : —</span>
-            <span id="wheel-validated-count"></span>
+        <!-- Journal narratif / Historique des décisions -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span>📜</span>
+              <span>Journal de l'expédition</span>
+            </h2>
+            <span id="logCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              0 entrée
+            </span>
           </div>
-          <div id="wheel-roster-chips"></div>
+          <ul id="adventureLog" class="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs sm:text-sm text-slate-300">
+            <!-- Rempli dynamiquement -->
+          </ul>
+        </div>
+      </section>
 
-          <button id="spin-btn" onclick="spinChallengeWheel()">🎲 Lancer la roue (plusieurs tours)</button>
+      <!-- Colonne Droite (5 cols) : Plan & Statuts (🔴🟡🟢), Inventaire & Équipe -->
+      <aside class="lg:col-span-5 space-y-6">
+        <!-- Plan Interactif & Statuts 🔴 / 🟡 / 🟢 -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-bold text-sky-300">Carte & Progression</span>
+              <h2 id="activeMapTitle" class="text-base sm:text-lg font-extrabold text-white">
+                Carte 1 — Village de Noël
+              </h2>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">🟢 Validé</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">🟡 Actif</span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/30">🔴 Bloqué</span>
+            </div>
+          </div>
+          <p id="activeMapDesc" class="text-xs text-slate-300 mb-4 leading-relaxed">
+            Cliquez sur un lieu actif (🟡) pour l'explorer ou suivre le carrefour de décision.
+          </p>
 
-          <div id="challenge-result-card">
-            <div id="winner-header">
-              <img id="winner-avatar" src="" alt="Personnage choisi" />
+          <div id="mapLocationsList" class="space-y-2.5">
+            <!-- Lieux de la carte active générés dynamiquement -->
+          </div>
+        </div>
+
+        <!-- Inventaire des objets clés -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span>🎒</span>
+              <span>Inventaire de Mission Noël</span>
+            </h2>
+            <span id="inventoryCounter" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+              0 / 7 objets
+            </span>
+          </div>
+          <div id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Généré dynamiquement -->
+          </div>
+        </div>
+
+        <!-- Équipe des 11 personnages (incluant les 3 principaux & Lucas) -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span>👥</span>
+              <span>L'Équipe (11 Personnages)</span>
+            </h2>
+            <span class="text-xs text-slate-400">3 pilotes • Lucas inclus</span>
+          </div>
+          <div id="teamRoster" class="flex flex-wrap gap-1.5">
+            <!-- Généré dynamiquement -->
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DONNÉES DE RÉFÉRENCE & ÉTAT GLOBAL DE LA PARTIE
+    // =========================================================================
+    const TEAM_MEMBERS = [
+      { id: 'leo', name: 'Léo', role: 'Scooter • Pilote', badge: '🛵' },
+      { id: 'maya', name: 'Maya', role: 'Scooter • Éclaireuse', badge: '🛵' },
+      { id: 'noa', name: 'Noa', role: 'Scooter • Navigateur', badge: '🛵' },
+      { id: 'lucas', name: 'Lucas', role: 'Console & Stratégie', badge: '🎮' },
+      { id: 'chloe', name: 'Chloé', role: 'Pistage hivernal', badge: '❄️' },
+      { id: 'hugo', name: 'Hugo', role: 'Mécanique & Codes', badge: '⚙️' },
+      { id: 'ines', name: 'Inès', role: 'Énigmes & Indices', badge: '🔍' },
+      { id: 'theo', name: 'Théo', role: 'Navigation & Barque', badge: '🛶' },
+      { id: 'zoe', name: 'Zoé', role: 'Observation & Optique', badge: '🔭' },
+      { id: 'liam', name: 'Liam', role: 'Forge & Équilibre', badge: '🔨' },
+      { id: 'emma', name: 'Emma', role: 'Esprit de Noël', badge: '✨' }
+    ];
+
+    // 5 joueurs sélectionnés pour la roue de l'Atelier du Forgeron
+    const FORGE_FIVE_IDS = ['leo', 'maya', 'noa', 'hugo', 'liam'];
+    // Les 5 autres joueurs (hors Lucas qui joue au jeu vidéo au chalet, ou les 5 restants non tirés au forgeron)
+    const CHALET_FIVE_IDS = ['chloe', 'ines', 'theo', 'zoe', 'emma'];
+
+    // 10 joueurs pour la Roue de la Reine de Glace
+    const QUEEN_TEN_IDS = ['leo', 'maya', 'noa', 'chloe', 'hugo', 'ines', 'theo', 'zoe', 'liam', 'emma'];
+
+    const QUEEN_CHALLENGES = [
+      'Énigme de Givre : nommer 3 symboles d\'hiver sans prononcer le mot secret',
+      'Défi d\'Équilibre : tenir sur un pied 10 secondes comme un patineur',
+      'Écho Polaire : répéter à l\'envers le mot « NEIGE »',
+      'Regard de Cristal : repérer l\'intrus parmi les flocons glacés',
+      'Souffle du Nord : imiter le vent glacial sans rire',
+      'Mémoire d\'Hiver : citer 3 objets chauds pour affronter le froid',
+      'Vitesse du Flocon : taper 5 fois dans ses mains en moins de 2 secondes',
+      'Sagesse de Glace : trouver un indice commun aux voyages en mer et en montagne',
+      'Danse des Aurores : tracer une courbe lumineuse dans les airs',
+      'Serment de la Reine : garder le secret du mot caché jusqu\'au bout'
+    ];
+
+    const FORGE_CHALLENGES = [
+      'Coup de Marteau : frapper 4 rythmes réguliers sur la table',
+      'Chaleur de la Forge : deviner quel métal brille le plus sous la braise',
+      'Équilibre du Sabot : aligner 4 objets du plus petit au plus grand',
+      'Précision de l\'Artisan : épeler « SABOTS » sans hésiter',
+      'Étincelle Magique : citer un pouvoir utile aux rennes volants'
+    ];
+
+    const CHALET_CHALLENGES = [
+      'Relais de Lucas : trouver le meilleur bonus avant la fin de la partie',
+      'Chant des Lutins : entonner un air festif de Noël avec entrain',
+      'Esprit d\'Équipe : remercier un coéquipier pour son aide durant la quête',
+      'Étoile du Sapin : citer un souvenir chaleureux partagé ensemble',
+      'Dernier Élan : valider la mission collective avant le réveillon'
+    ];
+
+    const STEPS_META = [
+      { id: 1, short: '1. Place du Sapin', title: 'Étape 1 — Place du Sapin (Départ)', subtitle: 'Arrivée des 3 personnages principaux en scooter' },
+      { id: 2, short: '2. Auberge', title: 'Étape 2 — L\'Auberge (Jaune 🟡)', subtitle: 'Valider la sortie de l\'Auberge pour ouvrir le Marché de Noël' },
+      { id: 3, short: '3. Marché de Noël', title: 'Étape 3 — Marché de Noël (Jaune 🟡)', subtitle: 'Récupérer l\'argent indispensable pour franchir le Pont' },
+      { id: 4, short: '4. Pont & Carte 2', title: 'Étape 4 — Le Pont & Carte 2 (Vallée Glacée)', subtitle: 'Franchir le Pont puis explorer Embarcadère, Chalet & Gare' },
+      { id: 5, short: '5. Reine de Glace', title: 'Étape 5 — La Reine de Glace & sa Roue', subtitle: '10 joueurs, 1 défi chacun et puzzle de 12 pièces' },
+      { id: 6, short: '6. Galerie & Yétis', title: 'Étape 6 — Galerie de glace & Assaut des Yétis', subtitle: 'Compte à rebours de 10 secondes, 4 mots et chute de stalactites' },
+      { id: 7, short: '7. Sortie & Coffre', title: 'Étape 7 — Sortie de la grotte & Nouveau plan', subtitle: 'Ouvrir le coffre avec la clé et récupérer la batterie' },
+      { id: 8, short: '8. Téléphérique & Hyperloop', title: 'Étape 8 — Téléphérique, Jumelle & Hyperloop', subtitle: '4 chiffres d\'altitude pour ouvrir la trappe vers le train Hyperloop' },
+      { id: 9, short: '9. Forgeron & Rennes', title: 'Étape 9 — Atelier du forgeron & Enclos des rennes', subtitle: 'Roue sur 5 joueurs pour obtenir les sabots magiques' },
+      { id: 10, short: '10. Chalet du Père Noël', title: 'Étape 10 — Envol vers le Chalet & Dernière roue', subtitle: 'Découverte de Lucas, du Père Noël, des lutins et des 5 autres joueurs' },
+      { id: 11, short: '11. Réveillon', title: 'Étape 11 — Conclusion & Maison du réveillon', subtitle: 'Codes hélicoptère, jet-ski, survol et atterrissage devant la maison' }
+    ];
+
+    function createInitialState() {
+      return {
+        currentStep: 1,
+        places: {
+          placeSapin: 'green',
+          auberge: 'yellow',
+          marcheNoel: 'red',
+          pont: 'yellow',
+          embarcadere: 'yellow',
+          chaletBucherons: 'yellow',
+          gareTelepherique: 'yellow',
+          reineGlace: 'red',
+          galerieYetis: 'red',
+          sortieGrotte: 'red',
+          hyperloop: 'red',
+          forgeron: 'red',
+          enclosRennes: 'red',
+          chaletPereNoel: 'red',
+          maisonReveillon: 'red'
+        },
+        inventory: {
+          argent: false,
+          ramesCouvertures: false,
+          cle: false,
+          batterie: false,
+          code4Chiffres: false,
+          sabotsMagiques: false,
+          codesHelicoptere: false
+        },
+        boatTourCompleted: false,
+        activeTableaux: ['Jouets animés', 'Marionnettes', 'Banquise', 'Ski', 'Lune enneigée'],
+        queenUsedPlayers: [],
+        queenCurrentSpin: null,
+        queenCurrentChallenge: '',
+        puzzleRevealed: [4, 6],
+        yetiStatus: 'idle',
+        yetiTimeLeft: 10,
+        yetiStalactitesActive: false,
+        chestOpened: false,
+        binocularsUsed: false,
+        targetCode: '2026',
+        codeInput: '',
+        trapUnlocked: false,
+        forgeValidatedCount: 0,
+        forgeSpunPlayers: [],
+        forgeCurrentSpin: null,
+        forgeCurrentChallenge: '',
+        rennesFreed: false,
+        chaletValidatedCount: 0,
+        chaletSpunPlayers: [],
+        chaletCurrentSpin: null,
+        chaletCurrentChallenge: '',
+        chaletCompleted: false,
+        jetSkiDone: false,
+        heliFlightActive: false,
+        landedAtHome: false,
+        logs: [
+          '🛵 Les 3 personnages principaux (Léo, Maya, Noa) arrivent en scooter sur la Place du Sapin. L\'Auberge et le Pont sont actifs (🟡).'
+        ]
+      };
+    }
+
+    let state = createInitialState();
+    let yetiInterval = null;
+
+    // =========================================================================
+    // 2. OUTILS D'AFFICHAGE, NOTIFICATIONS & JOURNAL
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMessage');
+
+      const styles = {
+        info: 'bg-sky-950/90 border-sky-400/40 text-sky-100',
+        success: 'bg-emerald-950/90 border-emerald-400/40 text-emerald-100',
+        warning: 'bg-amber-950/90 border-amber-400/40 text-amber-100',
+        danger: 'bg-rose-950/90 border-rose-400/40 text-rose-100'
+      };
+      const icons = {
+        info: '❄️',
+        success: '✅',
+        warning: '⚠️',
+        danger: '🛑'
+      };
+
+      inner.className = `rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border shadow-lg ${styles[type] || styles.info}`;
+      icon.textContent = icons[type] || '❄️';
+      msg.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function addLog(text) {
+      const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      state.logs.unshift(`[${time}] ${text}`);
+      if (state.logs.length > 40) state.logs.pop();
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'green') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">🟢 Validé</span>`;
+      }
+      if (status === 'yellow') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">🟡 Actif</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40">🔴 Verrouillé</span>`;
+    }
+
+    function stopYetiTimer() {
+      if (yetiInterval) {
+        clearInterval(yetiInterval);
+        yetiInterval = null;
+      }
+    }
+
+    function goToStep(stepNumber) {
+      stopYetiTimer();
+      state.currentStep = Math.max(1, Math.min(11, stepNumber));
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 3. RENDU DE LA CARTE ACTIVE, L'INVENTAIRE, L'ÉQUIPE & LES ÉTAPES
+    // =========================================================================
+    function getActiveMapConfig() {
+      const s = state.currentStep;
+
+      if (s === 7) {
+        return {
+          title: 'Plan de Sortie de Grotte — Relais Téléphérique',
+          desc: 'Au pied de la sortie se trouve le coffre à ouvrir avec la clé pour récupérer la batterie. Seule la Gare du téléphérique reste en Jaune (🟡).',
+          items: [
+            {
+              id: 'sortieGrotte',
+              name: 'Sortie de la Grotte & Coffre',
+              status: state.chestOpened ? 'green' : 'yellow',
+              note: state.chestOpened ? 'Coffre ouvert • Batterie récupérée' : 'Utiliser la clé pour ouvrir le coffre',
+              actionStep: 7
+            },
+            {
+              id: 'gareTelepherique',
+              name: 'Gare du Téléphérique',
+              status: 'yellow',
+              note: state.inventory.batterie ? 'Prête à être activée avec la batterie' : 'En attente de la batterie du coffre',
+              actionStep: 8
+            },
+            {
+              id: 'hyperloop',
+              name: 'Trappe & Train Hyperloop',
+              status: state.places.hyperloop,
+              note: state.trapUnlocked ? 'Trappe débloquée' : 'Accessible après montée & code 4 chiffres',
+              actionStep: 8
+            }
+          ]
+        };
+      }
+
+      if (s === 9 || s === 10) {
+        return {
+          title: 'Plan Hyperloop — Forge & Enclos des Rennes',
+          desc: 'Deux lieux actifs (🟡) : l\'Atelier du forgeron (roue sur 5 personnes) et l\'Enclos des rennes (sabots magiques requis pour sortir).',
+          items: [
+            {
+              id: 'forgeron',
+              name: 'Atelier du Forgeron',
+              status: state.places.forgeron,
+              note: state.inventory.sabotsMagiques ? 'Sabots magiques obtenus' : `Roue sur 5 personnes (${state.forgeValidatedCount}/5 validés)`,
+              actionStep: 9
+            },
+            {
+              id: 'enclosRennes',
+              name: 'Enclos des Rennes',
+              status: state.places.enclosRennes,
+              note: state.rennesFreed ? 'Rennes équipés & envolés vers le Chalet' : 'Impossible de sortir sans les sabots magiques',
+              actionStep: state.rennesFreed ? 10 : 9
+            },
+            {
+              id: 'chaletPereNoel',
+              name: 'Chalet du Père Noël',
+              status: state.places.chaletPereNoel,
+              note: state.chaletCompleted ? 'Mission accomplie • Codes hélicoptère remis' : 'Lucas, Père Noël, lutins & 5 autres joueurs',
+              actionStep: 10
+            }
+          ]
+        };
+      }
+
+      if (s === 11) {
+        return {
+          title: 'Plan Final — Retour à la Maison du Réveillon',
+          desc: 'Codes de l\'hélicoptère remis, retour via jet-ski jusqu\'à l\'hélicoptère, vidéo de survol et atterrissage devant la vraie maison.',
+          items: [
+            {
+              id: 'chaletPereNoel',
+              name: 'Chalet du Père Noël',
+              status: 'green',
+              note: 'Promesse de bienveillance & codes remis',
+              actionStep: 10
+            },
+            {
+              id: 'maisonReveillon',
+              name: 'Maison du Réveillon de Noël',
+              status: state.places.maisonReveillon,
+              note: state.landedAtHome ? 'Hélicoptère posé devant la maison !' : 'Jet-ski → Hélicoptère → Survol → Atterrissage',
+              actionStep: 11
+            }
+          ]
+        };
+      }
+
+      if (s >= 4) {
+        return {
+          title: 'Carte 2 — La Vallée Glacée',
+          desc: 'Trois points jaunes initiaux (Embarcadère gelé, Chalet des bûcherons, Gare du téléphérique) ouvrant la voie vers la Reine, les Yétis et l\'altitude.',
+          items: [
+            {
+              id: 'embarcadere',
+              name: 'Embarcadère Gelé & Barques',
+              status: state.places.embarcadere,
+              note: state.boatTourCompleted
+                ? 'Barque, toboggan magique & tableaux traversés'
+                : (state.inventory.ramesCouvertures ? 'Prêt à embarquer avec rames & couvertures' : 'Manque de quoi ramer → demi-tour'),
+              actionStep: 4
+            },
+            {
+              id: 'chaletBucherons',
+              name: 'Chalet des Bûcherons',
+              status: state.places.chaletBucherons,
+              note: state.inventory.ramesCouvertures ? 'Rames & couvertures récupérées' : 'Récupérer les rames pour la barque',
+              actionStep: 4
+            },
+            {
+              id: 'gareTelepherique',
+              name: 'Gare du Téléphérique',
+              status: state.places.gareTelepherique,
+              note: state.inventory.batterie ? 'Batterie prête pour la montée' : 'Batterie manquante (entrée & sortie possibles)',
+              actionStep: state.inventory.batterie ? 8 : 4
+            },
+            {
+              id: 'reineGlace',
+              name: 'Reine de Glace & Puzzle (12 pièces)',
+              status: state.places.reineGlace,
+              note: `${state.puzzleRevealed.length}/12 pièces révélées • ${state.queenUsedPlayers.length}/10 défis`,
+              actionStep: 5
+            },
+            {
+              id: 'galerieYetis',
+              name: 'Galerie de Glace & Yétis (10s)',
+              status: state.places.galerieYetis,
+              note: state.yetiStatus === 'won' ? 'Stalactites déclenchées & clé obtenue' : 'Décompte 10s • 4 mots • Chute de stalactites',
+              actionStep: 6
+            }
+          ]
+        };
+      }
+
+      return {
+        title: 'Carte 1 — Village de Noël (Place du Sapin)',
+        desc: 'Les 3 personnages principaux arrivent en scooter. L\'Auberge et le Pont sont actifs (🟡) dès le départ.',
+        items: [
+          {
+            id: 'placeSapin',
+            name: 'Place du Sapin (Arrivée Scooter)',
+            status: state.places.placeSapin,
+            note: '3 personnages en scooter • Point de départ',
+            actionStep: 1
+          },
+          {
+            id: 'auberge',
+            name: 'L\'Auberge',
+            status: state.places.auberge,
+            note: state.places.auberge === 'green' ? 'Sortie validée → Marché de Noël débloqué' : 'Valider la sortie pour ouvrir le Marché de Noël',
+            actionStep: 2
+          },
+          {
+            id: 'marcheNoel',
+            name: 'Marché de Noël',
+            status: state.places.marcheNoel,
+            note: state.inventory.argent ? 'Argent récupéré pour le Pont' : (state.places.marcheNoel === 'red' ? 'Débloqué après sortie de l\'Auberge' : 'Récupérer l\'argent pour passer le Pont'),
+            actionStep: 3
+          },
+          {
+            id: 'pont',
+            name: 'Le Pont',
+            status: state.places.pont,
+            note: state.places.pont === 'green' ? 'Franchi → Carte 2 ouverte' : (state.inventory.argent ? 'Argent en poche : franchir le Pont' : 'Requiert l\'argent du Marché de Noël'),
+            actionStep: 4
+          }
+        ]
+      };
+    }
+
+    function renderMapPanel() {
+      const cfg = getActiveMapConfig();
+      document.getElementById('activeMapTitle').textContent = cfg.title;
+      document.getElementById('activeMapDesc').textContent = cfg.desc;
+
+      const listEl = document.getElementById('mapLocationsList');
+      listEl.innerHTML = cfg.items.map((loc) => {
+        const borderTint = loc.status === 'green'
+          ? 'border-emerald-500/30 bg-emerald-950/20'
+          : loc.status === 'yellow'
+          ? 'border-amber-400/35 bg-amber-950/20 hover:bg-amber-900/25'
+          : 'border-rose-500/25 bg-rose-950/15 opacity-80';
+
+        return `
+          <div class="rounded-2xl p-3.5 border ${borderTint} transition flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-white">${loc.name}</span>
+                ${getStatusBadge(loc.status)}
+              </div>
+              <p class="text-xs text-slate-300 mt-1">${loc.note}</p>
+            </div>
+            <button
+              type="button"
+              onclick="goToStep(${loc.actionStep})"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600/60 transition cursor-pointer"
+            >
+              Voir →
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInventory() {
+      const defs = [
+        { key: 'argent', label: 'Argent du Marché', icon: '🪙', desc: 'Requis pour franchir le Pont' },
+        { key: 'ramesCouvertures', label: 'Rames & Couvertures', icon: '🛶', desc: 'Chalet des bûcherons → Barque' },
+        { key: 'cle', label: 'Clé des Yétis', icon: '🗝️', desc: 'Ouvre le coffre à la sortie de la grotte' },
+        { key: 'batterie', label: 'Batterie Téléphérique', icon: '🔋', desc: 'Trouvée dans le coffre • Active la gare' },
+        { key: 'code4Chiffres', label: 'Code 4 Chiffres (2026)', icon: '🔢', desc: 'Repéré à la jumelle → Trappe Hyperloop' },
+        { key: 'sabotsMagiques', label: 'Sabots Magiques', icon: '🐴', desc: 'Forgeron (5 joueurs) → Sortir les rennes' },
+        { key: 'codesHelicoptere', label: 'Codes Hélicoptère', icon: '🚁', desc: 'Remis par le Père Noël pour le retour' }
+      ];
+
+      const ownedCount = defs.filter((d) => state.inventory[d.key]).length;
+      document.getElementById('inventoryCounter').textContent = `${ownedCount} / ${defs.length} objets`;
+
+      document.getElementById('inventoryGrid').innerHTML = defs.map((item) => {
+        const owned = state.inventory[item.key];
+        return `
+          <div class="rounded-2xl p-3 border ${owned ? 'bg-emerald-950/30 border-emerald-400/40' : 'bg-slate-900/60 border-slate-800'} transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-base">${item.icon}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${owned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                ${owned ? 'Obtenu' : 'Manquant'}
+              </span>
+            </div>
+            <div class="text-xs font-bold text-white mt-1.5">${item.label}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${item.desc}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTeam() {
+      document.getElementById('teamRoster').innerHTML = TEAM_MEMBERS.map((m) => {
+        const inQueen = state.queenUsedPlayers.includes(m.id);
+        const inForge = state.forgeSpunPlayers.includes(m.id);
+        const inChalet = state.chaletSpunPlayers.includes(m.id);
+        const tag = inForge ? '🔨' : inChalet ? '🎅' : inQueen ? '❄️' : m.badge;
+
+        return `
+          <div title="${m.name} — ${m.role}" class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/70 text-xs flex items-center gap-1.5">
+            <span>${tag}</span>
+            <span class="font-semibold text-slate-100">${m.name}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStepsBar() {
+      const completedCount = state.currentStep;
+      document.getElementById('globalProgressBar').style.width = `${Math.round((completedCount / 11) * 100)}%`;
+
+      const meta = STEPS_META[state.currentStep - 1];
+      document.getElementById('headerSubtitle').textContent = `${meta.title} — ${meta.subtitle}`;
+
+      document.getElementById('stepsPillContainer').innerHTML = STEPS_META.map((st) => {
+        const isCurrent = st.id === state.currentStep;
+        const isPast = st.id < state.currentStep;
+        const cls = isCurrent
+          ? 'bg-sky-500 text-slate-950 font-extrabold shadow-md shadow-sky-500/30 border-sky-300'
+          : isPast
+          ? 'bg-emerald-950/60 text-emerald-200 border-emerald-500/30 hover:bg-emerald-900/60'
+          : 'bg-slate-900/70 text-slate-300 border-slate-700/70 hover:bg-slate-800';
+
+        return `
+          <button
+            type="button"
+            onclick="goToStep(${st.id})"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer ${cls}"
+          >
+            ${st.short}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderLog() {
+      document.getElementById('logCountBadge').textContent = `${state.logs.length} entrée${state.logs.length > 1 ? 's' : ''}`;
+      document.getElementById('adventureLog').innerHTML = state.logs.map((entry) => `
+        <li class="p-2.5 rounded-xl bg-slate-900/65 border border-slate-800/80 leading-relaxed">
+          ${entry}
+        </li>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 4. ACTIONS DE JEU PAR ÉTAPE (CARREFOURS & MINI-INTERACTIONS)
+    // =========================================================================
+    function validateAubergeExit() {
+      state.places.auberge = 'green';
+      if (state.places.marcheNoel === 'red') {
+        state.places.marcheNoel = 'yellow';
+      }
+      addLog('🏠 Sortie de l\'Auberge validée ! L\'Auberge passe en Vert (🟢) et le Marché de Noël devient actif en Jaune (🟡).');
+      showToast('Sortie de l\'Auberge validée : le Marché de Noël passe en Jaune (🟡) !', 'success');
+      renderAll();
+    }
+
+    function collectMarketMoney() {
+      if (state.places.marcheNoel === 'red') {
+        showToast('Validez d\'abord la sortie de l\'Auberge pour ouvrir le Marché de Noël (🟡) !', 'warning');
+        return;
+      }
+      state.inventory.argent = true;
+      state.places.marcheNoel = 'green';
+      addLog('🪙 Argent récupéré au Marché de Noël ! Le Marché passe en Vert (🟢) ; le Pont peut désormais être franchi.');
+      showToast('Argent récupéré ! Vous pouvez maintenant franchir le Pont.', 'success');
+      renderAll();
+    }
+
+    function crossBridge() {
+      if (!state.inventory.argent) {
+        showToast('Impossible de passer le Pont sans l\'argent trouvé au Marché de Noël !', 'danger');
+        addLog('🛑 Tentative de franchir le Pont sans argent : passage refusé.');
+        return;
+      }
+      state.places.pont = 'green';
+      state.places.embarcadere = 'yellow';
+      state.places.chaletBucherons = 'yellow';
+      state.places.gareTelepherique = 'yellow';
+      addLog('🌉 Pont franchi grâce à l\'argent ! Arrivée sur la Carte 2 (La Vallée Glacée) avec 3 points jaunes.');
+      showToast('Pont franchi ! Bienvenue sur la Carte 2 — La Vallée Glacée.', 'success');
+      renderAll();
+    }
+
+    function tryEmbarcadere() {
+      if (!state.inventory.ramesCouvertures) {
+        addLog('🛶 Embarcadère gelé : il manque de quoi ramer ! L\'équipe fait demi-tour vers le Chalet des bûcherons.');
+        showToast('Il manque de quoi ramer à l\'Embarcadère gelé : faites demi-tour vers le Chalet des bûcherons !', 'warning');
+        renderAll();
+        return;
+      }
+      state.boatTourCompleted = true;
+      state.places.embarcadere = 'green';
+      state.places.reineGlace = 'yellow';
+      addLog('🛶 Départ en barque avec rames et couvertures vers le toboggan magique et le circuit des tableaux animés ! Arrivée chez la Reine de Glace.');
+      showToast('Parcours en barque, toboggan magique et tableaux animés accomplis ! Cap sur la Reine de Glace.', 'success');
+      renderAll();
+    }
+
+    function collectOarsAndBlankets() {
+      state.inventory.ramesCouvertures = true;
+      state.places.chaletBucherons = 'green';
+      addLog('🪓 Rames et couvertures récupérées au Chalet des bûcherons (🟢) ! La barque peut maintenant prendre le large.');
+      showToast('Rames et couvertures récupérées ! Retournez à l\'Embarcadère gelé pour naviguer.', 'success');
+      renderAll();
+    }
+
+    function visitStationEarly() {
+      state.places.gareTelepherique = 'yellow';
+      addLog('🚡 Visite de la Gare du téléphérique : l\'équipe constate qu\'il manque une batterie et ressort pour l\'instant.');
+      showToast('La Gare du téléphérique manque d\'une batterie à ce stade. Vous ressortez pour poursuivre.', 'info');
+      renderAll();
+    }
+
+    function spinQueenWheel() {
+      const available = QUEEN_TEN_IDS.filter((id) => !state.queenUsedPlayers.includes(id));
+      if (available.length === 0) {
+        showToast('Les 10 joueurs de la Reine de Glace ont déjà relevé leur défi !', 'info');
+        return;
+      }
+
+      const chosenId = available[Math.floor(Math.random() * available.length)];
+      const member = TEAM_MEMBERS.find((m) => m.id === chosenId);
+      const challenge = QUEEN_CHALLENGES[Math.floor(Math.random() * QUEEN_CHALLENGES.length)];
+
+      state.queenUsedPlayers.push(chosenId);
+      state.queenCurrentSpin = member;
+      state.queenCurrentChallenge = challenge;
+
+      const allPieces = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      const remainingPieces = allPieces.filter((p) => !state.puzzleRevealed.includes(p));
+      let revealedPiece = null;
+      if (remainingPieces.length > 0) {
+        revealedPiece = remainingPieces[Math.floor(Math.random() * remainingPieces.length)];
+        state.puzzleRevealed.push(revealedPiece);
+      }
+
+      if (state.queenUsedPlayers.length === 10) {
+        state.places.reineGlace = 'green';
+        state.places.galerieYetis = 'yellow';
+      }
+
+      addLog(`❄️ Roue de la Reine de Glace : ${member.name} (${state.queenUsedPlayers.length}/10) valide un défi → pièce n°${revealedPiece ?? '—'} révélée (${state.puzzleRevealed.length}/12).`);
+      showToast(`${member.name} valide son défi ! Pièce n°${revealedPiece ?? 'finale'} révélée sur le puzzle de 12 pièces.`, 'success');
+      renderAll();
+    }
+
+    function startYetiCountdown() {
+      stopYetiTimer();
+      state.places.galerieYetis = 'yellow';
+      state.yetiStatus = 'running';
+      state.yetiTimeLeft = 10;
+      state.yetiStalactitesActive = false;
+      addLog('🧊 Les Yétis surgissent dans la galerie de glace ! Compte à rebours de 10 secondes lancé.');
+      renderAll();
+
+      yetiInterval = setInterval(() => {
+        if (state.yetiStatus !== 'running') {
+          stopYetiTimer();
+          return;
+        }
+        state.yetiTimeLeft -= 1;
+        if (state.yetiTimeLeft <= 0) {
+          state.yetiTimeLeft = 0;
+          state.yetiStatus = 'timeout';
+          stopYetiTimer();
+          addLog('⏳ Temps écoulé face aux Yétis ! Relancez le compte à rebours de 10 secondes.');
+          showToast('Temps écoulé ! Relancez le compte à rebours de 10 secondes.', 'danger');
+        }
+        renderAll();
+      }, 1000);
+    }
+
+    function chooseYetiWord(word) {
+      if (state.yetiStatus !== 'running') {
+        showToast('Lancez d\'abord le compte à rebours de 10 secondes pour affronter les Yétis !', 'warning');
+        return;
+      }
+      if (word === 'ÉTOILE') {
+        stopYetiTimer();
+        state.yetiStatus = 'won';
+        state.yetiStalactitesActive = true;
+        state.inventory.cle = true;
+        state.places.galerieYetis = 'green';
+        state.places.sortieGrotte = 'yellow';
+        addLog('🧊💥 Mot « ÉTOILE » choisi à temps ! Une chute de stalactites protège l\'équipe et la Clé est obtenue.');
+        showToast('Chute de stalactites déclenchée ! L\'équipe est protégée et obtient la Clé.', 'success');
+      } else {
+        addLog(`❌ Mot « ${word} » incorrect face aux Yétis ! Cherchez le mot caché du puzzle.`);
+        showToast(`« ${word} » n'est pas le bon mot ! Faites vite avant la fin des 10 secondes.`, 'warning');
+      }
+      renderAll();
+    }
+
+    function openExitChestWithKey() {
+      if (!state.inventory.cle) {
+        showToast('Il vous faut la Clé obtenue face aux Yétis pour ouvrir le coffre !', 'warning');
+        return;
+      }
+      state.chestOpened = true;
+      state.inventory.batterie = true;
+      state.places.sortieGrotte = 'green';
+      state.places.gareTelepherique = 'yellow';
+      addLog('🔋 Coffre ouvert avec la clé au pied de la sortie de la grotte ! Batterie récupérée ; seule la Gare du téléphérique reste en Jaune (🟡).');
+      showToast('Coffre ouvert ! Batterie récupérée pour la Gare du téléphérique (🟡).', 'success');
+      renderAll();
+    }
+
+    function observeWithBinoculars() {
+      state.binocularsUsed = true;
+      state.inventory.code4Chiffres = true;
+      if (!state.codeInput) state.codeInput = '2026';
+      addLog('🔭 Observation à la jumelle en altitude : 4 chiffres repérés sur le panorama (2026).');
+      showToast('À la jumelle, vous repérez les 4 chiffres du code : 2026 !', 'success');
+      renderAll();
+    }
+
+    function unlockHyperloopTrap() {
+      if (!state.inventory.batterie) {
+        showToast('Installez d\'abord la batterie récupérée dans le coffre pour activer la Gare du téléphérique !', 'warning');
+        return;
+      }
+      const cleaned = (state.codeInput || '').trim();
+      if (cleaned.length !== 4 || !/^\d{4}$/.test(cleaned)) {
+        showToast('Saisissez un code à 4 chiffres (indice à la jumelle : 2026).', 'warning');
+        return;
+      }
+      state.trapUnlocked = true;
+      state.places.gareTelepherique = 'green';
+      state.places.hyperloop = 'yellow';
+      state.places.forgeron = 'yellow';
+      state.places.enclosRennes = 'yellow';
+      addLog(`🚇 Code ${cleaned} validé ! La trappe au sol s'ouvre vers le train Hyperloop : Atelier du forgeron et Enclos des rennes passent en Jaune (🟡).`);
+      showToast('Trappe débloquée ! Le train Hyperloop mène à l\'Atelier du forgeron (🟡) et à l\'Enclos des rennes (🟡).', 'success');
+      renderAll();
+    }
+
+    function spinForgeWheel() {
+      if (state.forgeValidatedCount >= 5) {
+        showToast('Les 5 défis de l\'Atelier du forgeron sont déjà validés !', 'info');
+        return;
+      }
+      const available = FORGE_FIVE_IDS.filter((id) => !state.forgeSpunPlayers.includes(id));
+      const pool = available.length > 0 ? available : FORGE_FIVE_IDS;
+      const chosenId = pool[Math.floor(Math.random() * pool.length)];
+      const member = TEAM_MEMBERS.find((m) => m.id === chosenId);
+      const challenge = FORGE_CHALLENGES[state.forgeValidatedCount % FORGE_CHALLENGES.length];
+
+      state.forgeCurrentSpin = member;
+      state.forgeCurrentChallenge = challenge;
+      if (!state.forgeSpunPlayers.includes(chosenId)) {
+        state.forgeSpunPlayers.push(chosenId);
+      }
+      state.forgeValidatedCount += 1;
+
+      if (state.forgeValidatedCount >= 5) {
+        state.inventory.sabotsMagiques = true;
+        state.places.forgeron = 'green';
+        addLog(`🔨 5e défi validé à la forge (${member.name}) ! L'équipe peut prendre les Sabots magiques et l'Atelier passe en Vert (🟢).`);
+        showToast('5 défis validés ! Vous pouvez prendre les Sabots magiques pour les rennes.', 'success');
+      } else {
+        addLog(`🔨 Roue du forgeron (${state.forgeValidatedCount}/5) : défi validé avec ${member.name}.`);
+        showToast(`Défi validé avec ${member.name} (${state.forgeValidatedCount}/5) !`, 'success');
+      }
+      renderAll();
+    }
+
+    function tryExitReindeerPen() {
+      if (!state.inventory.sabotsMagiques) {
+        addLog('🦌 Enclos des rennes : impossible de sortir les rennes sans leurs sabots magiques !');
+        showToast('Les rennes ne peuvent pas sortir de l\'enclos sans leurs sabots magiques ! Passez à l\'Atelier du forgeron.', 'danger');
+        renderAll();
+        return;
+      }
+      state.rennesFreed = true;
+      state.places.enclosRennes = 'green';
+      state.places.chaletPereNoel = 'yellow';
+      addLog('✨ Sabots magiques posés sur les rennes ! Sortie de l\'enclos (🟢) et envol vers le Chalet du Père Noël (🟡).');
+      showToast('Sabots posés ! Les rennes sortent et s\'envolent vers le Chalet du Père Noël.', 'success');
+      renderAll();
+    }
+
+    function spinChaletWheel() {
+      if (state.chaletValidatedCount >= 5) {
+        showToast('La dernière roue des 5 autres joueurs est déjà validée !', 'info');
+        return;
+      }
+      const available = CHALET_FIVE_IDS.filter((id) => !state.chaletSpunPlayers.includes(id));
+      const pool = available.length > 0 ? available : CHALET_FIVE_IDS;
+      const chosenId = pool[Math.floor(Math.random() * pool.length)];
+      const member = TEAM_MEMBERS.find((m) => m.id === chosenId);
+      const challenge = CHALET_CHALLENGES[state.chaletValidatedCount % CHALET_CHALLENGES.length];
+
+      state.chaletCurrentSpin = member;
+      state.chaletCurrentChallenge = challenge;
+      if (!state.chaletSpunPlayers.includes(chosenId)) {
+        state.chaletSpunPlayers.push(chosenId);
+      }
+      state.chaletValidatedCount += 1;
+
+      if (state.chaletValidatedCount >= 5) {
+        state.chaletCompleted = true;
+        state.inventory.codesHelicoptere = true;
+        state.places.chaletPereNoel = 'green';
+        state.places.maisonReveillon = 'yellow';
+        addLog('🎅 Dernière roue validée avec les 5 autres joueurs ! Le Père Noël remercie, promet sa bienveillance pour les 11 cadeaux et remet les codes de l\'hélicoptère.');
+        showToast('Dernière roue validée ! Le Père Noël remet les codes de l\'hélicoptère pour le retour.', 'success');
+      } else {
+        addLog(`🎮 Chalet du Père Noël (${state.chaletValidatedCount}/5) : défi validé avec ${member.name} sous le regard de Lucas et des lutins.`);
+        showToast(`Défi validé avec ${member.name} (${state.chaletValidatedCount}/5) !`, 'success');
+      }
+      renderAll();
+    }
+
+    function completeJetSkiAndHelicopterReturn() {
+      if (!state.inventory.codesHelicoptere) {
+        showToast('Validez d\'abord la dernière roue des 5 joueurs au Chalet du Père Noël pour obtenir les codes de l\'hélicoptère !', 'warning');
+        return;
+      }
+      state.jetSkiDone = true;
+      state.heliFlightActive = true;
+      state.landedAtHome = true;
+      state.places.maisonReveillon = 'green';
+      addLog('🚁 Retour en jet-ski jusqu\'à l\'hélicoptère, survol festif et atterrissage devant la vraie maison du réveillon de Noël !');
+      showToast('Atterrissage réussi devant la vraie maison du réveillon de Noël ! Joyeux Noël à tous les 11 !', 'success');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 5. RENDU DÉTAILLÉ DE CHAQUE SCÈNE (ÉTAPES 1 À 11)
+    // =========================================================================
+    function renderScene() {
+      const container = document.getElementById('sceneContainer');
+      const s = state.currentStep;
+
+      if (s === 1) {
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">Étape 1 • Départ</span>
+            ${getStatusBadge('green')}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Place du Sapin — Arrivée en Scooter</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            L'aventure <strong>Mission Noël</strong> démarre au cœur de la <strong>Place du Sapin</strong>. Les <strong>3 personnages principaux</strong> (Léo, Maya et Noa) arrivent ensemble <strong>en scooter</strong> devant le grand sapin illuminé. Le plan s'affiche : l'<strong>Auberge</strong> (🟡) et le <strong>Pont</strong> (🟡) sont ouverts à l'exploration, tandis que le reste du parcours est encore verrouillé (🔴).
+          </p>
+
+          <div class="mt-5 rounded-2xl p-4 bg-gradient-to-r from-sky-950/70 via-indigo-950/60 to-slate-900/70 border border-sky-400/25 flex flex-col sm:flex-row items-center gap-4">
+            <div class="text-4xl animate-float">🛵🎄✨</div>
+            <div class="text-xs sm:text-sm text-slate-200">
+              <strong>Carrefour initial :</strong> Choisissez votre première destination sur la carte ou passez directement à l'<strong>Auberge</strong> ou au <strong>Pont</strong>.
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button type="button" onclick="goToStep(2)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+              Aller à l'Auberge (🟡) →
+            </button>
+            <button type="button" onclick="goToStep(4)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-400/40 transition cursor-pointer">
+              Aller vers le Pont (🟡) →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (s === 2) {
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">Étape 2 • Carrefour Auberge</span>
+            ${getStatusBadge(state.places.auberge)}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">L'Auberge Chaleureuse</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            À l'intérieur de l'Auberge, les voyageurs échangent avec l'aubergiste et préparent la suite de leur route. <strong>La validation de la sortie de l'Auberge</strong> fait passer l'Auberge en <strong>Vert (🟢)</strong> et débloque le <strong>Marché de Noël</strong> en <strong>Jaune (🟡)</strong>.
+          </p>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button type="button" onclick="validateAubergeExit()" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition cursor-pointer">
+              ✓ Valider la sortie de l'Auberge
+            </button>
+            <button type="button" onclick="goToStep(3)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600 transition cursor-pointer">
+              Vers le Marché de Noël →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (s === 3) {
+        const isUnlocked = state.places.marcheNoel !== 'red';
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">Étape 3 • Marché de Noël</span>
+            ${getStatusBadge(state.places.marcheNoel)}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Le Marché de Noël</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            Entre les stands illuminés et les étals d'hiver, l'équipe doit récupérer l'<strong>argent</strong> nécessaire pour franchir le <strong>Pont</strong>.
+          </p>
+
+          ${!isUnlocked ? `
+            <div class="mt-4 p-4 rounded-2xl bg-rose-950/40 border border-rose-500/40 text-xs sm:text-sm text-rose-200">
+              🔴 Ce lieu est encore verrouillé : validez d'abord la sortie de l'<strong>Auberge</strong> (Étape 2) pour le faire passer en <strong>Jaune (🟡)</strong>.
+            </div>
+          ` : ''}
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button type="button" onclick="collectMarketMoney()" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+              🪙 Récupérer l'argent du Marché
+            </button>
+            <button type="button" onclick="goToStep(4)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600 transition cursor-pointer">
+              Aller au Pont & Carte 2 →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (s === 4) {
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">Étape 4 • Le Pont & Carte 2</span>
+            ${getStatusBadge(state.places.pont)}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Le Pont & La Vallée Glacée (Carte 2)</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            Le <strong>Pont</strong> nécessite l'<strong>argent</strong> trouvé au Marché de Noël. Une fois franchi (🟢), la <strong>Carte 2 — La Vallée Glacée</strong> s'ouvre avec <strong>3 points jaunes</strong> : l'<strong>Embarcadère gelé</strong>, le <strong>Chalet des bûcherons</strong> et la <strong>Gare du téléphérique</strong>.
+          </p>
+
+          <div class="mt-5 p-4 rounded-2xl bg-slate-900/75 border border-slate-700/80 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="font-bold text-sm text-white">1. Franchissement du Pont</span>
+              ${getStatusBadge(state.places.pont)}
+            </div>
+            <p class="text-xs text-slate-300">
+              ${state.inventory.argent ? '✅ Vous possédez l\'argent du Marché de Noël.' : '⚠️ Argent manquant : récupérez-le au Marché de Noël (Étape 3).'}
+            </p>
+            <button type="button" onclick="crossBridge()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition cursor-pointer">
+              🌉 Franchir le Pont (ouvre la Carte 2)
+            </button>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-4 rounded-2xl bg-slate-900/75 border border-amber-400/30 flex flex-col justify-between gap-3">
               <div>
-                <div id="winner-picker-label">PERSONNAGE SUR LEQUEL LA ROUE S'EST ARRÊTÉE</div>
-                <select id="winner-select" onchange="onManualCharacterChange(this.value)"></select>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-bold text-sm text-white">Embarcadère gelé</span>
+                  ${getStatusBadge(state.places.embarcadere)}
+                </div>
+                <p class="text-xs text-slate-300 mt-1.5">
+                  Sans rames, il faut faire demi-tour. Avec <strong>rames & couvertures</strong> : départ en barque vers le <strong>toboggan magique</strong> et les <strong>tableaux animés</strong> (${state.activeTableaux.join(', ')}).
+                </p>
+              </div>
+              <button type="button" onclick="tryEmbarcadere()" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+                🛶 Tester / Embarquer
+              </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900/75 border border-amber-400/30 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-bold text-sm text-white">Chalet des bûcherons</span>
+                  ${getStatusBadge(state.places.chaletBucherons)}
+                </div>
+                <p class="text-xs text-slate-300 mt-1.5">
+                  Permet de récupérer les <strong>rames et couvertures</strong> indispensables pour le parcours en barque.
+                </p>
+              </div>
+              <button type="button" onclick="collectOarsAndBlankets()" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+                🪓 Prendre rames & couvertures
+              </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900/75 border border-amber-400/30 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-bold text-sm text-white">Gare du téléphérique</span>
+                  ${getStatusBadge(state.places.gareTelepherique)}
+                </div>
+                <p class="text-xs text-slate-300 mt-1.5">
+                  Accessible à ce stade pour y entrer, constater qu'il <strong>manque une batterie</strong>, et ressortir.
+                </p>
+              </div>
+              <button type="button" onclick="visitStationEarly()" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-amber-200 border border-amber-400/30 transition cursor-pointer">
+                🚡 Entrer & constater (Jaune 🟡)
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button type="button" onclick="goToStep(5)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-indigo-500 hover:bg-indigo-400 text-white transition cursor-pointer">
+              Continuer vers la Reine de Glace (Étape 5) →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (s === 5) {
+        const pieces = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+        const remainingCount = 10 - state.queenUsedPlayers.length;
+
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">Étape 5 • Reine de Glace & Puzzle</span>
+            ${getStatusBadge(state.places.reineGlace)}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">La Reine de Glace et sa Roue</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            Après le parcours en barque, l'équipe rejoint la <strong>Reine de Glace</strong>. La roue tourne pour <strong>10 joueurs</strong> (1 défi par joueur, jamais deux fois le même personnage). Chaque défi réussi complète <strong>1 pièce au hasard</strong> du puzzle de 12 pièces (« Trouver le mot en commun »), avec les <strong>pièces 4 et 6</strong> déjà visibles au départ.
+          </p>
+
+          <div class="mt-5 p-4 rounded-2xl bg-slate-900/80 border border-cyan-400/25">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <span class="text-sm font-bold text-cyan-200">
+                Roue de la Reine : ${state.queenUsedPlayers.length} / 10 défis effectués (${remainingCount} restant${remainingCount > 1 ? 's' : ''})
+              </span>
+              <button type="button" onclick="spinQueenWheel()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition cursor-pointer">
+                🎡 Lancer la Roue (10 joueurs max)
+              </button>
+            </div>
+
+            ${state.queenCurrentSpin ? `
+              <div class="p-3 rounded-xl bg-cyan-950/50 border border-cyan-500/30 text-xs sm:text-sm text-cyan-100">
+                <strong>Joueur tiré :</strong> ${state.queenCurrentSpin.name} — <em>${state.queenCurrentChallenge}</em>
+              </div>
+            ` : `
+              <p class="text-xs text-slate-400">Cliquez sur « Lancer la Roue » pour désigner un joueur unique et dévoiler une nouvelle pièce.</p>
+            `}
+          </div>
+
+          <div class="mt-5 p-4 rounded-2xl bg-slate-900/75 border border-slate-700/80">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-white">🧩 Puzzle de 12 pièces — « Trouver le mot en commun »</span>
+              <span class="text-xs font-semibold text-amber-300">${state.puzzleRevealed.length} / 12 pièces visibles</span>
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
+              ${pieces.map((num) => {
+                const isRevealed = state.puzzleRevealed.includes(num);
+                const isStarter = num === 4 || num === 6;
+                return `
+                  <div class="aspect-square rounded-xl p-2 flex flex-col items-center justify-center border text-center ${
+                    isRevealed
+                      ? 'bg-gradient-to-br from-sky-500/25 to-indigo-500/25 border-sky-400/50 text-white'
+                      : 'bg-slate-950/80 border-slate-800 text-slate-500'
+                  }">
+                    <span class="text-xs font-extrabold">Pièce ${num}</span>
+                    <span class="text-lg mt-0.5">${isRevealed ? '❄️' : '🔒'}</span>
+                    <span class="text-[10px] mt-0.5 ${isStarter ? 'text-amber-300 font-semibold' : ''}">
+                      ${isStarter ? 'Offerte' : (isRevealed ? 'Dévoilée' : 'Masquée')}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button type="button" onclick="goToStep(6)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-indigo-500 hover:bg-indigo-400 text-white transition cursor-pointer">
+              Traverser la Galerie de Glace (Étape 6) →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (s === 6) {
+        const fourWords = ['BASSIN', 'ÉTOILE', 'FLOCON', 'LUGE'];
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/40">Étape 6 • Galerie & Yétis</span>
+            ${getStatusBadge(state.places.galerieYetis)}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Galerie de Glace & Assaut des Yétis</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            En traversant la galerie de glace, les Yétis surgissent avec un <strong>compte à rebours de 10 secondes</strong>. Sélectionnez le bon mot parmi <strong>4 mots</strong> pour déclencher une <strong>chute de stalactites</strong> protectrice et obtenir la <strong>clé</strong>.
+          </p>
+
+          <div class="mt-5 p-4 rounded-2xl bg-slate-900/80 border border-indigo-400/30 relative overflow-hidden">
+            ${state.yetiStalactitesActive ? `
+              <div class="pointer-events-none absolute inset-0 flex justify-around z-10">
+                <span class="text-3xl stalactite-anim">🧊</span>
+                <span class="text-4xl stalactite-anim" style="animation-delay:0.15s">🧊</span>
+                <span class="text-3xl stalactite-anim" style="animation-delay:0.3s">🧊</span>
+                <span class="text-4xl stalactite-anim" style="animation-delay:0.1s">🧊</span>
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-between flex-wrap gap-3 mb-4 relative z-20">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">🦍❄️</span>
+                <div>
+                  <div class="text-xs uppercase tracking-wider font-bold text-slate-400">Compte à rebours</div>
+                  <div class="text-2xl font-extrabold ${state.yetiTimeLeft <= 3 && state.yetiStatus === 'running' ? 'text-rose-400' : 'text-amber-300'}">
+                    ${state.yetiTimeLeft} secondes
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="startYetiCountdown()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+                ⏱️ Lancer le décompte (10s)
+              </button>
+            </div>
+
+            <div class="text-xs font-bold text-slate-200 mb-2.5 relative z-20">Choisissez parmi les 4 mots :</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 relative z-20">
+              ${fourWords.map((w) => `
+                <button
+                  type="button"
+                  onclick="chooseYetiWord('${w}')"
+                  class="px-3 py-2.5 rounded-xl text-sm font-extrabold bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white border border-slate-600 transition cursor-pointer"
+                >
+                  ${w}
+                </button>
+              `).join('')}
+            </div>
+
+            ${state.yetiStatus === 'won' ? `
+              <div class="mt-4 p-3 rounded-xl bg-emerald-950/70 border border-emerald-400/40 text-xs sm:text-sm text-emerald-200 relative z-20">
+                ✅ Stalactites déclenchées ! Les Yétis sont tenus à distance et vous avez récupéré la <strong>Clé</strong>.
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button type="button" onclick="goToStep(7)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-indigo-500 hover:bg-indigo-400 text-white transition cursor-pointer">
+              Sortir de la grotte (Étape 7) →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (s === 7) {
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">Étape 7 • Sortie & Nouveau Plan</span>
+            ${getStatusBadge(state.places.sortieGrotte)}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Sortie de la Grotte aux Yétis & Nouveau Plan</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            Avec la <strong>clé</strong>, l'équipe sort de la grotte aux Yétis. Au pied de la sortie se trouve un <strong>coffre</strong> : ouvrez-le avec la clé pour récupérer la <strong>batterie</strong>. Sur ce nouveau tableau/plan, seule la <strong>Gare du téléphérique</strong> reste en <strong>Jaune (🟡)</strong>.
+          </p>
+
+          <div class="mt-5 p-4 rounded-2xl bg-slate-900/80 border border-amber-400/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <div class="font-bold text-base text-white">🗝️ Coffre au pied de la sortie de la grotte</div>
+              <p class="text-xs text-slate-300 mt-1">
+                ${state.chestOpened ? 'Coffre ouvert • Batterie récupérée dans l\'inventaire.' : 'Utilisez la clé pour déverrouiller le coffre et prendre la batterie.'}
+              </p>
+            </div>
+            <button type="button" onclick="openExitChestWithKey()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+              🔓 Ouvrir le coffre avec la clé
+            </button>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button type="button" onclick="goToStep(8)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-indigo-500 hover:bg-indigo-400 text-white transition cursor-pointer">
+              Monter en Téléphérique & Hyperloop (Étape 8) →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (s === 8) {
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">Étape 8 • Téléphérique & Hyperloop</span>
+            ${getStatusBadge(state.places.hyperloop)}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Montée en Téléphérique, Jumelle & Train Hyperloop</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            Grâce à la <strong>batterie</strong>, la gare du téléphérique s'active et mène en altitude. Utilisez la <strong>jumelle</strong> pour observer le panorama et repérer <strong>4 chiffres</strong>, puis saisissez-les pour <strong>débloquer la trappe au sol</strong> donnant accès au <strong>train Hyperloop en sous-sol</strong>.
+          </p>
+
+          <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-900/80 border border-sky-400/30 space-y-3">
+              <div class="font-bold text-sm text-white">🔭 Observation à la jumelle (Panorama d'altitude)</div>
+              <p class="text-xs text-slate-300">
+                ${state.binocularsUsed ? 'Chiffres repérés sur le sommet enneigé : 2 - 0 - 2 - 6.' : 'Regardez le panorama d\'altitude à la jumelle pour trouver les 4 chiffres.'}
+              </p>
+              <button type="button" onclick="observeWithBinoculars()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 transition cursor-pointer">
+                🔭 Regarder à la jumelle
+              </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900/80 border border-indigo-400/30 space-y-3">
+              <div class="font-bold text-sm text-white">🚇 Trappe au sol → Train Hyperloop</div>
+              <p class="text-xs text-slate-300">Entrez le code à 4 chiffres pour ouvrir la trappe vers le sous-sol.</p>
+              <div class="flex items-center gap-2">
+                <input
+                  id="codeFourDigitsInput"
+                  type="text"
+                  maxlength="4"
+                  value="${state.codeInput}"
+                  oninput="state.codeInput = this.value"
+                  placeholder="4 chiffres"
+                  class="w-28 px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-white font-mono text-sm tracking-widest focus:outline-none focus:border-sky-400"
+                />
+                <button type="button" onclick="unlockHyperloopTrap()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition cursor-pointer">
+                  Débloquer la trappe
+                </button>
               </div>
             </div>
-            <div id="challenge-text">Défi</div>
-            <div id="challenge-actions">
-              <button class="mini-btn" onclick="pickAnotherChallenge()">🔄 Autre défi</button>
-              <button class="mini-btn validate" id="validate-challenge-btn" onclick="validateCurrentCharacterChallenge()">✅ Défi validé</button>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button type="button" onclick="goToStep(9)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-indigo-500 hover:bg-indigo-400 text-white transition cursor-pointer">
+              Arrivée de l'Hyperloop : Forgeron & Rennes (Étape 9) →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (s === 9) {
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">Étape 9 • Hyperloop : Forge & Rennes</span>
+            ${getStatusBadge(state.places.enclosRennes)}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Atelier du Forgeron & Enclos des Rennes</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            Le train Hyperloop arrive près de l'<strong>Atelier du forgeron</strong> (🟡) et de l'<strong>Enclos des rennes</strong> (🟡). Les rennes ne peuvent pas sortir de l'enclos <strong>sans leurs sabots magiques</strong>. À l'atelier, une <strong>roue de défis au hasard sur 5 personnes seulement</strong> permet de valider et prendre les sabots magiques.
+          </p>
+
+          <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-900/80 border border-amber-400/35 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-white">🔨 Atelier du Forgeron</span>
+                ${getStatusBadge(state.places.forgeron)}
+              </div>
+              <p class="text-xs text-slate-300">
+                Défis validés : <strong>${state.forgeValidatedCount} / 5</strong> personnes.
+              </p>
+              ${state.forgeCurrentSpin ? `
+                <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-400/30 text-xs text-amber-100">
+                  <strong>${state.forgeCurrentSpin.name}</strong> : ${state.forgeCurrentChallenge}
+                </div>
+              ` : ''}
+              <button type="button" onclick="spinForgeWheel()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+                🎡 Roue du forgeron (5 personnes)
+              </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900/80 border border-emerald-400/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-white">🦌 Enclos des Rennes</span>
+                ${getStatusBadge(state.places.enclosRennes)}
+              </div>
+              <p class="text-xs text-slate-300">
+                ${state.inventory.sabotsMagiques ? '✅ Sabots magiques en main : posez-les pour sortir les rennes !' : '🔒 Sabots magiques requis pour sortir les rennes de l\'enclos.'}
+              </p>
+              <button type="button" onclick="tryExitReindeerPen()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition cursor-pointer">
+                🐴 Poser les sabots & sortir les rennes
+              </button>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Carte interactive avec loupe circulaire -->
-    <div id="map-overlay">
-      <img id="map-img" src="images/07_carte_complete_noms.jpg" alt="Carte du village de Noël" />
-      <div id="map-pins-layer"></div>
-
-      <div id="map-banner">
-        <div id="map-banner-title">LIEU</div>
-        <div id="map-banner-sub">Statut</div>
-      </div>
-
-      <div id="map-loupe"></div>
-
-      <div id="map-controls">
-        <div id="map-legend">
-          <span><i class="dot" style="background:#22c55e;"></i>Position actuelle</span>
-          <span><i class="dot" style="background:#facc15;"></i>Accessible à proximité</span>
-          <span><i class="dot" style="background:#ef4444;"></i>Trop loin / Lieu terminé</span>
-        </div>
-        <button id="close-map-btn" onclick="closeInteractiveMap()">✕ Fermer la carte</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Zone narrative et boutons de choix -->
-  <div id="bottom-panel">
-    <p id="narrative-text"></p>
-    <div id="choices-grid"></div>
-  </div>
-</div>
-
-<script>
-  // === CONFIGURATION DES PERSONNAGES (10e = Loéline, 11e = Lucas) ===
-  const SIX_CHARACTERS = [
-    { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
-    { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
-    { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
-    { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
-    { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
-    { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' }
-  ];
-
-  // Roue à 5 personnages à la Gare du Téléphérique
-  const FIVE_TELEPHERIQUE_CHARACTERS = [
-    { id: 'celine', name: 'Céline', img: 'images/celine.jpeg', color: '#6d28d9' },
-    { id: 'loic', name: 'Loïc', img: 'images/loic.jpg', color: '#be123c' },
-    { id: 'lison', name: 'Lison', img: 'images/lison.jpg', color: '#0369a1' },
-    { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
-    { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' }
-  ];
-
-  // Les 5 autres personnages de l'équipe de 10 (avec Loéline en 10e)
-  const FIVE_FORGERON_CHARACTERS = [
-    { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
-    { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
-    { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
-    { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' },
-    { id: 'loeline', name: 'Loéline', img: 'images/visage10.jpg', color: '#a16207' }
-  ];
-
-  // Liste complète des 10 personnages (avec Loéline)
-  const TEN_CHARACTERS = [
-    { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
-    { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
-    { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
-    { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
-    { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
-    { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' },
-    { id: 'celine', name: 'Céline', img: 'images/celine.jpeg', color: '#6d28d9' },
-    { id: 'loic', name: 'Loïc', img: 'images/loic.jpg', color: '#be123c' },
-    { id: 'lison', name: 'Lison', img: 'images/lison.jpg', color: '#0369a1' },
-    { id: 'loeline', name: 'Loéline', img: 'images/visage10.jpg', color: '#a16207' }
-  ];
-
-  const CORRECT_COMBINATION = '5121';
-  const CORRECT_TRAP_COMBINATION = '4829';
-
-  const WHEEL_6_SCENES = new Set(['marche_noel', 'rebrousser_marche_chalets']);
-  const WHEEL_5_SCENES = new Set(['gare_telepherique']);
-  const WHEEL_FORGERON_SCENES = new Set(['atelier_forgeron']);
-  const WHEEL_SANTA_10_SCENES = new Set(['pere_noel_roue_details']);
-
-  const CHALLENGES = [
-    "❄️ Mime un Yéti en train de glisser sur une plaque de verglas pendant 15 secondes sans parler !",
-    "🎄 Chante le refrain d'un chant de Noël connu en remplaçant toutes les voyelles par « O » !",
-    "🦌 Imite le cri et la démarche d'un renne du Père Noël qui cherche son chemin dans le brouillard !",
-    "⛄ Cite 5 mots liés à Noël en moins de 8 secondes sans hésiter !",
-    "🎁 Fais deviner un objet de Noël à l'équipe en 20 secondes uniquement par des mimes !",
-    "🔔 Lance un « HO ! HO ! HO ! » de Père Noël digne d'un acteur de cinéma pour motiver toute l'équipe !",
-    "🧊 Tiens en équilibre sur un pied pendant 15 secondes comme sur un lac gelé tout en souhaitant Joyeux Noël !",
-    "🛷 Raconte en 3 phrases improvisées comment tu as échappé au Yéti de l'Auberge du Sapin !"
-  ];
-
-  const SANTA_DETAIL_QUESTIONS = [
-    "🎅 Question du Père Noël — Train magique : quel détail ou quelle couleur caractérisait le train rapide / super sub dans le tube ?",
-    "🎅 Question du Père Noël — Auberge & Yéti : quel détail marquait la rencontre avec le Yéti ou le choix des portes dans l'Auberge du Sapin ?",
-    "🎅 Question du Père Noël — Marché de Noël : quel détail visuel distinguait les chalets ou les numéros observés au Marché de Noël ?",
-    "🎅 Question du Père Noël — Monde des poupées : quel détail décoratif ou musical avez-vous remarqué de part et d'autre du canal magique ?",
-    "🎅 Question du Père Noël — Grotte givrée : quel détail de glace ou de personnage rappelait l'univers givré dans la grotte ?",
-    "🎅 Question du Père Noël — Chalets & cadenas : quel détail important fallait-il repérer pour ouvrir le cadenas des chalets ?",
-    "🎅 Question du Père Noël — Refuge d'Altitude : quel détail fallait-il observer à la jumelle avant d'ouvrir la trappe sous le tapis ?",
-    "🎅 Question du Père Noël — Embarcadère Gelé : quel objet du sac cadeau a permis d'embarquer confortablement dans la barque ?",
-    "🎅 Question du Père Noël — Atelier des Forgerons : quel détail fallait-il choisir pour faire voler les rennes magiques ?",
-    "🎅 Question du Père Noël — Le Pont : quel détail ou quelle réaction attendait le groupe face au personnage grincheux sur le pont ?"
-  ];
-
-  const MAP_ZONES = [
-    {
-      id: 'place_centrale',
-      name: 'Place Centrale',
-      x: 27.5, y: 81.5,
-      sceneId: 'place_centrale',
-      neighbors: ['auberge_sapin', 'vieux_pont']
-    },
-    {
-      id: 'auberge_sapin',
-      name: 'Auberge du Sapin',
-      x: 18.5, y: 69.0,
-      sceneId: 'auberge_sapin',
-      neighbors: ['place_centrale', 'vieux_pont']
-    },
-    {
-      id: 'marche_noel',
-      name: 'Marché de Noël',
-      x: 41.5, y: 76.5,
-      sceneId: 'marche_noel',
-      neighbors: ['place_centrale', 'vieux_pont']
-    },
-    {
-      id: 'vieux_pont',
-      name: 'Le Pont',
-      x: 35.5, y: 62.5,
-      sceneId: 'pont_scrooge',
-      neighbors: ['place_centrale', 'auberge_sapin', 'marche_noel', 'chalet_bucherons', 'gare_telepherique']
-    },
-    {
-      id: 'gare_telepherique',
-      name: 'Gare du Téléphérique',
-      x: 22.5, y: 47.0,
-      sceneId: 'gare_telepherique',
-      neighbors: ['apres_pont_orientation', 'chalet_bucherons', 'embarcadere_gele', 'refuge_altitude']
-    },
-    {
-      id: 'chalet_bucherons',
-      name: 'Chalet des Bûcherons',
-      x: 44.5, y: 51.5,
-      sceneId: 'chalet_bucherons',
-      neighbors: ['apres_pont_orientation', 'gare_telepherique', 'embarcadere_gele']
-    },
-    {
-      id: 'embarcadere_gele',
-      name: 'Embarcadère Gelé',
-      x: 64.5, y: 52.5,
-      sceneId: 'embarcadere_gele',
-      neighbors: ['bout_tube_orientation', 'apres_pont_orientation', 'gare_telepherique', 'chalet_bucherons', 'atelier_forgeron', 'clairiere_rennes']
-    },
-    {
-      id: 'atelier_forgeron',
-      name: 'Atelier des Forgerons',
-      x: 78.5, y: 69.5,
-      sceneId: 'atelier_forgeron',
-      neighbors: ['sortie_grotte_orientation', 'embarcadere_gele', 'clairiere_rennes']
-    },
-    {
-      id: 'clairiere_rennes',
-      name: 'Clairière aux Rennes',
-      x: 83.5, y: 49.0,
-      sceneId: 'clairiere_rennes',
-      neighbors: ['sortie_grotte_orientation', 'embarcadere_gele', 'atelier_forgeron', 'chalet_pere_noel']
-    },
-    {
-      id: 'refuge_altitude',
-      name: "Refuge d'Altitude",
-      x: 36.5, y: 23.5,
-      sceneId: 'refuge_altitude',
-      neighbors: ['gare_telepherique', 'heliport_glaces']
-    },
-    {
-      id: 'heliport_glaces',
-      name: 'Héliport des Glaces',
-      x: 54.5, y: 21.5,
-      sceneId: 'heliport_glaces',
-      neighbors: ['refuge_altitude', 'chalet_pere_noel']
-    },
-    {
-      id: 'chalet_pere_noel',
-      name: 'Chalet du Père Noël',
-      x: 74.5, y: 23.5,
-      sceneId: 'chalet_pere_noel_interieur',
-      neighbors: ['heliport_glaces', 'clairiere_rennes']
-    }
-  ];
-
-  // Suivi d'état du jeu
-  let marcheUnlocked = false;
-  let chaletLockedUnlocked = false;
-  let tenCharactersFree = false;
-  let bridgePassed = false;
-  let afterBridgeOrientationUnlocked = false;
-  let moneySpent = false;
-  let telepheriqueReady = false;
-  let trapUnlocked = false;
-  let afterTubeOrientationUnlocked = false;
-  let caveExitOrientationUnlocked = false;
-  let forgeronWheelCompleted = false;
-  let selectedForgeronItem = null;
-  let magicShoesSelected = false;
-  let needsComplementaryWheel = false;
-  let complementarySpinCount = 0;
-  let complementaryDrawnNames = [];
-  let reindeerEquippedWithMagicShoes = false;
-  let playingFootballWithLucas = false;
-  let santaDetailsCompleted = false;
-  let rewardsGiven = false;
-  const completedZones = new Set();
-
-  function refreshGiftBagHud() {
-    const hudEl = document.getElementById('gift-bag-hud');
-    const moneyChip = document.getElementById('hud-money-chip');
-    const forgeronSlot = document.getElementById('hud-forgeron-slot');
-    const santaRewardsSlot = document.getElementById('hud-santa-rewards-slot');
-    if (!hudEl) return;
-    if (giftBagCollected || selectedForgeronItem || rewardsGiven) {
-      hudEl.classList.add('active');
-    } else {
-      hudEl.classList.remove('active');
-    }
-    if (moneyChip) {
-      if (moneySpent) {
-        moneyChip.classList.add('spent');
-      } else {
-        moneyChip.classList.remove('spent');
-      }
-    }
-    if (forgeronSlot) {
-      if (selectedForgeronItem) {
-        const cls = magicShoesSelected ? 'bag-hud-chip valid-item' : 'bag-hud-chip invalid-item';
-        forgeronSlot.innerHTML = `<span class="${cls}">${selectedForgeronItem.label}</span>`;
-      } else {
-        forgeronSlot.innerHTML = '';
-      }
-    }
-    if (santaRewardsSlot) {
-      if (rewardsGiven) {
-        santaRewardsSlot.innerHTML = `
-          <span class="bag-hud-chip valid-item">🎟️ Carte cadeau (x10)</span>
-          <span class="bag-hud-chip valid-item">🖼️ Photo souvenir (x10)</span>
+          <div class="mt-6 flex justify-end">
+            <button type="button" onclick="goToStep(10)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-indigo-500 hover:bg-indigo-400 text-white transition cursor-pointer">
+              Voler vers le Chalet du Père Noël (Étape 10) →
+            </button>
+          </div>
         `;
-      } else {
-        santaRewardsSlot.innerHTML = '';
-      }
-    }
-  }
-
-  function payGruntWithBagMoney() {
-    if (!giftBagCollected || moneySpent) return;
-    moneySpent = true;
-    bridgePassed = true;
-    afterBridgeOrientationUnlocked = true;
-    refreshGiftBagHud();
-    renderScene('apres_pont_orientation');
-  }
-
-  function chooseForgeronProposition(choiceKey) {
-    if (choiceKey === 'magic_shoes') {
-      selectedForgeronItem = { key: 'magic_shoes', label: '✨ Fers magiques volants' };
-      magicShoesSelected = true;
-      needsComplementaryWheel = false;
-    } else if (choiceKey === 'heavy_anvil') {
-      selectedForgeronItem = { key: 'heavy_anvil', label: '🪨 Enclume de fer lourde' };
-      magicShoesSelected = false;
-    } else {
-      selectedForgeronItem = { key: 'plain_nails', label: '📌 Clous ordinaires' };
-      magicShoesSelected = false;
-    }
-    refreshGiftBagHud();
-    closeClueModal();
-    renderScene('atelier_forgeron');
-  }
-
-  function openForgeronChoicesModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = `
-      <div class="forgeron-choices-grid">
-        <button type="button" class="forgeron-choice-card" onclick="chooseForgeronProposition('plain_nails')">📌 Clous ordinaires</button>
-        <button type="button" class="forgeron-choice-card" onclick="chooseForgeronProposition('magic_shoes')">✨ Fers magiques volants</button>
-        <button type="button" class="forgeron-choice-card" onclick="chooseForgeronProposition('heavy_anvil')">🪨 Enclume de fer lourde</button>
-      </div>
-    `;
-    extraEl.classList.add('active');
-    openClueModal(
-      'images/14_atelier_forgeron.jpg',
-      "⚒️ Atelier des Forgerons — Choisissez l'une des 3 propositions à ranger dans votre sac"
-    );
-  }
-
-  function equipMagicShoesToReindeer() {
-    if (!magicShoesSelected) return;
-    reindeerEquippedWithMagicShoes = true;
-    renderScene('clairiere_rennes');
-  }
-
-  function startFootballGameWithLucas() {
-    playingFootballWithLucas = true;
-    renderScene('chalet_pere_noel_interieur');
-  }
-
-  function standUpNextToSantaWheel() {
-    renderScene('pere_noel_roue_details');
-  }
-
-  const SCENES = {
-    intro_bureau: {
-      title: 'Quartier Général — Briefing',
-      image: 'images/01_bureau_mission.jpg',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "Alerte au Pôle Nord ! Le grand rassemblement de Noël est menacé et les membres de l'équipe sont dispersés dans la vallée. Préparez l'expédition !",
-      hotspots: [],
-      choices: [
-        { label: "✈️ Embarquer dans l'avion de mission", next: 'avion_briefing' }
-      ]
-    },
-    avion_briefing: {
-      title: 'En vol vers la Vallée Blanche',
-      image: 'images/02_avion_briefing.jpg',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "Claudine, Léa et Christopher étudient les relevés météo et les premières coordonnées avant l'atterrissage sur la piste glacée.",
-      hotspots: [],
-      choices: [
-        { label: "🛬 Atterrir et récupérer les motos-neiges", next: 'sortie_avion' }
-      ]
-    },
-    sortie_avion: {
-      title: "Piste d'atterrissage — Base Avancée",
-      image: 'images/03_sortie_avion_motosneiges.jpg',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "Le guide local a préparé trois motos-neiges prêtes à affronter la poudreuse direction le village.",
-      hotspots: [],
-      choices: [
-        { label: "🏍️ Foncer à travers la forêt vers le village", next: 'approche_village' }
-      ]
-    },
-    approche_village: {
-      title: 'Sentier de la Forêt Enneigée',
-      image: 'images/04_foret_approche_village.jpg',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "Les lumières du grand sapin brillent au loin ! L'entrée du village de Noël est juste devant vous.",
-      hotspots: [],
-      choices: [
-        { label: "🎄 Entrer sur la Place Centrale", next: 'place_centrale' }
-      ]
-    },
-    place_centrale: {
-      title: 'Place Centrale du Village',
-      image: 'images/05_place_centrale_panneau.jpg',
-      mapZoneId: 'place_centrale',
-      showHeaderMap: true,
-      getText: () => marcheUnlocked
-        ? "Vous êtes sur la Place Centrale. Observez la carte ou poursuivez votre exploration vers les zones disponibles."
-        : "Vous arrivez sur la Place Centrale avec Claudine, Léa et Christopher. Deux chemins s'offrent à vous : l'Auberge ou le Pont.",
-      hotspots: [
-        { x: 73, y: 66, tag: 'Carte', title: "Consulter le panneau de la carte", action: () => openInteractiveMap() }
-      ],
-      getChoices: () => {
-        const list = [
-          { label: "🗺️ Observer le panneau carte", style: 'secondary', action: () => openInteractiveMap() }
-        ];
-        if (!completedZones.has('auberge_sapin')) {
-          list.push({ label: "🏠 Entrer dans l'Auberge du Sapin", next: 'auberge_sapin' });
-        }
-        list.push({ label: "🌉 Aller vers le Pont", style: 'door-btn', next: 'pont_scrooge' });
-        if (marcheUnlocked && !completedZones.has('marche_noel')) {
-          list.push({ label: "🎁 Aller au Marché de Noël", style: 'door-btn', next: 'marche_noel' });
-        }
-        return list;
-      }
-    },
-
-    /* === PLACE CENTRALE À 10 PERSONNAGES (APRÈS DÉLIVRANCE DE 4 NOUVEAUX PERSONNAGES) === */
-    place_centrale_10_personnages: {
-      title: 'Place Centrale — Les 10 Personnages Réunis',
-      image: 'images/place_centrale_10_personnages.jpg',
-      mapZoneId: 'place_centrale',
-      showHeaderMap: true,
-      text: "Les 6 personnages (les 3 initiaux plus les 3 délivrés dans l'Auberge) ont délivré 4 nouveaux personnages grâce au chalet verrouillé : l'équipe compte désormais 10 personnages (avec Loéline) ! L'Auberge et le Marché de Noël étant finalisés et verrouillés, le Pont est désormais votre seul accès.",
-      hotspots: [
-        { x: 73, y: 66, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
-      ],
-      choices: [
-        { label: "🌉 Rejoindre le Pont", style: 'door-btn', next: 'pont_scrooge' },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-      ]
-    },
-
-    /* === LE PONT & LE PERSONNAGE TYPE SCROOGE / GRÜNT === */
-    pont_scrooge: {
-      title: 'Le Pont — Rencontre Menacée',
-      image: 'images/pont_scrooge.jpg',
-      mapZoneId: 'vieux_pont',
-      showHeaderMap: false,
-      getText: () => tenCharactersFree
-        ? "Le groupe de 10 personnages retrouve le personnage désagréable sur le pont qui demande à être payé pour laisser passer. Vous pouvez payer avec les billets du sac cadeau, rebrousser chemin ou forcer le passage."
-        : "Claudine, Léa et Christopher tombent nez à nez sur le pont avec un personnage désagréable, sorte de lutin grincheux ou de Scrooge qui n'aime pas Noël, et qui demande à être payé pour les laisser passer.",
-      hotspots: [],
-      getChoices: () => {
-        const backScene = tenCharactersFree
-          ? 'place_centrale_10_personnages'
-          : (marcheUnlocked ? 'sortie_auberge_place_centrale' : 'place_centrale');
-        const list = [];
-        if (giftBagCollected && !moneySpent) {
-          list.push({
-            label: "💶 Payer le Grünt avec les billets du sac cadeau",
-            style: 'door-btn',
-            action: () => payGruntWithBagMoney()
-          });
-        }
-        list.push(
-          { label: "↩️ Rebrousser chemin et revenir à la Place Centrale", style: 'secondary', next: backScene },
-          { label: "💥 Forcer le passage", style: 'door-btn', next: 'forcer_passage_pont' }
-        );
-        return list;
-      }
-    },
-    rebrousser_chemin_pont: {
-      title: 'Le Pont — Demi-tour Prudent',
-      image: 'images/10_carrefour_vieux_pont.jpg',
-      mapZoneId: 'vieux_pont',
-      showHeaderMap: true,
-      text: "Vous préférez ne pas insister face à l'humeur menaçante du grincheux et rebroussez chemin pour revenir plus tard.",
-      hotspots: [],
-      getChoices: () => {
-        const backScene = tenCharactersFree
-          ? 'place_centrale_10_personnages'
-          : (marcheUnlocked ? 'sortie_auberge_place_centrale' : 'place_centrale');
-        return [
-          { label: "🎄 Retourner sur la Place Centrale", next: backScene }
-        ];
-      }
-    },
-    forcer_passage_pont: {
-      title: 'Le Pont — Colère du Grincheux !',
-      video: 'videos/scrooge_colere.mp4',
-      mapZoneId: 'vieux_pont',
-      showHeaderMap: false,
-      text: "Vous tentez de forcer le passage, mais le personnage se met aussitôt en colère et fait rebrousser chemin au groupe !",
-      hotspots: [],
-      getChoices: () => {
-        const backScene = tenCharactersFree
-          ? 'place_centrale_10_personnages'
-          : (marcheUnlocked ? 'sortie_auberge_place_centrale' : 'place_centrale');
-        return [
-          { label: "↩️ Rebrousser chemin", style: 'door-btn', next: backScene }
-        ];
-      }
-    },
-
-    /* === NOUVELLE TABLE D'ORIENTATION APRÈS LE PONT (3 LIEUX ACCESSIBLES) === */
-    apres_pont_orientation: {
-      title: "Au-delà du Pont — Nouvelle Table d'Orientation",
-      image: 'images/apres_pont_orientation.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: true,
-      text: "Le passage est franchi ! Une nouvelle table d'orientation s'offre à vous et donne accès à trois nouveaux lieux : la Gare du Téléphérique, le Chalet des Bûcherons et l'Embarcadère Gelé.",
-      hotspots: [
-        { x: 68, y: 72, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
-      ],
-      choices: [
-        { label: "🚡 Gare du Téléphérique", style: 'door-btn', next: 'gare_telepherique' },
-        { label: "🪵 Chalet des Bûcherons", next: 'chalet_bucherons' },
-        { label: "⛵ Embarcadère Gelé", next: 'embarcadere_gele' },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-      ]
-    },
-
-    /* === SÉQUENCE AUBERGE DU SAPIN + 4 LOUPES RÉBUS + 2 PORTES === */
-    auberge_sapin: {
-      title: "Vous êtes dans l'auberge des sapins, commencez à explorer les lieux.",
-      image: 'images/08_entree_auberge-sapin.jpg',
-      mapZoneId: 'auberge_sapin',
-      showHeaderMap: false,
-      text: "Dès l'arrivée dans l'Auberge du Sapin, deux portes se dressent devant vous : « BATAILLE DE BOULES DE NEIGE » à gauche et « AVALANCHE DU GRAND SAPIN » à droite. On entend grogner derrière l'une des deux portes — l'une d'elles peut être dangereuse ! Choisissez une porte ou inspectez les 4 loupes rébus dans la pièce.",
-      hotspots: [
-        {
-          x: 13.5, y: 54.5,
-          tag: 'Loupe 1',
-          title: "🔍 Loupe 1",
-          action: () => openClueModal('images/rebus3.jpg', '')
-        },
-        {
-          x: 29.0, y: 45.0,
-          tag: 'Loupe 2',
-          title: "🔍 Loupe 2",
-          action: () => openClueModal('images/rebus1.jpg', '')
-        },
-        {
-          x: 35.0, y: 76.5,
-          tag: 'Loupe 3',
-          title: "🔍 Loupe 3",
-          action: () => openClueModal('images/rebus2.jpg', '')
-        },
-        {
-          x: 75.0, y: 76.0,
-          tag: 'Loupe 4',
-          title: "🔍 Loupe 4",
-          action: () => openClueModal('images/rebus4.jpg', '')
-        }
-      ],
-      choices: [
-        { label: "🚪 Choisir la porte de gauche (« BATAILLE DE BOULES DE NEIGE »)", style: 'door-btn', next: 'auberge_bonne_porte' },
-        { label: "🚪 Choisir la porte de droite (« AVALANCHE DU GRAND SAPIN »)", style: 'door-btn', next: 'auberge_mauvaise_porte' },
-        { label: "🎄 Retourner sur la Place Centrale", style: 'secondary', next: 'place_centrale' }
-      ]
-    },
-    auberge_bonne_porte: {
-      title: 'Retrouvailles',
-      image: 'images/09_auberge_sapin_bonneporte.jpg',
-      mapZoneId: 'auberge_sapin',
-      showHeaderMap: false,
-      text: "La porte de gauche s'ouvre sur la pièce communicante : Clara, Jessica et Xavier rejoignent Claudine, Léa et Christopher !",
-      hotspots: [],
-      choices: [
-        { label: "🚪 Revenir dans le hall", style: 'door-btn', next: 'retour_dans_le_hall' }
-      ]
-    },
-    auberge_mauvaise_porte: {
-      title: 'Auberge du Sapin — Danger : Alerte au Yéti !',
-      video: 'videos/yeti.mp4',
-      mapZoneId: 'auberge_sapin',
-      showHeaderMap: false,
-      text: "C'était bien derrière cette porte que ça grondait ! En ouvrant la porte de droite (« AVALANCHE DU GRAND SAPIN »), un gigantesque Yéti approche dans la neige !",
-      hotspots: [],
-      choices: [
-        { label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !", style: 'urgent-blue-btn', next: 'retour_dans_le_hall' }
-      ]
-    },
-    retour_dans_le_hall: {
-      title: 'Auberge du Sapin — Retour dans le Hall',
-      image: 'images/retour_dans_le_hall.jpg',
-      mapZoneId: 'auberge_sapin',
-      showHeaderMap: false,
-      text: "De retour dans le hall, les six personnages se préparent et s'habillent avant de sortir.",
-      hotspots: [],
-      choices: [
-        { label: "🧥 Enfiler les doudounes et sortir vers la table d'orientation", style: 'door-btn', next: 'sortie_auberge_place_centrale' }
-      ]
-    },
-    sortie_auberge_place_centrale: {
-      title: "Place Centrale — Sortie de l'Auberge & Table d'Orientation",
-      image: 'images/orientation.jpg',
-      mapZoneId: 'place_centrale',
-      showHeaderMap: true,
-      text: "L'Auberge du Sapin est désormais finalisée : vous n'y retournerez plus. Les six amis se retrouvent dehors près du sapin et de la table d'orientation ; sur la carte interactive, le point du Marché de Noël est maintenant accessible !",
-      hotspots: [
-        { x: 68, y: 72, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
-      ],
-      getChoices: () => {
-        const list = [
-          { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-        ];
-        if (!completedZones.has('marche_noel')) {
-          list.push({ label: "🎁 Aller au Marché de Noël", style: 'door-btn', next: 'marche_noel' });
-        }
-        list.push({ label: "🌉 Aller vers le Pont", next: 'pont_scrooge' });
-        return list;
-      }
-    },
-
-    /* === LIEU AVEC ROUE À 6 PERSONNAGES (VISUEL D'ACCUEIL : 09_marche_noel.jpg) === */
-    marche_noel: {
-      title: 'Marché de Noël',
-      image: 'images/09_marche_noel.jpg',
-      mapZoneId: 'marche_noel',
-      showHeaderMap: true,
-      text: "Les chalets illuminés embaument le pain d'épices ! Objectif : gagner les 6 défis (un par personnage) pour aller chercher un cadeau dans une échoppe du Marché de Noël.",
-      hotspots: [
-        { x: 28, y: 69, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() },
-        { x: 50, y: 47, tag: 'Roue', title: "Lancer la roue des défis", action: () => openChallengeWheel() }
-      ],
-      choices: [
-        { label: "🎡 Lancer la roue", style: 'door-btn', action: () => openChallengeWheel() },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
-        { label: "🎄 Retourner sur la Place Centrale", next: 'sortie_auberge_place_centrale' },
-        { label: "🌉 Aller vers le Pont", next: 'pont_scrooge' }
-      ]
-    },
-
-    /* === REBROUSSEMENT APRÈS ÉCHEC AU CODE DU CHALET FERMÉ (VISUEL : 09_marche_noel_plan_roue.jpg) === */
-    rebrousser_marche_chalets: {
-      title: 'Marché de Noël — Demi-tour vers la Roue',
-      image: 'images/09_marche_noel_plan_roue.jpg',
-      mapZoneId: 'marche_noel',
-      showHeaderMap: true,
-      text: "Le groupe rebrousse chemin après avoir tenté le code du cadenas du chalet fermé sans réussir. Vous pouvez relancer la roue ou inspecter à nouveau les chalets.",
-      hotspots: [
-        { x: 28, y: 69, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() },
-        { x: 50, y: 47, tag: 'Roue', title: "Lancer la roue des défis", action: () => openChallengeWheel() }
-      ],
-      choices: [
-        { label: "🎡 Lancer la roue", style: 'door-btn', action: () => openChallengeWheel() },
-        { label: "🏠 Revenir aux chalets", style: 'secondary', next: 'marche_chalets_liberes' },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-      ]
-    },
-
-    /* === SCÈNE DES CHALETS APRÈS VALIDATION DES 6 DÉFIS === */
-    marche_chalets_liberes: {
-      title: 'Marché de Noël — Les Chalets',
-      image: 'images/09_marche_noel_chalets.jpg',
-      mapZoneId: 'marche_noel',
-      showHeaderMap: true,
-      getText: () => chaletLockedUnlocked
-        ? "Le chalet verrouillé est ouvert et 4 nouveaux personnages ont été délivrés (10 personnages au total, dont Loéline) ! Poursuivez vers la Place Centrale."
-        : "Les 6 défis sont validés ! Inspectez les 4 chalets à la loupe pour observer chaque devanture en grand et aligner la bonne combinaison sur le cadenas.",
-      hotspots: [
-        {
-          x: 20, y: 58,
-          tag: 'Jouets',
-          title: "🔍 Jouets",
-          action: () => openJouetsModal()
-        },
-        {
-          x: 42, y: 58,
-          tag: 'Marionnette',
-          title: "🔍 Marionnette",
-          action: () => openMarionnetteModal()
-        },
-        {
-          x: 62, y: 58,
-          tag: 'Lutin',
-          title: "🔍 Lutin",
-          action: () => openLutinModal()
-        },
-        {
-          x: 82, y: 58,
-          tag: 'Chalets fermés',
-          title: "🔍 Chalets fermés",
-          action: () => openChaletsFermesModal()
-        }
-      ],
-      getChoices: () => {
-        const list = [
-          { label: "🎁 Jouets", style: 'door-btn', action: () => openJouetsModal() },
-          { label: "🎭 Marionnette", style: 'secondary', action: () => openMarionnetteModal() },
-          { label: "🧝 Lutin", style: 'secondary', action: () => openLutinModal() },
-          { label: "🔒 Chalets fermés", style: 'door-btn', action: () => openChaletsFermesModal() }
-        ];
-        if (chaletLockedUnlocked) {
-          list.push({ label: "🎄 Continuer vers la Place Centrale (10 personnages)", style: 'door-btn', next: 'place_centrale_10_personnages' });
-        } else {
-          list.push({ label: "↩️ Rebrousser chemin sans avoir réussi le code", style: 'secondary', next: 'rebrousser_marche_chalets' });
-          list.push({ label: "🎄 Continuer vers la Place Centrale", next: 'sortie_auberge_place_centrale' });
-          list.push({ label: "🌉 Continuer vers le Pont", next: 'pont_scrooge' });
-        }
-        return list;
-      }
-    },
-
-    vieux_pont: {
-      title: 'Carrefour du Vieux Pont',
-      image: 'images/10_carrefour_vieux_pont.jpg',
-      mapZoneId: 'vieux_pont',
-      showHeaderMap: true,
-      text: "Vous êtes au Carrefour du Vieux Pont.",
-      hotspots: [
-        { x: 73, y: 68, tag: 'Carte', title: "Consulter le panneau carte du Vieux Pont", action: () => openInteractiveMap() }
-      ],
-      getChoices: () => {
-        const list = [
-          { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-        ];
-        if (tenCharactersFree) {
-          list.push({ label: "🎄 Revenir à la Place Centrale", next: 'place_centrale_10_personnages' });
-        } else {
-          list.push({ label: "🎄 Revenir à la Place Centrale", next: marcheUnlocked ? 'sortie_auberge_place_centrale' : 'place_centrale' });
-          if (!completedZones.has('auberge_sapin')) {
-            list.push({ label: "🏠 Aller à l'Auberge du Sapin", next: 'auberge_sapin' });
-          }
-          if (marcheUnlocked && !completedZones.has('marche_noel')) {
-            list.push({ label: "🎁 Aller au Marché de Noël", next: 'marche_noel' });
-          }
-        }
-        return list;
-      }
-    },
-
-    /* === GARE DU TÉLÉPHÉRIQUE (ROUE À 5 PERSONNAGES -> TÉLÉPHÉRIQUE -> REFUGE D'ALTITUDE) === */
-    gare_telepherique: {
-      title: 'Gare du Téléphérique',
-      image: 'images/11_gare_telepherique.jpg',
-      mapZoneId: 'gare_telepherique',
-      showHeaderMap: true,
-      getText: () => telepheriqueReady
-        ? "Les défis de la roue à 5 personnages sont validés ! Le téléphérique est prêt à emmener le groupe jusqu'au Refuge d'Altitude."
-        : "À la Gare du Téléphérique, lancez d'abord la roue des 5 personnages et validez les défis pour faire fonctionner le téléphérique jusqu'au Refuge d'Altitude.",
-      hotspots: [
-        { x: 52, y: 46, tag: 'Roue (5)', title: "Lancer la roue des 5 personnages", action: () => openChallengeWheel() }
-      ],
-      getChoices: () => {
-        const list = [
-          { label: "🎡 Lancer la roue (5 personnages)", style: 'door-btn', action: () => openChallengeWheel() }
-        ];
-        if (telepheriqueReady) {
-          list.push({ label: "🚡 Monter dans le téléphérique vers le Refuge d'Altitude", style: 'door-btn', next: 'refuge_altitude' });
-        }
-        list.push(
-          { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
-          { label: "🧭 Revenir à la table d'orientation", style: 'secondary', next: 'apres_pont_orientation' }
-        );
-        return list;
-      }
-    },
-
-    /* === REFUGE D'ALTITUDE : OBSERVATIONS FIXES, JUMELLES, TRAPPE SOUS TAPIS & SUPER SUB === */
-    refuge_altitude: {
-      title: "Refuge d'Altitude — Observation & Trappe Secrète",
-      image: 'images/refuge_altitude_vue1.jpg',
-      mapZoneId: 'refuge_altitude',
-      showHeaderMap: true,
-      text: "Le téléphérique a déposé le groupe au Refuge d'Altitude ! Observez les différents points fixes, utilisez les jumelles du sac cadeau pour repérer quatre chiffres, et cherchez un passage secret sous un tapis.",
-      hotspots: [
-        {
-          x: 24, y: 48,
-          tag: 'Vue Refuge',
-          title: "🔍 Observer le refuge",
-          action: () => openClueModal('images/refuge_altitude_vue2.jpg', "🏔️ Vue d'observation du Refuge d'Altitude")
-        },
-        {
-          x: 52, y: 42,
-          tag: 'Jumelles',
-          title: "🔭 Observer à la jumelle",
-          action: () => openBinocularsModal()
-        },
-        {
-          x: 68, y: 74,
-          tag: 'Tapis / Trappe',
-          title: "🚪 Inspecter le tapis et la trappe",
-          action: () => openSecretTrapModal()
-        }
-      ],
-      getChoices: () => {
-        const list = [
-          { label: "🔭 Observer à la jumelle", style: 'door-btn', action: () => openBinocularsModal() },
-          { label: "🏠 Observer une autre vue du refuge", style: 'secondary', action: () => openClueModal('images/refuge_altitude_vue2.jpg', "🏔️ Vue d'observation du Refuge d'Altitude") },
-          { label: "🚪 Inspecter la trappe sous le tapis", style: 'door-btn', action: () => openSecretTrapModal() }
-        ];
-        if (trapUnlocked) {
-          list.push({ label: "🚇 Descendre dans la trappe et prendre le super sub", style: 'door-btn', next: 'tube_supersonique' });
-        }
-        list.push({ label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() });
-        return list;
-      }
-    },
-
-    tube_supersonique: {
-      title: 'Super Sub — Train Magique dans le Tube',
-      video: 'videos/super_sub_train.mp4',
-      mapZoneId: 'refuge_altitude',
-      showHeaderMap: false,
-      text: "Le groupe est descendu dans la trappe secrète et file à bord du super sub, le train magique qui traverse le tube jusqu'au bout du tunnel !",
-      hotspots: [],
-      choices: [
-        { label: "🧭 Arriver au bout du tunnel (Table d'orientation)", style: 'door-btn', next: 'bout_tube_orientation' }
-      ]
-    },
-
-    /* === BOUT DU TUNNEL : NOUVELLE TABLE D'ORIENTATION À CÔTÉ DE L'ATELIER DES FORGERONS -> EMBARCADÈRE GELÉ === */
-    bout_tube_orientation: {
-      title: "Bout du Tunnel — Table d'Orientation près de l'Atelier des Forgerons",
-      image: 'images/bout_tube_orientation.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: true,
-      text: "Arrivé au bout du tunnel à côté de l'Atelier des Forgerons, une nouvelle table d'orientation n'indique qu'un seul point disponible : l'Embarcadère Gelé.",
-      hotspots: [
-        { x: 68, y: 72, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
-      ],
-      choices: [
-        { label: "⛵ Aller à l'Embarcadère Gelé", style: 'door-btn', next: 'embarcadere_gele' },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-      ]
-    },
-
-    chalet_bucherons: {
-      title: 'Chalet des Bûcherons',
-      image: 'images/12_chalet_bucherons.jpg',
-      mapZoneId: 'chalet_bucherons',
-      showHeaderMap: true,
-      text: "Devant le Chalet des Bûcherons, des piles de bois attendent près de la piste enneigée.",
-      hotspots: [],
-      choices: [
-        { label: "🎡 Lancer la roue", style: 'door-btn', action: () => openChallengeWheel() },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
-        { label: "🧭 Revenir à la table d'orientation", style: 'secondary', next: 'apres_pont_orientation' },
-        { label: "⛵ Aller à l'Embarcadère Gelé", next: 'embarcadere_gele' }
-      ]
-    },
-
-    /* === EMBARCADÈRE GELÉ -> BARQUE AVEC COUVERTURE -> CANAL MAGIQUE -> MONDE DES POUPÉES -> QUAI -> GROTTE === */
-    embarcadere_gele: {
-      title: 'Embarcadère Gelé',
-      image: 'images/13_embarcadere_gele.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: true,
-      text: "Sur l'Embarcadère Gelé, des barques attendent au bord de l'eau glacée. Utilisez la couverture du sac cadeau pour monter dans l'une des barques.",
-      hotspots: [],
-      choices: [
-        { label: "🧣 Utiliser la couverture et monter dans une barque", style: 'door-btn', next: 'voyage_barque_magique' },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-      ]
-    },
-
-    voyage_barque_magique: {
-      title: 'Canal sur la Hauteur — Barque Magique',
-      image: 'images/barque_canal_hauteur.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: false,
-      text: "À l'abri sous la couverture, le groupe découvre qu'il a embarqué dans une barque magique ! Un petit canal sur la hauteur les entraîne avec un courant magique qui remonte sous le Chalet du Père Noël.",
-      hotspots: [],
-      choices: [
-        { label: "🎶 Suivre le courant magique vers le monde musical", style: 'door-btn', next: 'monde_poupees_noel' }
-      ]
-    },
-
-    monde_poupees_noel: {
-      title: 'Traversée Féerique — Tableaux & Musique',
-      image: 'images/monde_poupees_noel.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: false,
-      text: "La barque avance au rythme d'une joyeuse musique de Noël, entourée d'une multitude de tableaux et de figurines animées de part et d'autre du parcours, comme dans un monde des poupées, jusqu'à un quai.",
-      hotspots: [],
-      choices: [
-        { label: "⚓ Approcher du quai", style: 'door-btn', next: 'quai_grotte' }
-      ]
-    },
-
-    quai_grotte: {
-      title: 'Le Quai — Entrée de la Grotte',
-      image: 'images/quai_grotte.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: false,
-      text: "La barque accoste à un quai scintillant de givre. Le groupe débarque et s'apprête à passer dans une grotte.",
-      hotspots: [],
-      choices: [
-        { label: "❄️ Entrer dans la grotte", style: 'door-btn', next: 'grotte_reine_des_neiges' }
-      ]
-    },
-
-    grotte_reine_des_neiges: {
-      title: 'Grotte de Glace — Royaume Givré',
-      image: 'images/grotte_reine_des_neiges.jpg',
-      mapZoneId: 'clairiere_rennes',
-      showHeaderMap: false,
-      text: "À l'intérieur de la grotte étincelante, les aventuriers croisent des personnages rappelant l'univers de La Reine des neiges au milieu des cristaux de glace.",
-      hotspots: [],
-      choices: [
-        { label: "🧭 Franchir la sortie de la grotte vers le panneau d'orientation", style: 'door-btn', next: 'sortie_grotte_orientation' }
-      ]
-    },
-
-    sortie_grotte_orientation: {
-      title: "Sortie de la Grotte — Nouveau Panneau d'Orientation",
-      image: 'images/sortie_grotte_orientation.jpg',
-      mapZoneId: 'clairiere_rennes',
-      showHeaderMap: true,
-      text: "À la sortie de la grotte, un nouveau panneau d'orientation s'offre au groupe et donne accès à l'Atelier des Forgerons et à la Clairière aux Rennes. Pour emmener les rennes jusqu'au Chalet du Père Noël, il faudra des fers magiques volants.",
-      hotspots: [
-        { x: 68, y: 72, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
-      ],
-      choices: [
-        { label: "⚒️ Aller à l'Atelier des Forgerons", style: 'door-btn', next: 'atelier_forgeron' },
-        { label: "🦌 Aller à la Clairière aux Rennes", style: 'door-btn', next: 'clairiere_rennes' },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-      ]
-    },
-
-    /* === ATELIER DES FORGERONS (3E ROUE DES 5 AUTRES PERSONNAGES + CHOIX DE 3 PROPOSITIONS) === */
-    atelier_forgeron: {
-      title: 'Atelier des Forgerons',
-      image: 'images/14_atelier_forgeron.jpg',
-      mapZoneId: 'atelier_forgeron',
-      showHeaderMap: true,
-      getText: () => {
-        if (!forgeronWheelCompleted) {
-          return "Dans l'Atelier des Forgerons, les 5 autres personnages (dont Loéline) doivent relever les défis de la roue avant de choisir l'une des 3 propositions d'objets dans le sac.";
-        }
-        if (selectedForgeronItem) {
-          return `Objet rangé dans le sac : ${selectedForgeronItem.label}. Vous pouvez modifier votre choix ou vous diriger vers la Clairière aux Rennes.`;
-        }
-        return "Les défis des 5 personnages sont validés ! Choisissez l'une des 3 propositions de l'Atelier des Forgerons pour l'ajouter à votre sac.";
-      },
-      hotspots: [
-        { x: 50, y: 52, tag: 'Roue (5)', title: "Lancer la roue des 5 personnages", action: () => openChallengeWheel() }
-      ],
-      getChoices: () => {
-        const list = [];
-        if (!forgeronWheelCompleted) {
-          list.push({ label: "🎡 Lancer la roue des défis (5 personnages)", style: 'door-btn', action: () => openChallengeWheel() });
-        } else {
-          list.push({ label: "⚒️ Choisir parmi les 3 propositions du forgeron", style: 'door-btn', action: () => openForgeronChoicesModal() });
-        }
-        list.push(
-          { label: "🦌 Aller à la Clairière aux Rennes", style: 'door-btn', next: 'clairiere_rennes' },
-          { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-        );
-        return list;
-      }
-    },
-
-    /* === CLAIRIÈRE AUX RENNES -> ENVOL VIDÉO VERS LE CHALET DU PÈRE NOËL === */
-    clairiere_rennes: {
-      title: 'Clairière aux Rennes',
-      image: 'images/clairiere_rennes.jpg',
-      mapZoneId: 'clairiere_rennes',
-      showHeaderMap: true,
-      getText: () => {
-        if (reindeerEquippedWithMagicShoes) {
-          return "Les rennes portent leurs fers magiques volants ! Chaque personnage va pouvoir s'envoler avec les rennes magiques jusqu'au Chalet du Père Noël.";
-        }
-        if (needsComplementaryWheel) {
-          const drawnText = complementaryDrawnNames.length > 0
-            ? ` (tirages effectués : ${complementaryDrawnNames.join(', ')})`
-            : '';
-          return `Ce ne sont pas les bons fers magiques pour faire voler les rennes ! Effectuez un tour de roue complémentaire (3 tirages aléatoires parmi les 10 personnages)${drawnText} puis retournez à l'Atelier des Forgerons chercher les vrais fers magiques volants.`;
-        }
-        if (magicShoesSelected) {
-          return "Vous avez les fers magiques volants dans votre sac ! Équipez les rennes afin de pouvoir vous envoler jusqu'au Chalet du Père Noël.";
-        }
-        return "Dans la Clairière aux Rennes, les rennes ont besoin de fers magiques spéciaux pour pouvoir voler jusqu'au Chalet du Père Noël. Passez par l'Atelier des Forgerons pour trouver les bons fers.";
-      },
-      hotspots: [
-        { x: 68, y: 72, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
-      ],
-      getChoices: () => {
-        const list = [];
-        if (needsComplementaryWheel && complementarySpinCount < 3) {
-          list.push({
-            label: `🎲 Tour de roue complémentaire (10 personnages — ${complementarySpinCount}/3)`,
-            style: 'door-btn',
-            action: () => runComplementaryTenWheelSpin()
-          });
-        }
-        if (magicShoesSelected && !reindeerEquippedWithMagicShoes && !needsComplementaryWheel) {
-          list.push({
-            label: "✨ Équiper les rennes des fers magiques volants",
-            style: 'door-btn',
-            action: () => equipMagicShoesToReindeer()
-          });
-        }
-        if (reindeerEquippedWithMagicShoes) {
-          list.push({
-            label: "🦌✨ S'envoler avec les rennes magiques jusqu'au Chalet du Père Noël",
-            style: 'door-btn',
-            next: 'envol_rennes_chalet'
-          });
-        }
-        list.push(
-          { label: "⚒️ Aller à l'Atelier des Forgerons", style: 'secondary', next: 'atelier_forgeron' },
-          { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-        );
-        return list;
-      }
-    },
-
-    /* === VIDÉO ENVOL RENNES MAGIQUES -> VIDÉO OUVERTURE CHALET -> INTÉRIEUR (PÈRE NOËL CONSOLE + LUCAS) === */
-    envol_rennes_chalet: {
-      title: "Envol des Rennes Magiques vers le Chalet du Père Noël",
-      video: 'videos/envol_rennes_chalet.mp4',
-      mapZoneId: 'clairiere_rennes',
-      showHeaderMap: false,
-      text: "Chaque personnage s'envole dans les airs avec les rennes magiques en direction du Chalet du Père Noël !",
-      hotspots: [],
-      choices: [
-        { label: "🚪 Ouvrir le Chalet du Père Noël", style: 'door-btn', next: 'ouverture_chalet_pere_noel' }
-      ]
-    },
-
-    ouverture_chalet_pere_noel: {
-      title: 'Ouverture du Chalet du Père Noël',
-      video: 'videos/ouverture_chalet_pere_noel.mp4',
-      mapZoneId: 'chalet_pere_noel',
-      showHeaderMap: false,
-      text: "Les 10 aventuriers ouvrent les portes du Chalet du Père Noël et s'apprêtent à découvrir ce qui s'y cache...",
-      hotspots: [],
-      choices: [
-        { label: "🎄 Découvrir l'intérieur du Chalet du Père Noël", style: 'door-btn', next: 'chalet_pere_noel_interieur' }
-      ]
-    },
-
-    chalet_pere_noel_interieur: {
-      title: playingFootballWithLucas
-        ? 'Chalet du Père Noël — Partie de Football avec Lucas'
-        : 'Chalet du Père Noël — Console & Lucas',
-      image: playingFootballWithLucas
-        ? 'images/chalet_pere_noel_football.jpg'
-        : 'images/chalet_pere_noel_console_lucas.jpg',
-      mapZoneId: 'chalet_pere_noel',
-      showHeaderMap: false,
-      getText: () => playingFootballWithLucas
-        ? "Le Père Noël et Lucas jouent maintenant à un jeu de football sur la grande télévision du chalet ! Quand vous êtes prêts, le Père Noël peut se lever près de la roue des détails."
-        : "L'esprit de Noël illumine tout le chalet : le Père Noël et Lucas sont assis devant la grande télévision en train de jouer à la console !",
-      hotspots: [],
-      getChoices: () => {
-        const list = [];
-        if (!playingFootballWithLucas) {
-          list.push({
-            label: "⚽ Jouer à un jeu de football avec le Père Noël et Lucas",
-            style: 'secondary',
-            action: () => startFootballGameWithLucas()
-          });
-        }
-        list.push({
-          label: "🎡 Le Père Noël se lève près de la roue des détails",
-          style: 'door-btn',
-          action: () => standUpNextToSantaWheel()
-        });
-        return list;
-      }
-    },
-
-    /* === LE PÈRE NOËL DEBOUT À CÔTÉ DE LA ROUE DES 10 PERSONNAGES (QUESTIONS DÉTAILS -> CARTE CADEAU + PHOTO SOUVENIR) === */
-    pere_noel_roue_details: {
-      title: 'Chalet du Père Noël — La Roue des Détails',
-      image: 'images/pere_noel_roue_details.jpg',
-      mapZoneId: 'chalet_pere_noel',
-      showHeaderMap: false,
-      getText: () => rewardsGiven
-        ? "Le Père Noël a posé ses questions de détails et a remis à chacun une carte cadeau ainsi qu'une photographie souvenir ! Vous pouvez maintenant poursuivre l'aventure en scooter des neiges."
-        : "Le Père Noël s'est levé à côté de la roue des 10 personnages ! Lancez la roue pour que chaque personnage réponde à une question sur un détail vu pendant l'aventure.",
-      hotspots: [
-        { x: 64, y: 55, tag: 'Roue (10)', title: "Lancer la roue des 10 personnages", action: () => openChallengeWheel() }
-      ],
-      getChoices: () => {
-        const list = [
-          { label: "🎡 Lancer la roue des détails (10 personnages)", style: 'door-btn', action: () => openChallengeWheel() }
-        ];
-        if (santaDetailsCompleted) {
-          list.push({
-            label: "🎁📸 Recevoir la carte cadeau et la photo souvenir pour chacun",
-            style: 'door-btn',
-            next: 'cartes_cadeaux_photos_souvenir'
-          });
-        }
-        return list;
-      }
-    },
-
-    cartes_cadeaux_photos_souvenir: {
-      title: 'Chalet du Père Noël — Cartes Cadeaux & Photos Souvenirs',
-      image: 'images/carte_cadeau_photo_souvenir.jpg',
-      mapZoneId: 'chalet_pere_noel',
-      showHeaderMap: false,
-      text: "Bravo ! Le Père Noël a eu ses réponses sur les détails de l'aventure et remet à chacun une carte cadeau ainsi qu'une photographie souvenir.",
-      hotspots: [],
-      choices: [
-        { label: "📸 Voir la photo avec le Père Noël et repartir en scooter des neiges", style: 'door-btn', next: 'photo_pere_noel' }
-      ]
-    },
-
-    /* === PHOTO AVEC LE PÈRE NOËL -> SCOOTER DES NEIGES VERS HÉLIPORT & HÉLICOPTÈRE === */
-    photo_pere_noel: {
-      title: 'Souvenir avec le Père Noël',
-      image: 'images/photo_avec_pere_noel.jpg',
-      mapZoneId: 'chalet_pere_noel',
-      showHeaderMap: false,
-      text: "Tout le monde pose pour la photo souvenir avec le Père Noël ! Il est maintenant temps pour les 10 aventuriers de repartir en scooter des neiges jusqu'à l'héliport des glaces.",
-      hotspots: [],
-      choices: [
-        { label: "🛷 Repartir en scooter des neiges vers l'héliport des glaces", style: 'door-btn', next: 'heliport_glaces' }
-      ]
-    },
-
-    heliport_glaces: {
-      title: "Héliport des Glaces — Embarquement dans l'Hélicoptère",
-      image: 'images/heliport_glaces_helicoptere.jpg',
-      mapZoneId: 'heliport_glaces',
-      showHeaderMap: false,
-      text: "Arrivés à l'héliport des glaces en scooter des neiges, les 10 aventuriers montent à bord de l'hélicoptère prêts pour le retour.",
-      hotspots: [],
-      choices: [
-        { label: "🏠 Départ : retour à la maison", style: 'door-btn', next: 'retour_maison_video' }
-      ]
-    },
-
-    /* === VIDÉO RETOUR À LA MAISON -> ILLUSTRATION FINALE DU RÉVEILLON === */
-    retour_maison_video: {
-      title: 'Retour à la Maison',
-      video: 'videos/retour_maison.mp4',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "L'hélicoptère ramène tout le groupe à la maison pour célébrer le réveillon.",
-      hotspots: [],
-      choices: [
-        { label: "🥂 Rejoindre le réveillon à la maison", style: 'door-btn', next: 'fin_reveillon_maison' }
-      ]
-    },
-
-    fin_reveillon_maison: {
-      title: 'Réveillon à la Maison — Fin de l’Aventure',
-      image: 'images/fin_reveillon_maison.jpg',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "Tout le groupe est réuni à la maison pour le réveillon, comme l'année dernière avec les mêmes personnes. Bravo, votre mission de Noël est accomplie !",
-      hotspots: [],
-      choices: []
-    }
-  };
-
-  let currentSceneId = 'intro_bureau';
-
-  // === LOGIQUE DES ROUES & VALIDATION ===
-  const loadedAvatars = {};
-  let wheelRotation = 0;
-  let isSpinning = false;
-  let lastTickSlice = -1;
-  let usedChallengeIndices = [];
-  let usedSantaQuestionIndices = [];
-  let validatedByScene = {};
-  let currentDrawnCharacterId = null;
-  let giftBagCollected = false;
-  let audioCtx = null;
-
-  // État des 4 molettes rotatives du cadenas du chalet (0 à 9)
-  let padlockDigits = [0, 0, 0, 0];
-
-  // État des 4 molettes rotatives de la trappe secrète du refuge (0 à 9)
-  let trapPadlockDigits = [0, 0, 0, 0];
-
-  function getValidatedSet(sceneId = currentSceneId) {
-    if (!validatedByScene[sceneId]) {
-      validatedByScene[sceneId] = new Set();
-    }
-    return validatedByScene[sceneId];
-  }
-
-  function getActiveWheelRoster() {
-    if (WHEEL_6_SCENES.has(currentSceneId)) return SIX_CHARACTERS;
-    if (WHEEL_5_SCENES.has(currentSceneId)) return FIVE_TELEPHERIQUE_CHARACTERS;
-    if (WHEEL_FORGERON_SCENES.has(currentSceneId)) return FIVE_FORGERON_CHARACTERS;
-    if (WHEEL_SANTA_10_SCENES.has(currentSceneId)) return TEN_CHARACTERS;
-    return null;
-  }
-
-  function getRemainingRoster() {
-    const roster = getActiveWheelRoster();
-    if (!roster) return [];
-    const done = getValidatedSet();
-    return roster.filter(c => !done.has(c.id));
-  }
-
-  function populateWinnerSelect() {
-    const remaining = getRemainingRoster();
-    const select = document.getElementById('winner-select');
-    if (!select) return;
-    select.innerHTML = '';
-    remaining.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c.id;
-      opt.textContent = c.name;
-      select.appendChild(opt);
-    });
-  }
-
-  function setSelectedCharacterById(charId) {
-    const remaining = getRemainingRoster();
-    const found = remaining.find(c => c.id === charId) || remaining[0];
-    const select = document.getElementById('winner-select');
-    const avatar = document.getElementById('winner-avatar');
-    if (!found) {
-      currentDrawnCharacterId = null;
-      return;
-    }
-    currentDrawnCharacterId = found.id;
-    if (select) select.value = found.id;
-    if (avatar) avatar.src = found.img;
-  }
-
-  function onManualCharacterChange(charId) {
-    setSelectedCharacterById(charId);
-  }
-
-  function updateWheelHeaderAndRoster() {
-    const roster = getActiveWheelRoster();
-    if (!roster) return;
-    const scene = SCENES[currentSceneId];
-    const doneSet = getValidatedSet();
-    const remaining = getRemainingRoster();
-
-    if (WHEEL_6_SCENES.has(currentSceneId)) {
-      document.getElementById('wheel-heading').textContent = '🎡 La Roue des Défis — Marché de Noël';
-      document.getElementById('wheel-objective-banner').textContent =
-        '🎯 Objectif : gagner les 6 défis (1 par personnage, max 6) pour aller chercher un cadeau dans une échoppe du Marché de Noël.';
-    } else if (WHEEL_5_SCENES.has(currentSceneId)) {
-      document.getElementById('wheel-heading').textContent = '🎡 La Roue du Téléphérique (5 personnages)';
-      document.getElementById('wheel-objective-banner').textContent =
-        '🎯 Objectif : valider les défis des 5 personnages pour faire fonctionner le téléphérique jusqu’au Refuge d’Altitude.';
-    } else if (WHEEL_SANTA_10_SCENES.has(currentSceneId)) {
-      document.getElementById('wheel-heading').textContent = '🎅🎡 Roue du Père Noël — Détails (10 personnages)';
-      document.getElementById('wheel-objective-banner').textContent =
-        '🎯 Objectif : chaque personnage est tiré une seule fois pour répondre à une question du Père Noël sur un détail de l’aventure.';
-    } else {
-      document.getElementById('wheel-heading').textContent = '🎡 La Roue des Forgerons (5 autres personnages)';
-      document.getElementById('wheel-objective-banner').textContent =
-        '🎯 Objectif : valider les défis des 5 personnages restants puis choisir parmi les 3 propositions de l’atelier.';
-    }
-
-    document.getElementById('wheel-place-label').textContent = 'Lieu : ' + (scene ? scene.title : currentSceneId);
-    document.getElementById('wheel-validated-count').textContent =
-      `Validés : ${doneSet.size} / ${roster.length}`;
-
-    const chipsEl = document.getElementById('wheel-roster-chips');
-    chipsEl.innerHTML = '';
-    roster.forEach(c => {
-      const isDone = doneSet.has(c.id);
-      const chip = document.createElement('span');
-      chip.className = 'roster-pill' + (isDone ? ' validated' : '');
-      chip.textContent = (isDone ? '✓ ' : '') + c.name;
-      chipsEl.appendChild(chip);
-    });
-
-    const spinBtn = document.getElementById('spin-btn');
-    const limitReached = doneSet.size >= roster.length || remaining.length === 0;
-    spinBtn.disabled = limitReached || isSpinning;
-    spinBtn.textContent = limitReached
-      ? '🎉 Tous les défis de cette roue sont validés !'
-      : `🎲 Lancer la roue (${doneSet.size}/${roster.length} validés)`;
-  }
-
-  function runComplementaryTenWheelSpin() {
-    if (isSpinning || complementarySpinCount >= 3) return;
-    isSpinning = true;
-
-    const chosenTen = TEN_CHARACTERS[Math.floor(Math.random() * TEN_CHARACTERS.length)];
-    complementarySpinCount += 1;
-    complementaryDrawnNames.push(`${chosenTen.name} (#${complementarySpinCount})`);
-
-    playVictoryChime();
-    isSpinning = false;
-    renderScene('clairiere_rennes');
-  }
-
-  function preloadAllCharacterImages() {
-    const allItems = [
-      ...SIX_CHARACTERS,
-      ...FIVE_TELEPHERIQUE_CHARACTERS,
-      ...FIVE_FORGERON_CHARACTERS,
-      ...TEN_CHARACTERS
-    ];
-    const seen = new Set();
-    allItems.forEach(char => {
-      if (seen.has(char.id) || char.id in loadedAvatars) return;
-      seen.add(char.id);
-      const img = new Image();
-      img.onload = () => {
-        loadedAvatars[char.id] = img;
-        drawChallengeWheel();
-      };
-      img.onerror = () => {
-        loadedAvatars[char.id] = null;
-        drawChallengeWheel();
-      };
-      img.src = char.img;
-    });
-  }
-
-  function playWheelTick(freq = 520, duration = 0.03) {
-    try {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (!audioCtx) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    } catch (e) {}
-  }
-
-  function playVictoryChime() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-      setTimeout(() => playWheelTick(f, 0.18), idx * 90);
-    });
-  }
-
-  function drawChallengeWheel() {
-    const roster = getActiveWheelRoster();
-    if (!roster) return;
-
-    const doneSet = getValidatedSet();
-    const canvas = document.getElementById('wheel-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const size = canvas.width;
-    const cx = size / 2;
-    const cy = size / 2;
-    const radius = size / 2 - 14;
-    const sliceCount = roster.length;
-    const sliceAngle = (Math.PI * 2) / sliceCount;
-
-    const isTen = sliceCount === 10;
-    const avatarRadius = isTen ? 27 : 40;
-    const labelFontSize = isTen ? 11 : 14;
-
-    ctx.clearRect(0, 0, size, size);
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius + 10, 0, Math.PI * 2);
-    ctx.fillStyle = '#fbbf24';
-    ctx.fill();
-
-    roster.forEach((char, i) => {
-      const isDone = doneSet.has(char.id);
-      const startAngle = wheelRotation + i * sliceAngle;
-      const endAngle = startAngle + sliceAngle;
-      const midAngle = startAngle + sliceAngle / 2;
-
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, radius, startAngle, endAngle);
-      ctx.closePath();
-      ctx.fillStyle = isDone ? '#334155' : char.color;
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = isDone ? '#64748b' : '#fde68a';
-      ctx.stroke();
-
-      const avatarDist = radius * (isTen ? 0.68 : 0.62);
-      const ax = cx + Math.cos(midAngle) * avatarDist;
-      const ay = cy + Math.sin(midAngle) * avatarDist;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(ax, ay, avatarRadius, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.fillStyle = '#0f172a';
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = isDone ? '#22c55e' : '#ffffff';
-      ctx.stroke();
-      ctx.clip();
-
-      if (isDone) {
-        ctx.globalAlpha = 0.45;
+        return;
       }
 
-      const img = loadedAvatars[char.id];
-      if (img && img.complete && img.naturalWidth > 0) {
-        const srcSize = Math.min(img.naturalWidth, img.naturalHeight) * 0.68;
-        const sx = (img.naturalWidth - srcSize) / 2;
-        const sy = Math.max(0, img.naturalHeight * 0.05);
-        ctx.drawImage(
-          img,
-          sx, sy, srcSize, srcSize,
-          ax - avatarRadius, ay - avatarRadius, avatarRadius * 2, avatarRadius * 2
-        );
-      } else {
-        ctx.fillStyle = '#fef3c7';
-        ctx.font = `bold ${isTen ? 15 : 24}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(isTen ? String(i + 1) : char.name.charAt(0), ax, ay);
-      }
-      ctx.restore();
+      if (s === 10) {
+        container.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40">Étape 10 • Chalet du Père Noël</span>
+            ${getStatusBadge(state.places.chaletPereNoel)}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Envol vers le Chalet du Père Noël & Dernière Roue</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+            Les sabots posés, les rennes s'envolent jusqu'au <strong>Chalet du Père Noël</strong>. Sur place, l'équipe découvre <strong>Lucas</strong> en train de jouer au jeu vidéo avec le <strong>Père Noël</strong> et les <strong>lutins</strong>, puis lance une <strong>dernière roue avec les 5 autres joueurs</strong> non utilisés chez le forgeron.
+          </p>
 
-      if (isDone) {
-        ctx.save();
-        ctx.fillStyle = '#4ade80';
-        ctx.font = `bold ${isTen ? 14 : 18}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('✓', ax, ay);
-        ctx.restore();
-      }
+          <div class="mt-5 p-4 rounded-2xl bg-slate-900/80 border border-rose-400/30 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="font-bold text-sm text-white">🎮 Lucas, Père Noël & Lutins — Dernière Roue (5 autres joueurs)</span>
+              <span class="text-xs font-bold text-amber-300">${state.chaletValidatedCount} / 5 validés</span>
+            </div>
+            ${state.chaletCurrentSpin ? `
+              <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-400/30 text-xs sm:text-sm text-rose-100">
+                <strong>${state.chaletCurrentSpin.name}</strong> : ${state.chaletCurrentChallenge}
+              </div>
+            ` : ''}
+            <button type="button" onclick="spinChaletWheel()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+              🎡 Lancer la dernière roue (5 autres joueurs)
+            </button>
+          </div>
 
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(midAngle + Math.PI / 2);
-      ctx.fillStyle = isDone ? '#94a3b8' : '#ffffff';
-      ctx.font = `bold ${labelFontSize}px Segoe UI, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.shadowColor = 'rgba(0,0,0,0.85)';
-      ctx.shadowBlur = 4;
-      ctx.fillText(char.name.toUpperCase(), 0, -radius * (isTen ? 0.41 : 0.30));
-      ctx.restore();
-    });
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-    ctx.fillStyle = '#0f172a';
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#fbbf24';
-    ctx.stroke();
-
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 17px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🎄', cx, cy + 1);
-  }
-
-  function getSelectedSliceIndex(rotation) {
-    const roster = getActiveWheelRoster() || SIX_CHARACTERS;
-    const sliceCount = roster.length;
-    const sliceAngle = (Math.PI * 2) / sliceCount;
-    const pointerAngle = -Math.PI / 2;
-    let relative = (pointerAngle - rotation) % (Math.PI * 2);
-    if (relative < 0) relative += Math.PI * 2;
-    return Math.floor(relative / sliceAngle) % sliceCount;
-  }
-
-  function pickRandomChallenge() {
-    if (WHEEL_SANTA_10_SCENES.has(currentSceneId)) {
-      if (usedSantaQuestionIndices.length >= SANTA_DETAIL_QUESTIONS.length) {
-        usedSantaQuestionIndices = [];
-      }
-      const availableQ = SANTA_DETAIL_QUESTIONS
-        .map((_, idx) => idx)
-        .filter(idx => !usedSantaQuestionIndices.includes(idx));
-      const chosenQIdx = availableQ[Math.floor(Math.random() * availableQ.length)];
-      usedSantaQuestionIndices.push(chosenQIdx);
-      return SANTA_DETAIL_QUESTIONS[chosenQIdx];
-    }
-
-    if (usedChallengeIndices.length >= CHALLENGES.length) {
-      usedChallengeIndices = [];
-    }
-    const available = CHALLENGES.map((_, idx) => idx).filter(idx => !usedChallengeIndices.includes(idx));
-    const chosenIdx = available[Math.floor(Math.random() * available.length)];
-    usedChallengeIndices.push(chosenIdx);
-    return CHALLENGES[chosenIdx];
-  }
-
-  function pickAnotherChallenge() {
-    document.getElementById('challenge-text').textContent = pickRandomChallenge();
-  }
-
-  function spinChallengeWheel() {
-    const roster = getActiveWheelRoster();
-    const doneSet = getValidatedSet();
-    const remaining = getRemainingRoster();
-    if (isSpinning || !roster || doneSet.size >= roster.length || remaining.length === 0) return;
-
-    isSpinning = true;
-    const spinBtn = document.getElementById('spin-btn');
-    const resultCard = document.getElementById('challenge-result-card');
-    spinBtn.disabled = true;
-    resultCard.classList.remove('active');
-
-    const chosenRemaining = remaining[Math.floor(Math.random() * remaining.length)];
-    const targetIdx = roster.findIndex(c => c.id === chosenRemaining.id);
-
-    const sliceCount = roster.length;
-    const sliceAngle = (Math.PI * 2) / sliceCount;
-    const startRotation = wheelRotation;
-    const fullSpins = (7 + Math.floor(Math.random() * 4)) * Math.PI * 2;
-
-    const targetSliceCenter = targetIdx * sliceAngle + sliceAngle / 2;
-    const desiredFinalMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
-    let delta = (desiredFinalMod - (startRotation % (Math.PI * 2))) % (Math.PI * 2);
-    if (delta < 0) delta += Math.PI * 2;
-    const totalDelta = fullSpins + delta;
-
-    const duration = 5200;
-    const startTime = performance.now();
-
-    function animate(now) {
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
-      const easeOut = 1 - Math.pow(1 - t, 3.4);
-      wheelRotation = startRotation + totalDelta * easeOut;
-
-      const currentSlice = getSelectedSliceIndex(wheelRotation);
-      if (currentSlice !== lastTickSlice) {
-        lastTickSlice = currentSlice;
-        playWheelTick(440 + currentSlice * 28, 0.025);
+          <div class="mt-6 flex justify-end">
+            <button type="button" onclick="goToStep(11)" class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition cursor-pointer">
+              Conclusion & Maison du Réveillon (Étape 11) →
+            </button>
+          </div>
+        `;
+        return;
       }
 
-      drawChallengeWheel();
-
-      if (t < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        wheelRotation = startRotation + totalDelta;
-        drawChallengeWheel();
-        isSpinning = false;
-        populateWinnerSelect();
-        setSelectedCharacterById(chosenRemaining.id);
-        document.getElementById('challenge-text').textContent = pickRandomChallenge();
-        resultCard.classList.add('active');
-        updateWheelHeaderAndRoster();
-        playVictoryChime();
-      }
-    }
-
-    requestAnimationFrame(animate);
-  }
-
-  function validateCurrentCharacterChallenge() {
-    const roster = getActiveWheelRoster();
-    const select = document.getElementById('winner-select');
-    const charId = (select && select.value) || currentDrawnCharacterId;
-    if (!charId || !roster) return;
-
-    const doneSet = getValidatedSet();
-    if (doneSet.size >= roster.length) return;
-    doneSet.add(charId);
-
-    document.getElementById('challenge-result-card').classList.remove('active');
-    populateWinnerSelect();
-    setSelectedCharacterById(null);
-    drawChallengeWheel();
-    updateWheelHeaderAndRoster();
-
-    if (WHEEL_6_SCENES.has(currentSceneId) && doneSet.size >= 6) {
-      giftBagCollected = true;
-      refreshGiftBagHud();
-      closeChallengeWheel();
-      renderScene('marche_chalets_liberes');
-    } else if (WHEEL_5_SCENES.has(currentSceneId) && doneSet.size >= roster.length) {
-      telepheriqueReady = true;
-      closeChallengeWheel();
-      renderScene('gare_telepherique');
-    } else if (WHEEL_FORGERON_SCENES.has(currentSceneId) && doneSet.size >= roster.length) {
-      forgeronWheelCompleted = true;
-      closeChallengeWheel();
-      renderScene('atelier_forgeron');
-    } else if (WHEEL_SANTA_10_SCENES.has(currentSceneId) && doneSet.size >= roster.length) {
-      santaDetailsCompleted = true;
-      closeChallengeWheel();
-      renderScene('pere_noel_roue_details');
-    }
-  }
-
-  function openChallengeWheel() {
-    const roster = getActiveWheelRoster();
-    if (!roster) return;
-    populateWinnerSelect();
-    document.getElementById('challenge-result-card').classList.remove('active');
-    updateWheelHeaderAndRoster();
-    drawChallengeWheel();
-    document.getElementById('wheel-overlay').classList.add('active');
-  }
-
-  function closeChallengeWheel() {
-    if (isSpinning) return;
-    document.getElementById('wheel-overlay').classList.remove('active');
-  }
-
-  // === NAVIGATION ENTRE LES 4 CHALETS (Lutin, Marionnette, Jouets, Chalets fermés) ===
-  function renderChaletNavButtons(activeKey) {
-    const navEl = document.getElementById('clue-nav-buttons');
-    if (!navEl) return;
-    const buttons = [
-      { key: 'lutin', label: '🧝 Lutin', fn: () => openLutinModal() },
-      { key: 'marionnette', label: '🎭 Marionnette', fn: () => openMarionnetteModal() },
-      { key: 'jouets', label: '🎁 Jouets', fn: () => openJouetsModal() },
-      { key: 'fermes', label: '🔒 Chalets fermés', fn: () => openChaletsFermesModal() }
-    ];
-    navEl.innerHTML = '';
-    buttons.forEach(b => {
-      const btn = document.createElement('button');
-      btn.className = 'chalet-switch-btn' + (b.key === activeKey ? ' active-chalet' : '');
-      btn.textContent = b.label;
-      btn.onclick = b.fn;
-      navEl.appendChild(btn);
-    });
-  }
-
-  function openLutinModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = '';
-    extraEl.classList.remove('active');
-    renderChaletNavButtons('lutin');
-    openClueModal('images/chalet_lutins.jpg', '🧝 Lutin');
-  }
-
-  function openMarionnetteModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = '';
-    extraEl.classList.remove('active');
-    renderChaletNavButtons('marionnette');
-    openClueModal('images/chalet_marionnettes.jpg', '🎭 Marionnette');
-  }
-
-  function openJouetsModal() {
-    giftBagCollected = true;
-    refreshGiftBagHud();
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = `
-      <div class="bag-items-grid">
-        <div class="bag-item-box">🔑 Une clé</div>
-        <div class="bag-item-box">🔭 Des jumelles</div>
-        <div class="bag-item-box">💶 Quelques billets à l'effigie du Père Noël</div>
-        <div class="bag-item-box">🧣 Une couverture</div>
-      </div>
-    `;
-    extraEl.classList.add('active');
-    renderChaletNavButtons('jouets');
-    openClueModal('images/image_chalet_1.jpg', '🎁 Jouets — Sac cadeau récupéré');
-  }
-
-  function openChaletsFermesModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = `
-      <div class="padlock-panel">
-        <div class="padlock-body" id="padlock-wheels-container"></div>
-        <div class="padlock-actions-col">
-          <button class="clue-action-btn" onclick="checkPadlockWheels()">🔓 Tester le cadenas</button>
-          <div id="padlock-status-msg">Utilisez les flèches ▲ et ▼ pour faire tourner chaque chiffre de 0 à 9.</div>
+      container.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Étape 11 • Final</span>
+          ${getStatusBadge(state.places.maisonReveillon)}
         </div>
-      </div>
-    `;
-    extraEl.classList.add('active');
-    renderPadlockWheels();
-    renderChaletNavButtons('fermes');
-    openClueModal('images/chalet_2.jpg', '🔒 Chalets fermés');
-  }
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Remerciements du Père Noël & Retour à la Maison</h2>
+        <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+          Lorsque la dernière roue est validée, le <strong>Père Noël remercie</strong> l'équipe et promet d'être <strong>bienveillant le soir de Noël pour les cadeaux des 11 personnages</strong>. Il remet ensuite les <strong>codes de l'hélicoptère</strong> pour un retour <strong>via jet-ski</strong> jusqu'à l'<strong>hélicoptère</strong>, suivi d'un <strong>survol</strong> et d'un <strong>atterrissage devant la vraie maison</strong> où se déroule le réveillon le soir même !
+        </p>
 
-  function stepPadlockWheel(wheelIndex, delta) {
-    padlockDigits[wheelIndex] = (padlockDigits[wheelIndex] + delta + 10) % 10;
-    playWheelTick(620, 0.02);
-    renderPadlockWheels();
-  }
+        <div class="mt-5 p-5 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-sky-950/60 to-slate-900/80 border border-emerald-400/35 space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="text-4xl ${state.heliFlightActive ? 'heli-anim' : ''}">🛷🌊🚁🏡</div>
+            <div class="text-xs sm:text-sm text-slate-200 space-y-1">
+              <div><strong>1. Bienveillance du Père Noël :</strong> Cadeaux assurés pour les <strong>11 personnages</strong>.</div>
+              <div><strong>2. Codes de l'hélicoptère :</strong> ${state.inventory.codesHelicoptere ? '✅ Remis par le Père Noël' : '⏳ À débloquer via la dernière roue (Étape 10)'}</div>
+              <div><strong>3. Trajet retour :</strong> Jet-ski → Hélicoptère → Survol → Atterrissage devant la maison du réveillon.</div>
+            </div>
+          </div>
 
-  function renderPadlockWheels() {
-    const container = document.getElementById('padlock-wheels-container');
-    if (!container) return;
-    container.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      const col = document.createElement('div');
-      col.className = 'padlock-wheel-col';
+          <button type="button" onclick="completeJetSkiAndHelicopterReturn()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition cursor-pointer">
+            🚁 Lancer Jet-ski, Survol & Atterrissage devant la maison
+          </button>
 
-      const upBtn = document.createElement('button');
-      upBtn.type = 'button';
-      upBtn.className = 'wheel-arrow-btn';
-      upBtn.textContent = '▲';
-      upBtn.title = 'Chiffre suivant (0 à 9)';
-      upBtn.onclick = () => stepPadlockWheel(i, 1);
-
-      const drum = document.createElement('div');
-      drum.className = 'wheel-drum';
-      drum.textContent = String(padlockDigits[i]);
-
-      const downBtn = document.createElement('button');
-      downBtn.type = 'button';
-      downBtn.className = 'wheel-arrow-btn';
-      downBtn.textContent = '▼';
-      downBtn.title = 'Chiffre précédent (0 à 9)';
-      downBtn.onclick = () => stepPadlockWheel(i, -1);
-
-      col.appendChild(upBtn);
-      col.appendChild(drum);
-      col.appendChild(downBtn);
-      container.appendChild(col);
-    }
-  }
-
-  function checkPadlockWheels() {
-    const statusEl = document.getElementById('padlock-status-msg');
-    if (!statusEl) return;
-    const currentCode = padlockDigits.join('');
-    if (currentCode === CORRECT_COMBINATION) {
-      chaletLockedUnlocked = true;
-      tenCharactersFree = true;
-      completedZones.add('auberge_sapin');
-      completedZones.add('marche_noel');
-      statusEl.style.color = '#4ade80';
-      statusEl.textContent = '🔓 Le cadenas s’ouvre ! 4 nouveaux personnages sont délivrés (10 personnages au total, dont Loéline) !';
-      playVictoryChime();
-      setTimeout(() => {
-        closeClueModal();
-        renderScene('place_centrale_10_personnages');
-      }, 900);
-    } else {
-      statusEl.style.color = '#fca5a5';
-      statusEl.textContent = '🔒 Le cadenas reste fermé. Continuez de tourner les molettes.';
-    }
-  }
-
-  // === JUMELLES & TRAPPE SECRÈTE DU REFUGE D'ALTITUDE ===
-  function openBinocularsModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = '';
-    extraEl.classList.remove('active');
-    openClueModal(
-      'images/refuge_jumelles_observation.jpg',
-      "🔭 Observation à la jumelle depuis le Refuge d'Altitude — Repérez les quatre chiffres visibles au loin."
-    );
-  }
-
-  function openSecretTrapModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = `
-      <div class="padlock-panel">
-        <div class="padlock-body" id="trap-padlock-wheels-container"></div>
-        <div class="padlock-actions-col">
-          <button class="clue-action-btn" onclick="checkTrapPadlockWheels()">🔓 Ouvrir la trappe secrète</button>
-          <div id="trap-padlock-status-msg">Alignez les 4 chiffres (0 à 9) repérés à la jumelle pour ouvrir la trappe sous le tapis.</div>
+          ${state.landedAtHome ? `
+            <div class="p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-300/40 text-xs sm:text-sm font-semibold text-emerald-100">
+              🎄 Mission Noël accomplie ! L'hélicoptère s'est posé devant la vraie maison du réveillon : joyeux Noël aux 11 aventuriers !
+            </div>
+          ` : ''}
         </div>
-      </div>
-    `;
-    extraEl.classList.add('active');
-    renderTrapPadlockWheels();
-    openClueModal(
-      'images/refuge_trappe_tapis.jpg',
-      '🚪 Passage secret sous le tapis — Cadenas cranté de 0 à 9'
-    );
-  }
-
-  function stepTrapPadlockWheel(wheelIndex, delta) {
-    trapPadlockDigits[wheelIndex] = (trapPadlockDigits[wheelIndex] + delta + 10) % 10;
-    playWheelTick(650, 0.02);
-    renderTrapPadlockWheels();
-  }
-
-  function renderTrapPadlockWheels() {
-    const container = document.getElementById('trap-padlock-wheels-container');
-    if (!container) return;
-    container.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      const col = document.createElement('div');
-      col.className = 'padlock-wheel-col';
-
-      const upBtn = document.createElement('button');
-      upBtn.type = 'button';
-      upBtn.className = 'wheel-arrow-btn';
-      upBtn.textContent = '▲';
-      upBtn.title = 'Chiffre suivant (0 à 9)';
-      upBtn.onclick = () => stepTrapPadlockWheel(i, 1);
-
-      const drum = document.createElement('div');
-      drum.className = 'wheel-drum';
-      drum.textContent = String(trapPadlockDigits[i]);
-
-      const downBtn = document.createElement('button');
-      downBtn.type = 'button';
-      downBtn.className = 'wheel-arrow-btn';
-      downBtn.textContent = '▼';
-      downBtn.title = 'Chiffre précédent (0 à 9)';
-      downBtn.onclick = () => stepTrapPadlockWheel(i, -1);
-
-      col.appendChild(upBtn);
-      col.appendChild(drum);
-      col.appendChild(downBtn);
-      container.appendChild(col);
-    }
-  }
-
-  function checkTrapPadlockWheels() {
-    const statusEl = document.getElementById('trap-padlock-status-msg');
-    if (!statusEl) return;
-    const currentCode = trapPadlockDigits.join('');
-    if (currentCode === CORRECT_TRAP_COMBINATION) {
-      trapUnlocked = true;
-      statusEl.style.color = '#4ade80';
-      statusEl.textContent = '🔓 La trappe sous le tapis s’ouvre sur le super sub !';
-      playVictoryChime();
-      setTimeout(() => {
-        closeClueModal();
-        renderScene('tube_supersonique');
-      }, 900);
-    } else {
-      statusEl.style.color = '#fca5a5';
-      statusEl.textContent = '🔒 La trappe reste verrouillée. Vérifiez votre observation à la jumelle.';
-    }
-  }
-
-  // === VIDÉO & SCÈNES ===
-  function enableSceneVideoSound() {
-    const videoEl = document.getElementById('scene-video');
-    const unmuteBtn = document.getElementById('unmute-video-btn');
-    videoEl.muted = false;
-    videoEl.volume = 1;
-    unmuteBtn.style.display = 'none';
-    const p = videoEl.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {});
-    }
-  }
-
-  function startSceneVideo(videoEl, src) {
-    const unmuteBtn = document.getElementById('unmute-video-btn');
-    videoEl.pause();
-    videoEl.loop = false;
-    videoEl.muted = false;
-    videoEl.volume = 1;
-    videoEl.innerHTML = '';
-
-    const source = document.createElement('source');
-    source.src = src;
-    source.type = 'video/mp4';
-    videoEl.appendChild(source);
-    videoEl.load();
-
-    unmuteBtn.style.display = 'none';
-
-    const tryPlayWithSound = () => {
-      const p = videoEl.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          videoEl.muted = true;
-          unmuteBtn.style.display = 'block';
-          const pMuted = videoEl.play();
-          if (pMuted && typeof pMuted.catch === 'function') {
-            pMuted.catch(() => {});
-          }
-        });
-      }
-    };
-
-    videoEl.addEventListener('loadeddata', tryPlayWithSound, { once: true });
-    tryPlayWithSound();
-  }
-
-  function updateCompletionStateOnTransition(previousSceneId, nextSceneId) {
-    if (nextSceneId === 'sortie_auberge_place_centrale') {
-      completedZones.add('auberge_sapin');
-      marcheUnlocked = true;
+      `;
     }
 
-    const wasInMarche = (
-      previousSceneId === 'marche_noel' ||
-      previousSceneId === 'rebrousser_marche_chalets' ||
-      previousSceneId === 'marche_chalets_liberes'
-    );
-    const stayingInMarche = (
-      nextSceneId === 'marche_noel' ||
-      nextSceneId === 'rebrousser_marche_chalets' ||
-      nextSceneId === 'marche_chalets_liberes'
-    );
-    if (wasInMarche && !stayingInMarche) {
-      completedZones.add('marche_noel');
+    function renderAll() {
+      renderStepsBar();
+      renderScene();
+      renderMapPanel();
+      renderInventory();
+      renderTeam();
+      renderLog();
     }
 
-    if (nextSceneId === 'marche_chalets_liberes' || nextSceneId === 'rebrousser_marche_chalets') {
-      marcheUnlocked = true;
-    }
-
-    if (nextSceneId === 'place_centrale_10_personnages') {
-      tenCharactersFree = true;
-      completedZones.add('auberge_sapin');
-      completedZones.add('marche_noel');
-    }
-
-    if (nextSceneId === 'apres_pont_orientation') {
-      afterBridgeOrientationUnlocked = true;
-    }
-
-    if (nextSceneId === 'bout_tube_orientation') {
-      afterTubeOrientationUnlocked = true;
-    }
-
-    if (nextSceneId === 'sortie_grotte_orientation') {
-      caveExitOrientationUnlocked = true;
-    }
-
-    if (nextSceneId === 'clairiere_rennes' && !magicShoesSelected && !reindeerEquippedWithMagicShoes) {
-      needsComplementaryWheel = true;
-      complementarySpinCount = 0;
-      complementaryDrawnNames = [];
-    }
-
-    if (nextSceneId === 'cartes_cadeaux_photos_souvenir') {
-      rewardsGiven = true;
-    }
-  }
-
-  function renderScene(sceneId) {
-    const scene = SCENES[sceneId];
-    if (!scene) return;
-
-    const previousSceneId = currentSceneId;
-    updateCompletionStateOnTransition(previousSceneId, sceneId);
-    currentSceneId = sceneId;
-
-    refreshGiftBagHud();
-    closeInteractiveMap();
-    closeClueModal();
-    closeChallengeWheel();
-
-    document.getElementById('scene-title').textContent = scene.title;
-    const narrativeContent = typeof scene.getText === 'function' ? scene.getText() : scene.text;
-    document.getElementById('narrative-text').textContent = narrativeContent;
-
-    const wheelHeaderBtn = document.getElementById('open-wheel-header-btn');
-    const activeRoster = getActiveWheelRoster();
-    if (activeRoster) {
-      wheelHeaderBtn.style.display = 'inline-block';
-      if (activeRoster.length === 10) {
-        wheelHeaderBtn.textContent = '🎡 Roue (10 personnages)';
-      } else if (activeRoster.length === 5) {
-        wheelHeaderBtn.textContent = '🎡 Roue (5 personnages)';
-      } else {
-        wheelHeaderBtn.textContent = '🎡 Roue (6 personnages)';
-      }
-    } else {
-      wheelHeaderBtn.style.display = 'none';
-    }
-
-    const sceneImg = document.getElementById('scene-img');
-    const sceneVideo = document.getElementById('scene-video');
-    const unmuteBtn = document.getElementById('unmute-video-btn');
-
-    if (scene.video) {
-      sceneImg.style.display = 'none';
-      sceneImg.removeAttribute('src');
-      sceneVideo.style.display = 'block';
-      startSceneVideo(sceneVideo, scene.video);
-    } else {
-      sceneVideo.pause();
-      sceneVideo.style.display = 'none';
-      sceneVideo.innerHTML = '';
-      sceneVideo.removeAttribute('src');
-      unmuteBtn.style.display = 'none';
-      sceneImg.style.display = 'block';
-      sceneImg.src = scene.image;
-    }
-
-    const headerMapBtn = document.getElementById('open-map-header-btn');
-    headerMapBtn.style.display = scene.showHeaderMap ? 'inline-block' : 'none';
-
-    const hotspotsLayer = document.getElementById('hotspots-layer');
-    hotspotsLayer.innerHTML = '';
-    (scene.hotspots || []).forEach(hs => {
-      const btn = document.createElement('div');
-      btn.className = 'scene-hotspot';
-      btn.style.left = hs.x + '%';
-      btn.style.top = hs.y + '%';
-      btn.title = hs.title;
-      btn.innerHTML = `🔍${hs.tag ? `<span class="hotspot-tag">${hs.tag}</span>` : ''}`;
-      btn.onclick = hs.action;
-      hotspotsLayer.appendChild(btn);
-    });
-
-    const choicesGrid = document.getElementById('choices-grid');
-    choicesGrid.innerHTML = '';
-    const sceneChoices = typeof scene.getChoices === 'function' ? scene.getChoices() : scene.choices;
-    sceneChoices.forEach(choice => {
-      const btn = document.createElement('button');
-      btn.className = 'choice-btn' + (choice.style ? ' ' + choice.style : '');
-      btn.textContent = choice.label;
-      btn.onclick = () => {
-        if (choice.action) choice.action();
-        else if (choice.next) renderScene(choice.next);
-      };
-      choicesGrid.appendChild(btn);
-    });
-  }
-
-  function openClueModal(imgSrc, captionText) {
-    document.getElementById('clue-img').src = imgSrc;
-    const captionEl = document.getElementById('clue-text');
-    captionEl.textContent = captionText || '';
-    captionEl.style.display = captionText ? 'block' : 'none';
-    document.getElementById('clue-overlay').classList.add('active');
-  }
-
-  function closeClueModal() {
-    const extraEl = document.getElementById('clue-extra');
-    if (extraEl) {
-      extraEl.innerHTML = '';
-      extraEl.classList.remove('active');
-    }
-    const navEl = document.getElementById('clue-nav-buttons');
-    if (navEl) {
-      navEl.innerHTML = '';
-    }
-    document.getElementById('clue-overlay').classList.remove('active');
-  }
-
-  function getAccessibleZoneIds(currentZone) {
-    if (!currentZone) return [];
-    if (currentSceneId === 'bout_tube_orientation') {
-      return ['embarcadere_gele'];
-    }
-    if (currentSceneId === 'sortie_grotte_orientation') {
-      return ['atelier_forgeron', 'clairiere_rennes'];
-    }
-    if (tenCharactersFree && !bridgePassed && currentZone.id === 'place_centrale') {
-      return ['vieux_pont'];
-    }
-    let list = [...currentZone.neighbors];
-    if (currentZone.id === 'place_centrale' && marcheUnlocked && !list.includes('marche_noel')) {
-      list.push('marche_noel');
-    }
-    if (!afterBridgeOrientationUnlocked && !afterTubeOrientationUnlocked) {
-      list = list.filter(id => id !== 'gare_telepherique' && id !== 'chalet_bucherons' && id !== 'embarcadere_gele');
-    }
-    if (!telepheriqueReady) {
-      list = list.filter(id => id !== 'refuge_altitude');
-    }
-    if (!caveExitOrientationUnlocked) {
-      list = list.filter(id => id !== 'clairiere_rennes');
-    }
-    if (!reindeerEquippedWithMagicShoes) {
-      list = list.filter(id => id !== 'chalet_pere_noel');
-    }
-    return list.filter(id => !completedZones.has(id));
-  }
-
-  function openInteractiveMap() {
-    const currentScene = SCENES[currentSceneId];
-    const currentZone = MAP_ZONES.find(z => z.id === currentScene.mapZoneId);
-    const accessibleIds = getAccessibleZoneIds(currentZone);
-
-    const overlay = document.getElementById('map-overlay');
-    const pinsLayer = document.getElementById('map-pins-layer');
-    const loupe = document.getElementById('map-loupe');
-    const banner = document.getElementById('map-banner');
-    const bannerTitle = document.getElementById('map-banner-title');
-    const bannerSub = document.getElementById('map-banner-sub');
-
-    pinsLayer.innerHTML = '';
-    loupe.style.display = 'none';
-    banner.style.display = 'none';
-
-    MAP_ZONES.forEach(zone => {
-      const isCurrent = currentZone && zone.id === currentZone.id && !completedZones.has(zone.id);
-      const isCompleted = completedZones.has(zone.id);
-      const isAccessible = !isCompleted && accessibleIds.includes(zone.id);
-
-      const pin = document.createElement('div');
-      pin.className = 'map-pin ' + (isCurrent ? 'current' : (isAccessible ? 'accessible' : 'locked'));
-      pin.style.left = zone.x + '%';
-      pin.style.top = zone.y + '%';
-
-      pin.addEventListener('mouseenter', () => {
-        const viewport = document.getElementById('viewport');
-        const rect = viewport.getBoundingClientRect();
-        const zoomFactor = 2.3;
-
-        loupe.style.display = 'block';
-        loupe.style.left = zone.x + '%';
-        loupe.style.top = zone.y + '%';
-        loupe.style.backgroundSize = (rect.width * zoomFactor) + 'px ' + (rect.height * zoomFactor) + 'px';
-
-        const bgX = -((zone.x / 100) * rect.width * zoomFactor - 115);
-        const bgY = -((zone.y / 100) * rect.height * zoomFactor - 115);
-        loupe.style.backgroundPosition = `${bgX}px ${bgY}px`;
-
-        loupe.classList.remove('locked-border', 'current-border');
-        banner.style.display = 'block';
-        bannerTitle.textContent = zone.name;
-
-        if (isCurrent) {
-          loupe.classList.add('current-border');
-          bannerTitle.style.color = '#4ade80';
-          banner.style.borderColor = '#22c55e';
-          bannerSub.textContent = '📍 Vous êtes actuellement ici';
-        } else if (isCompleted) {
-          loupe.classList.add('locked-border');
-          bannerTitle.style.color = '#f87171';
-          banner.style.borderColor = '#ef4444';
-          bannerSub.textContent = '🔴 Lieu déjà finalisé — Retour impossible';
-        } else if (isAccessible && zone.sceneId) {
-          bannerTitle.style.color = '#facc15';
-          banner.style.borderColor = '#facc15';
-          bannerSub.textContent = '🟡 Zone voisine accessible — Cliquer pour vous y rendre';
-        } else if (isAccessible && !zone.sceneId) {
-          bannerTitle.style.color = '#facc15';
-          banner.style.borderColor = '#facc15';
-          bannerSub.textContent = '🟡 Zone voisine (décor en cours de préparation)';
-        } else {
-          loupe.classList.add('locked-border');
-          bannerTitle.style.color = '#f87171';
-          banner.style.borderColor = '#ef4444';
-          bannerSub.textContent = '🔴 Trop éloigné depuis votre position actuelle (observation seule)';
-        }
+    // =========================================================================
+    // 6. INITIALISATION DES ÉVÉNEMENTS GLOBAUX
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('toastClose').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
       });
 
-      pin.addEventListener('mouseleave', () => {
-        loupe.style.display = 'none';
-        banner.style.display = 'none';
+      document.getElementById('btnToggleStepDrawer').addEventListener('click', () => {
+        const bar = document.getElementById('stepQuickBar');
+        bar.classList.toggle('hidden');
       });
 
-      pin.addEventListener('click', () => {
-        if (isCompleted) return;
-        if (isAccessible && zone.sceneId) {
-          renderScene(zone.sceneId);
-        } else if (isCurrent) {
-          closeInteractiveMap();
-        }
+      document.getElementById('btnResetGame').addEventListener('click', () => {
+        stopYetiTimer();
+        state = createInitialState();
+        showToast('Partie réinitialisée : retour à l\'Étape 1 sur la Place du Sapin.', 'info');
+        renderAll();
       });
 
-      pinsLayer.appendChild(pin);
+      renderAll();
     });
-
-    overlay.classList.add('active');
-  }
-
-  function closeInteractiveMap() {
-    document.getElementById('map-overlay').classList.remove('active');
-  }
-
-  preloadAllCharacterImages();
-  refreshGiftBagHud();
-  renderScene('intro_bureau');
-</script>
+  </script>
 </body>
 </html>
