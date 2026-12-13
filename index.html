@@ -1666,7 +1666,7 @@
       ]
     },
 
-    /* === L'AUBERGE + 4 LOUPES RÉBUS + 2 PORTES === */
+    /* === L'AUBERGE + 4 LOUPES RÉBUS + 2 PORTES (OUVERTURE POSSIBLE DES 2 PORTES) === */
     auberge_sapin: {
       title: "L'Auberge — Hall & 4 Indices Rébus",
       image: 'images/08_entree_auberge-sapin.jpg',
@@ -1680,8 +1680,8 @@
         { x: 75.0, y: 76.0, tag: 'Loupe 4', title: "🔍 Indice Rébus 4", action: () => openClueModal('images/rebus4.jpg', '') }
       ],
       choices: [
-        { label: "🚪 Porte de gauche (« BATAILLE DE BOULES DE NEIGE »)", style: 'door-btn', next: 'auberge_bonne_porte' },
-        { label: "🚪 Porte de droite (« AVALANCHE DU GRAND SAPIN »)", style: 'door-btn', next: 'auberge_mauvaise_porte' },
+        { label: "🚪 Ouvrir la porte de gauche (« BATAILLE DE BOULES DE NEIGE »)", style: 'door-btn', next: 'auberge_bonne_porte' },
+        { label: "🚪 Ouvrir la deuxième porte à droite (« AVALANCHE DU GRAND SAPIN »)", style: 'door-btn', next: 'auberge_mauvaise_porte' },
         { label: "🎄 Retourner sur la Grande Place", style: 'secondary', next: 'place_centrale' }
       ]
     },
@@ -1691,20 +1691,20 @@
       image: 'images/09_auberge_sapin_bonneporte.jpg',
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
-      text: "La porte de gauche s'ouvre sur Clara, Jessica et Xavier qui rejoignent Claudine, Léa et Christopher ! L'équipe compte désormais 6 personnages.",
+      text: "La porte de gauche s'ouvre sur Clara, Jessica et Xavier qui rejoignent Claudine, Léa et Christopher ! L'équipe compte désormais 6 personnages. Vous pouvez aussi ouvrir la deuxième porte (celle du Yéti) ou revenir dans le hall.",
       hotspots: [],
       choices: [
-        { label: "🚪 Revenir dans le hall avec les 6 personnages", style: 'door-btn', next: 'retour_dans_le_hall' },
-        { label: "⚠️ Ouvrir aussi la porte du Yéti", style: 'secondary', next: 'auberge_mauvaise_porte' }
+        { label: "🚪 Ouvrir la deuxième porte (Porte du Yéti)", style: 'door-btn', next: 'auberge_mauvaise_porte' },
+        { label: "🚪 Revenir dans le hall avec les 6 personnages", style: 'secondary', next: 'retour_dans_le_hall' }
       ]
     },
 
     auberge_mauvaise_porte: {
-      title: "L'Auberge — Alerte au Yéti !",
+      title: "L'Auberge — Deuxième Porte : Alerte au Yéti !",
       video: 'videos/yeti.mp4',
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
-      text: "Danger ! Derrière la porte de droite (« AVALANCHE DU GRAND SAPIN »), un gigantesque Yéti approche dans la neige !",
+      text: "La deuxième porte (« AVALANCHE DU GRAND SAPIN ») s'ouvre sur un gigantesque Yéti qui approche dans la neige !",
       hotspots: [],
       choices: [
         { label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !", style: 'urgent-blue-btn', next: 'retour_dans_le_hall' }
