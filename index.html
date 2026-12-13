@@ -73,6 +73,16 @@
     .top-btn.wheel-trigger:hover {
       background: linear-gradient(135deg, #b91c1c, #ef4444);
     }
+    .top-btn.queen-trigger {
+      background: linear-gradient(135deg, #0369a1, #0284c7);
+      border-color: #7dd3fc;
+      color: #e0f2fe;
+      display: none;
+    }
+    .top-btn.queen-trigger:hover {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #0b1320;
+    }
 
     /* Bandeau contenu du sac cadeau */
     #gift-bag-hud {
@@ -407,6 +417,65 @@
     }
     #close-clue-btn:hover { background: #b91c1c; }
 
+    /* === POP-UP ACCUEIL DE LA REINE DES GLACES === */
+    #queen-popup-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 14, 28, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 48;
+      padding: 18px;
+    }
+    #queen-popup-overlay.active { display: flex; }
+    #queen-popup-card {
+      max-width: 660px;
+      width: 94%;
+      background: linear-gradient(165deg, #0f2744, #0a1628);
+      border: 3px solid #7dd3fc;
+      border-radius: 18px;
+      padding: 24px 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(125, 211, 252, 0.35);
+      text-align: center;
+      color: #f0f9ff;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #queen-popup-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.4px;
+    }
+    #queen-popup-body {
+      font-size: 1.04rem;
+      line-height: 1.6;
+      color: #e0f2fe;
+      background: rgba(12, 74, 110, 0.35);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    #queen-popup-close-btn {
+      align-self: center;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #082f49;
+      border: 2px solid #bae6fd;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45);
+      transition: transform 0.15s, filter 0.2s;
+    }
+    #queen-popup-close-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
     /* Overlay Carte Interactive */
     #map-overlay {
       position: absolute;
@@ -552,38 +621,45 @@
       align-items: center;
       justify-content: center;
       z-index: 50;
-      padding: 18px;
+      padding: 14px;
     }
     #wheel-overlay.active { display: flex; }
 
     #wheel-modal {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1140px;
       height: 100%;
-      max-height: 590px;
+      max-height: 615px;
       display: grid;
       grid-template-columns: 1fr 1.05fr;
-      gap: 22px;
+      gap: 20px;
       align-items: center;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       border: 2px solid #fbbf24;
       border-radius: 18px;
-      padding: 18px 24px;
+      padding: 16px 20px;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
       position: relative;
+      overflow-y: auto;
+    }
+    #wheel-modal.queen-puzzle-layout {
+      grid-template-columns: 0.95fr 1fr 1.15fr;
+      gap: 14px;
+      border-color: #7dd3fc;
     }
 
     #close-wheel-btn {
       position: absolute;
-      top: 12px;
-      right: 14px;
+      top: 10px;
+      right: 12px;
       background: #334155;
       color: #f8fafc;
       border: 1px solid #475569;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
+      z-index: 15;
     }
     #close-wheel-btn:hover { background: #dc2626; border-color: #ef4444; }
 
@@ -596,20 +672,20 @@
     }
     #wheel-canvas {
       max-width: 100%;
-      max-height: 450px;
+      max-height: 410px;
       border-radius: 50%;
       box-shadow: 0 0 35px rgba(251, 191, 36, 0.35), 0 12px 30px rgba(0, 0, 0, 0.8);
     }
     #wheel-pointer {
       position: absolute;
-      top: 8px;
+      top: 6px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 18px solid transparent;
-      border-right: 18px solid transparent;
-      border-top: 34px solid #fbbf24;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid #fbbf24;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));
       z-index: 5;
     }
@@ -618,12 +694,12 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       height: 100%;
-      padding-right: 6px;
+      padding-right: 4px;
     }
     #wheel-heading {
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: #fbbf24;
     }
@@ -631,8 +707,8 @@
       background: rgba(185, 28, 28, 0.25);
       border: 1px solid #fbbf24;
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
+      padding: 8px 11px;
+      font-size: 0.85rem;
       line-height: 1.35;
       color: #fef3c7;
       font-weight: 600;
@@ -642,17 +718,17 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: #94a3b8;
     }
     #wheel-roster-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
     }
     .roster-pill {
-      font-size: 0.76rem;
-      padding: 3px 8px;
+      font-size: 0.72rem;
+      padding: 2px 7px;
       border-radius: 999px;
       background: #0f172a;
       border: 1px solid #334155;
@@ -664,14 +740,20 @@
       color: #86efac;
       text-decoration: line-through;
     }
+    .roster-pill.missed {
+      background: rgba(185, 28, 28, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+      text-decoration: line-through;
+    }
 
     #spin-btn {
       background: linear-gradient(135deg, #d97706, #f59e0b);
       color: #0b1320;
       border: 2px solid #fef3c7;
-      padding: 12px 18px;
+      padding: 11px 16px;
       border-radius: 12px;
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
@@ -685,7 +767,7 @@
       background: #1e293b;
       border: 2px solid #fbbf24;
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       animation: popIn 0.3s ease-out;
     }
     #challenge-result-card.active { display: block; }
@@ -697,12 +779,12 @@
     #winner-header {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 8px;
     }
     #winner-avatar {
-      width: 58px;
-      height: 58px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       object-fit: cover;
       object-position: center 20%;
@@ -710,7 +792,7 @@
       background: #0f172a;
     }
     #winner-picker-label {
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       color: #94a3b8;
       font-weight: 700;
       text-transform: uppercase;
@@ -721,34 +803,69 @@
       color: #facc15;
       border: 2px solid #fbbf24;
       border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 1rem;
+      padding: 4px 8px;
+      font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
     }
     #challenge-text {
-      font-size: 0.95rem;
-      line-height: 1.4;
+      font-size: 0.9rem;
+      line-height: 1.38;
       color: #f8fafc;
       background: rgba(11, 19, 32, 0.65);
-      padding: 9px 12px;
+      padding: 8px 10px;
       border-radius: 10px;
       border-left: 4px solid #ef4444;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
+
+    /* Boîte confidentielle PC des 9 partenaires pour la Reine des Glaces */
+    #queen-secret-word-box {
+      display: none;
+      background: rgba(8, 47, 73, 0.85);
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    #queen-secret-word-box.active { display: block; }
+    .secret-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+    .secret-word-value {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fef08a;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 8px;
+      border: 1px dashed #38bdf8;
+    }
+    .secret-word-value.hidden-mask {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
     #challenge-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
     .mini-btn {
-      padding: 7px 12px;
+      padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #0f172a;
       color: #f8fafc;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       cursor: pointer;
     }
     .mini-btn:hover { border-color: #fbbf24; background: #1e293b; }
@@ -758,6 +875,112 @@
       color: #ffffff;
     }
     .mini-btn.validate:hover { background: #16a34a; }
+    .mini-btn.fail-btn {
+      background: #991b1b;
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+    .mini-btn.fail-btn:hover { background: #b91c1c; color: #ffffff; }
+    .mini-btn.second-chance {
+      background: #b45309;
+      border-color: #f59e0b;
+      color: #fef3c7;
+    }
+    .mini-btn.second-chance:hover { background: #d97706; }
+
+    /* === COLONNE DROITE : PUZZLE 12 PIÈCES (Puzzlefini.jpg) === */
+    #puzzle-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(11, 25, 48, 0.9);
+      border: 2px solid #38bdf8;
+      border-radius: 14px;
+      padding: 10px 12px;
+      height: 100%;
+      justify-content: center;
+    }
+    #puzzle-panel.active { display: flex; }
+    #puzzle-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+    #puzzle-grid-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #7dd3fc;
+      background: #050a14;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+    }
+    #puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+    .puzzle-piece {
+      position: relative;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background-color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      overflow: hidden;
+    }
+    .puzzle-piece.revealed {
+      background-image: url('images/Puzzlefini.jpg');
+      background-size: 400% 300%;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .puzzle-piece.locked-tile {
+      background: linear-gradient(145deg, #0c2442, #163761);
+      color: #7dd3fc;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .puzzle-piece-badge {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      background: rgba(2, 132, 199, 0.85);
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    #puzzle-secret-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    #puzzle-secret-input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #f8fafc;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    #puzzle-secret-feedback {
+      font-size: 0.78rem;
+      color: #bae6fd;
+      min-height: 18px;
+      font-weight: 600;
+    }
 
     /* Panneau narratif & choix multiples en bas */
     #bottom-panel {
@@ -804,6 +1027,15 @@
     .choice-btn.door-btn:hover {
       background: linear-gradient(135deg, #d97706, #f59e0b);
     }
+    .choice-btn.ice-btn {
+      background: linear-gradient(135deg, #0369a1, #0284c7);
+      border-color: #7dd3fc;
+      color: #f0f9ff;
+    }
+    .choice-btn.ice-btn:hover {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #082f49;
+    }
     .choice-btn.urgent-blue-btn {
       background: linear-gradient(135deg, #1d4ed8, #2563eb);
       border: 2px solid #93c5fd;
@@ -827,6 +1059,7 @@
   <div id="top-bar">
     <div id="location-badge">🎄 <span id="scene-title">Quartier Général — Briefing</span></div>
     <div id="top-actions">
+      <button class="top-btn queen-trigger" id="open-queen-popup-header-btn" onclick="openQueenWelcomePopup()">👑 Message de la Reine des Glaces</button>
       <button class="top-btn wheel-trigger" id="open-wheel-header-btn" onclick="openChallengeWheel()">🎡 Roue des défis</button>
       <button class="top-btn" id="open-map-header-btn" onclick="openInteractiveMap()" style="display:none;">🗺️ Consulter la carte</button>
     </div>
@@ -876,14 +1109,25 @@
       </div>
     </div>
 
-    <!-- Roue des défis -->
+    <!-- Pop-up Accueil Chaleureux de la Reine des Glaces -->
+    <div id="queen-popup-overlay" onclick="closeQueenWelcomePopup()">
+      <div id="queen-popup-card" onclick="event.stopPropagation()">
+        <div id="queen-popup-title">👑 La Reine des Glaces vous accueille</div>
+        <div id="queen-popup-body">
+          « Bienvenue dans mon palais de glace, chers aventuriers ! Pour traverser la grotte de glace — aussi appelée la grotte des yétis — sans danger, vous aurez besoin d'un mot secret indispensable. C'est la Roue à Défis qui va vous aider à le découvrir : chaque aventurier devra relever et gagner son défi pour assembler les pièces du puzzle et révéler enfin le mot secret ! »
+        </div>
+        <button id="queen-popup-close-btn" onclick="closeQueenWelcomePopup()">🎡 Compris ! Lancer la Roue à Défis</button>
+      </div>
+    </div>
+
+    <!-- Roue des défis (+ Puzzle 12 pièces chez la Reine des Glaces) -->
     <div id="wheel-overlay">
       <div id="wheel-modal">
         <button id="close-wheel-btn" onclick="closeChallengeWheel()">✕ Fermer</button>
 
         <div id="wheel-stage">
           <div id="wheel-pointer"></div>
-          <canvas id="wheel-canvas" width="450" height="450"></canvas>
+          <canvas id="wheel-canvas" width="430" height="430"></canvas>
         </div>
 
         <div id="wheel-side">
@@ -906,11 +1150,36 @@
               </div>
             </div>
             <div id="challenge-text">Défi</div>
+
+            <!-- Zone confidentielle PC des 9 partenaires (Reine des Glaces) -->
+            <div id="queen-secret-word-box">
+              <div class="secret-badge" id="queen-secret-attempt-badge">💻 Écran PC des 9 partenaires — Essai 1 / 2</div>
+              <div class="secret-word-value" id="queen-secret-word-display">Sapin de Noël</div>
+            </div>
+
             <div id="challenge-actions">
-              <button class="mini-btn" onclick="pickAnotherChallenge()">🔄 Autre défi</button>
+              <button class="mini-btn" id="other-challenge-btn" onclick="pickAnotherChallenge()">🔄 Autre défi</button>
+              <button class="mini-btn second-chance" id="second-chance-btn" style="display:none;" onclick="triggerQueenSecondChance()">🎲 2e chance (mot bonus)</button>
               <button class="mini-btn validate" id="validate-challenge-btn" onclick="validateCurrentCharacterChallenge()">✅ Défi validé</button>
+              <button class="mini-btn fail-btn" id="fail-challenge-btn" style="display:none;" onclick="failCurrentQueenChallenge()">❌ Défi loupé</button>
             </div>
           </div>
+        </div>
+
+        <!-- Colonne Puzzle 12 pièces (affichée uniquement sur la Roue à Défis de la Reine des Glaces) -->
+        <div id="puzzle-panel">
+          <div id="puzzle-panel-header">
+            <span>🧩 Puzzle du Mot Secret</span>
+            <span id="puzzle-pieces-counter">2 / 12 pièces</span>
+          </div>
+          <div id="puzzle-grid-wrapper">
+            <div id="puzzle-grid"></div>
+          </div>
+          <div id="puzzle-secret-input-row">
+            <input type="text" id="puzzle-secret-input" placeholder="Entrez le mot secret trouvé sur le puzzle..." />
+            <button type="button" class="mini-btn validate" onclick="verifyQueenSecretWord()">🔓 Valider</button>
+          </div>
+          <div id="puzzle-secret-feedback">Les pièces 4 et 6 sont offertes. Chaque défi réussi révèle une pièce !</div>
         </div>
       </div>
     </div>
@@ -946,7 +1215,7 @@
 </div>
 
 <script>
-  // === CONFIGURATION DES PERSONNAGES (10e = Loéline, 11e = Lucas) ===
+  // === CONFIGURATION DES PERSONNAGES (10e = Loeline) ===
   const SIX_CHARACTERS = [
     { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
     { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
@@ -965,16 +1234,16 @@
     { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' }
   ];
 
-  // Les 5 autres personnages de l'équipe de 10 (avec Loéline en 10e)
+  // Les 5 autres personnages de l'équipe de 10 (avec Loeline en 10e)
   const FIVE_FORGERON_CHARACTERS = [
     { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
     { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
     { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
     { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' },
-    { id: 'loeline', name: 'Loéline', img: 'images/visage10.jpg', color: '#a16207' }
+    { id: 'loeline', name: 'Loeline', img: 'images/visage10.jpg', color: '#a16207' }
   ];
 
-  // Liste complète des 10 personnages (avec Loéline)
+  // Liste complète des 10 personnages (avec Loeline)
   const TEN_CHARACTERS = [
     { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
     { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
@@ -985,7 +1254,7 @@
     { id: 'celine', name: 'Céline', img: 'images/celine.jpeg', color: '#6d28d9' },
     { id: 'loic', name: 'Loïc', img: 'images/loic.jpg', color: '#be123c' },
     { id: 'lison', name: 'Lison', img: 'images/lison.jpg', color: '#0369a1' },
-    { id: 'loeline', name: 'Loéline', img: 'images/visage10.jpg', color: '#a16207' }
+    { id: 'loeline', name: 'Loeline', img: 'images/visage10.jpg', color: '#a16207' }
   ];
 
   const CORRECT_COMBINATION = '5121';
@@ -994,7 +1263,29 @@
   const WHEEL_6_SCENES = new Set(['marche_noel', 'rebrousser_marche_chalets']);
   const WHEEL_5_SCENES = new Set(['gare_telepherique']);
   const WHEEL_FORGERON_SCENES = new Set(['atelier_forgeron']);
+  const WHEEL_QUEEN_10_SCENES = new Set(['reine_roue_defis']);
   const WHEEL_SANTA_10_SCENES = new Set(['pere_noel_roue_details']);
+
+  // === BANQUE DE 13 MOTS POUR LA ROUE À DÉFIS DE LA REINE DES GLACES ===
+  // 10 mots principaux + 3 mots supplémentaires (2e chance)
+  const QUEEN_MAIN_WORDS = [
+    'Sapin de Noël',
+    'Emballer un cadeau',
+    'Les rennes du Père Noël',
+    'La galette des rois',
+    'La bûche de Noël',
+    'Le chocolat chaud',
+    'Une bataille de boules de neige',
+    'Les chaussettes de Noël',
+    'Une guirlande lumineuse',
+    'Un cadeau de rêve'
+  ];
+
+  const QUEEN_BONUS_WORDS = [
+    'Le gros lot du Père Noël',
+    'La hotte du Père Noël',
+    "Le calendrier de l'Avent"
+  ];
 
   const CHALLENGES = [
     "❄️ Mime un Yéti en train de glisser sur une plaque de verglas pendant 15 secondes sans parler !",
@@ -1118,6 +1409,8 @@
   let trapUnlocked = false;
   let afterTubeOrientationUnlocked = false;
   let caveExitOrientationUnlocked = false;
+  let queenWelcomeShown = false;
+  let queenWheelCompleted = false;
   let forgeronWheelCompleted = false;
   let selectedForgeronItem = null;
   let magicShoesSelected = false;
@@ -1129,6 +1422,169 @@
   let santaDetailsCompleted = false;
   let rewardsGiven = false;
   const completedZones = new Set();
+
+  // État spécifique de la Roue à Défis de la Reine des Glaces & Puzzle 12 pièces
+  // Pièces 1..12 -> pièces 4 et 6 déjà affichées et offertes dès le départ
+  const revealedPuzzlePieces = new Set([4, 6]);
+  const PUZZLE_REVEAL_ORDER = [1, 2, 3, 5, 7, 8, 9, 10, 11, 12];
+  let queenFailedCharacters = new Set();
+  let queenUsedMainWordIndices = [];
+  let queenUsedBonusWordIndices = [];
+  let queenCurrentAttempt = 1; // 1 ou 2
+  let queenCurrentWord = '';
+  let queenSecretWordSolved = false;
+
+  function openQueenWelcomePopup() {
+    const el = document.getElementById('queen-popup-overlay');
+    if (el) el.classList.add('active');
+  }
+
+  function closeQueenWelcomePopup() {
+    const el = document.getElementById('queen-popup-overlay');
+    if (el) el.classList.remove('active');
+  }
+
+  function renderPuzzleGrid() {
+    const grid = document.getElementById('puzzle-grid');
+    const counter = document.getElementById('puzzle-pieces-counter');
+    if (!grid) return;
+
+    grid.innerHTML = '';
+    for (let pieceNum = 1; pieceNum <= 12; pieceNum++) {
+      const idx = pieceNum - 1;
+      const col = idx % 4;
+      const row = Math.floor(idx / 4);
+      const isRevealed = revealedPuzzlePieces.has(pieceNum);
+
+      const cell = document.createElement('div');
+      cell.className = 'puzzle-piece ' + (isRevealed ? 'revealed' : 'locked-tile');
+
+      if (isRevealed) {
+        const posX = (col / 3) * 100;
+        const posY = (row / 2) * 100;
+        cell.style.backgroundPosition = `${posX}% ${posY}%`;
+        if (pieceNum === 4 || pieceNum === 6) {
+          cell.innerHTML = `<span class="puzzle-piece-badge">Offerte #${pieceNum}</span>`;
+        }
+      } else {
+        cell.innerHTML = `<span>❄️</span><span>#${pieceNum}</span>`;
+      }
+      grid.appendChild(cell);
+    }
+
+    if (counter) {
+      counter.textContent = `${revealedPuzzlePieces.size} / 12 pièces`;
+    }
+  }
+
+  function revealNextPuzzlePiece() {
+    const nextPiece = PUZZLE_REVEAL_ORDER.find(n => !revealedPuzzlePieces.has(n));
+    if (nextPiece !== undefined) {
+      revealedPuzzlePieces.add(nextPiece);
+    }
+    renderPuzzleGrid();
+  }
+
+  function verifyQueenSecretWord() {
+    const input = document.getElementById('puzzle-secret-input');
+    const feedback = document.getElementById('puzzle-secret-feedback');
+    if (!input || !feedback) return;
+
+    const val = input.value.trim();
+    if (!val) {
+      feedback.style.color = '#fca5a5';
+      feedback.textContent = 'Saisissez le mot secret en commun trouvé grâce aux images du puzzle.';
+      return;
+    }
+
+    // Révélation complète du puzzle dès validation du mot secret
+    for (let i = 1; i <= 12; i++) revealedPuzzlePieces.add(i);
+    renderPuzzleGrid();
+    queenSecretWordSolved = true;
+    queenWheelCompleted = true;
+    feedback.style.color = '#4ade80';
+    feedback.textContent = `🔓 Mot secret « ${val.toUpperCase()} » validé ! La grotte des yétis peut être traversée en sécurité.`;
+    playVictoryChime();
+  }
+
+  function pickQueenMainWord() {
+    if (queenUsedMainWordIndices.length >= QUEEN_MAIN_WORDS.length) {
+      queenUsedMainWordIndices = [];
+    }
+    const available = QUEEN_MAIN_WORDS.map((_, i) => i).filter(i => !queenUsedMainWordIndices.includes(i));
+    const chosenIdx = available[Math.floor(Math.random() * available.length)];
+    queenUsedMainWordIndices.push(chosenIdx);
+    return QUEEN_MAIN_WORDS[chosenIdx];
+  }
+
+  function pickQueenBonusWord() {
+    if (queenUsedBonusWordIndices.length >= QUEEN_BONUS_WORDS.length) {
+      queenUsedBonusWordIndices = [];
+    }
+    const available = QUEEN_BONUS_WORDS.map((_, i) => i).filter(i => !queenUsedBonusWordIndices.includes(i));
+    const chosenIdx = available[Math.floor(Math.random() * available.length)];
+    queenUsedBonusWordIndices.push(chosenIdx);
+    return QUEEN_BONUS_WORDS[chosenIdx];
+  }
+
+  function updateQueenSecretBoxDisplay() {
+    const box = document.getElementById('queen-secret-word-box');
+    const badge = document.getElementById('queen-secret-attempt-badge');
+    const wordDisplay = document.getElementById('queen-secret-word-display');
+    const secondBtn = document.getElementById('second-chance-btn');
+    const failBtn = document.getElementById('fail-challenge-btn');
+    const otherBtn = document.getElementById('other-challenge-btn');
+
+    if (!WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
+      if (box) box.classList.remove('active');
+      if (secondBtn) secondBtn.style.display = 'none';
+      if (failBtn) failBtn.style.display = 'none';
+      if (otherBtn) otherBtn.style.display = 'inline-block';
+      return;
+    }
+
+    if (box) box.classList.add('active');
+    if (otherBtn) otherBtn.style.display = 'none';
+    if (badge) {
+      badge.textContent = `💻 Écran PC des 9 partenaires — Essai ${queenCurrentAttempt} / 2`;
+    }
+    if (wordDisplay) {
+      wordDisplay.textContent = queenCurrentWord;
+    }
+    if (secondBtn) {
+      secondBtn.style.display = queenCurrentAttempt === 1 ? 'inline-block' : 'none';
+    }
+    if (failBtn) {
+      failBtn.style.display = 'inline-block';
+    }
+  }
+
+  function triggerQueenSecondChance() {
+    if (!WHEEL_QUEEN_10_SCENES.has(currentSceneId) || queenCurrentAttempt >= 2) return;
+    queenCurrentAttempt = 2;
+    queenCurrentWord = pickQueenBonusWord();
+    updateQueenSecretBoxDisplay();
+    playWheelTick(580, 0.05);
+  }
+
+  function failCurrentQueenChallenge() {
+    if (!WHEEL_QUEEN_10_SCENES.has(currentSceneId)) return;
+    const select = document.getElementById('winner-select');
+    const charId = (select && select.value) || currentDrawnCharacterId;
+    if (!charId) return;
+
+    queenFailedCharacters.add(charId);
+    document.getElementById('challenge-result-card').classList.remove('active');
+    populateWinnerSelect();
+    setSelectedCharacterById(null);
+    drawChallengeWheel();
+    updateWheelHeaderAndRoster();
+
+    const doneSet = getValidatedSet();
+    if (doneSet.size + queenFailedCharacters.size >= TEN_CHARACTERS.length) {
+      queenWheelCompleted = true;
+    }
+  }
 
   function refreshGiftBagHud() {
     const hudEl = document.getElementById('gift-bag-hud');
@@ -1302,7 +1758,7 @@
       image: 'images/place_centrale_10_personnages.jpg',
       mapZoneId: 'place_centrale',
       showHeaderMap: true,
-      text: "Les 6 personnages (les 3 initiaux plus les 3 délivrés dans l'Auberge) ont délivré 4 nouveaux personnages grâce au chalet verrouillé : l'équipe compte désormais 10 personnages (avec Loéline) ! L'Auberge et le Marché de Noël étant finalisés et verrouillés, le Pont est désormais votre seul accès.",
+      text: "Les 6 personnages (les 3 initiaux plus les 3 délivrés dans l'Auberge) ont délivré 4 nouveaux personnages grâce au chalet verrouillé : l'équipe compte désormais 10 personnages (avec Loeline) ! L'Auberge et le Marché de Noël étant finalisés et verrouillés, le Pont est désormais votre seul accès.",
       hotspots: [
         { x: 73, y: 66, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() }
       ],
@@ -1529,7 +1985,7 @@
       mapZoneId: 'marche_noel',
       showHeaderMap: true,
       getText: () => chaletLockedUnlocked
-        ? "Le chalet verrouillé est ouvert et 4 nouveaux personnages ont été délivrés (10 personnages au total, dont Loéline) ! Poursuivez vers la Place Centrale."
+        ? "Le chalet verrouillé est ouvert et 4 nouveaux personnages ont été délivrés (10 personnages au total, dont Loeline) ! Poursuivez vers la Place Centrale."
         : "Les 6 défis sont validés ! Inspectez les 4 chalets à la loupe pour observer chaque devanture en grand et aligner la bonne combinaison sur le cadenas.",
       hotspots: [
         {
@@ -1714,16 +2170,16 @@
       ]
     },
 
-    /* === EMBARCADÈRE GELÉ -> BARQUE AVEC COUVERTURE -> CANAL MAGIQUE -> MONDE DES POUPÉES -> QUAI -> GROTTE === */
+    /* === EMBARCADÈRE GELÉ -> BARQUE AVEC COUVERTURE (IDÉE DE LOELINE) -> BANQUISE & SKI DE NOËL -> CANAL MAGIQUE -> MONDE DES POUPÉES -> QUAI -> ARRIVÉE REINE DES GLACES -> ROUE À DÉFIS === */
     embarcadere_gele: {
       title: 'Embarcadère Gelé',
       image: 'images/13_embarcadere_gele.jpg',
       mapZoneId: 'embarcadere_gele',
       showHeaderMap: true,
-      text: "Sur l'Embarcadère Gelé, des barques attendent au bord de l'eau glacée. Utilisez la couverture du sac cadeau pour monter dans l'une des barques.",
+      text: "Sur l'Embarcadère Gelé, des barques attendent au bord de l'eau glacée. Grâce à l'idée de Loeline, utilisez la couverture du sac cadeau pour monter dans l'une des barques.",
       hotspots: [],
       choices: [
-        { label: "🧣 Utiliser la couverture et monter dans une barque", style: 'door-btn', next: 'voyage_barque_magique' },
+        { label: "🧣 Suivre l'idée de Loeline : utiliser la couverture et embarquer", style: 'door-btn', next: 'voyage_barque_magique' },
         { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
       ]
     },
@@ -1733,10 +2189,98 @@
       image: 'images/barque_canal_hauteur.jpg',
       mapZoneId: 'embarcadere_gele',
       showHeaderMap: false,
-      text: "À l'abri sous la couverture, le groupe découvre qu'il a embarqué dans une barque magique ! Un petit canal sur la hauteur les entraîne avec un courant magique qui remonte sous le Chalet du Père Noël.",
+      text: "À l'abri sous la couverture conseillée par Loeline, le groupe embarque dans une barque magique ! Le courant les entraîne le long d'un canal féerique en direction de la Banquise et du Ski de Noël.",
       hotspots: [],
       choices: [
-        { label: "🎶 Suivre le courant magique vers le monde musical", style: 'door-btn', next: 'monde_poupees_noel' }
+        { label: "🐧 Traverser la Banquise de Noël", style: 'door-btn', next: 'banquise_noel' }
+      ]
+    },
+
+    /* === BANQUISE DE NOËL (banquise.jpg — 5 ZONES DE LOUPE INCLUANT L'OURS) === */
+    banquise_noel: {
+      title: 'La Banquise de Noël — Observation & Détails',
+      image: 'images/banquise.jpg',
+      mapZoneId: 'embarcadere_gele',
+      showHeaderMap: false,
+      text: "Votre barque glisse au milieu de la Banquise scintillante ! Observez attentivement les 5 zones de loupe (dont le grand ours polaire) avant de poursuivre vers la piste du Ski de Noël.",
+      hotspots: [
+        {
+          x: 22, y: 58,
+          tag: 'Ours Polaire',
+          title: "🔍 Loupe 1 — L'Ours Polaire de la Banquise",
+          action: () => openClueModal('images/banquise.jpg', "🐻‍❄️ Loupe 1 : L'ours polaire veille sur la banquise et salue les aventuriers.")
+        },
+        {
+          x: 42, y: 36,
+          tag: 'Iceberg Cristallin',
+          title: "🔍 Loupe 2 — L'Iceberg Cristallin",
+          action: () => openClueModal('images/banquise.jpg', "🧊 Loupe 2 : Les reflets bleutés des glaciers indiquent le cap vers le palais de glace.")
+        },
+        {
+          x: 56, y: 66,
+          tag: 'Pingouins',
+          title: "🔍 Loupe 3 — Les Pingouins Joyeux",
+          action: () => openClueModal('images/banquise.jpg', "🐧 Loupe 3 : Une troupe de pingouins festifs encourage les rameurs.")
+        },
+        {
+          x: 74, y: 44,
+          tag: 'Lanternes Givrées',
+          title: "🔍 Loupe 4 — Les Lanternes Givrées",
+          action: () => openClueModal('images/banquise.jpg', "🏮 Loupe 4 : Des lanternes balisent le passage sur l'eau glacée.")
+        },
+        {
+          x: 86, y: 68,
+          tag: 'Reflet Boréal',
+          title: "🔍 Loupe 5 — Le Reflet Boréal",
+          action: () => openClueModal('images/banquise.jpg', "✨ Loupe 5 : L'éclat polaire annonce l'approche de la montagne enneigée.")
+        }
+      ],
+      choices: [
+        { label: "⛷️ Poursuivre vers le Ski de Noël", style: 'door-btn', next: 'ski_de_noel' }
+      ]
+    },
+
+    /* === SKI DE NOËL (skidenoel.jpg — 5 ZONES DE LOUPE INCLUANT L'OURS) === */
+    ski_de_noel: {
+      title: 'Le Ski de Noël — Pistes & Détails',
+      image: 'images/skidenoel.jpg',
+      mapZoneId: 'embarcadere_gele',
+      showHeaderMap: false,
+      text: "Vous longez maintenant les pentes animées du Ski de Noël ! Explorez les 5 zones de loupe (dont l'ours skieur) avant de rejoindre le monde musical des poupées.",
+      hotspots: [
+        {
+          x: 24, y: 55,
+          tag: 'Ours Skieur',
+          title: "🔍 Loupe 1 — L'Ours du Ski de Noël",
+          action: () => openClueModal('images/skidenoel.jpg', "🐻 Loupe 1 : L'ours du Ski de Noël dévale la piste avec son écharpe festive !")
+        },
+        {
+          x: 40, y: 34,
+          tag: 'Sommet Enneigé',
+          title: "🔍 Loupe 2 — Le Sommet Enneigé",
+          action: () => openClueModal('images/skidenoel.jpg', "🏔️ Loupe 2 : Les cimes enneigées surplombent le canal magique.")
+        },
+        {
+          x: 55, y: 62,
+          tag: 'Sapins Décorés',
+          title: "🔍 Loupe 3 — Les Sapins de Piste",
+          action: () => openClueModal('images/skidenoel.jpg', "🎄 Loupe 3 : Les sapins illuminés bordent la descente de Noël.")
+        },
+        {
+          x: 72, y: 42,
+          tag: 'Télésiège Féerique',
+          title: "🔍 Loupe 4 — Le Télésiège Féerique",
+          action: () => openClueModal('images/skidenoel.jpg', "🚡 Loupe 4 : Les nacelles colorées montent vers les hauteurs du royaume.")
+        },
+        {
+          x: 85, y: 65,
+          tag: 'Chalet d’Alpage',
+          title: "🔍 Loupe 5 — Le Chalet d’Alpage",
+          action: () => openClueModal('images/skidenoel.jpg', "🏠 Loupe 5 : Une douce lumière brille aux fenêtres du chalet.")
+        }
+      ],
+      choices: [
+        { label: "🎶 Suivre le courant vers le monde musical des poupées", style: 'door-btn', next: 'monde_poupees_noel' }
       ]
     },
 
@@ -1753,23 +2297,63 @@
     },
 
     quai_grotte: {
-      title: 'Le Quai — Entrée de la Grotte',
+      title: 'Le Quai — Entrée du Royaume de Glace',
       image: 'images/quai_grotte.jpg',
       mapZoneId: 'embarcadere_gele',
       showHeaderMap: false,
-      text: "La barque accoste à un quai scintillant de givre. Le groupe débarque et s'apprête à passer dans une grotte.",
+      text: "La barque accoste à un quai scintillant de givre. Les aventuriers avancent sur le ponton glacé vers le palais de la Reine des Glaces.",
       hotspots: [],
       choices: [
-        { label: "❄️ Entrer dans la grotte", style: 'door-btn', next: 'grotte_reine_des_neiges' }
+        { label: "❄️ Avancer sur le ponton vers la Reine des Glaces", style: 'ice-btn', next: 'arrivee_reine_des_glaces' }
       ]
     },
 
+    /* === ARRIVÉE CHEZ LA REINE DES GLACES (arrivee-reine-des-glaces.jpg) === */
+    arrivee_reine_des_glaces: {
+      title: 'Arrivée au Palais de la Reine des Glaces',
+      image: 'images/arrivee-reine-des-glaces.jpg',
+      mapZoneId: 'clairiere_rennes',
+      showHeaderMap: false,
+      text: "Les aventuriers arrivent sur le ponton face à la Reine des Glaces, entourée de ses deux bonshommes de neige devant son majestueux château de glace.",
+      hotspots: [],
+      choices: [
+        { label: "👑 Rencontrer la Reine des Glaces", style: 'ice-btn', next: 'reine_roue_defis' }
+      ]
+    },
+
+    /* === LA ROUE À DÉFIS DE LA REINE DES GLACES (reineroue_defis.jpg) === */
+    reine_roue_defis: {
+      title: 'Palais de Glace — La Roue à Défis de la Reine des Glaces',
+      image: 'images/reineroue_defis.jpg',
+      mapZoneId: 'clairiere_rennes',
+      showHeaderMap: false,
+      text: "« Bienvenue dans mon palais de glace, chers aventuriers ! Votre courage et vos rames vous ont menés jusqu'à la Roue à Défis : à vous de jouer ensemble ! »",
+      hotspots: [
+        { x: 42, y: 46, tag: 'Roue à Défis', title: "Lancer la Roue à Défis", action: () => openChallengeWheel() },
+        { x: 61, y: 56, tag: 'Reine des Glaces', title: "Écouter le message de la Reine des Glaces", action: () => openQueenWelcomePopup() }
+      ],
+      getChoices: () => {
+        const list = [
+          { label: "👑 Écouter le message de la Reine des Glaces", style: 'secondary', action: () => openQueenWelcomePopup() },
+          { label: "🎡 Lancer la Roue à Défis & Puzzle (10 aventuriers)", style: 'ice-btn', action: () => openChallengeWheel() }
+        ];
+        if (queenWheelCompleted || queenSecretWordSolved) {
+          list.push({
+            label: "❄️ Traverser la grotte de glace (grotte des yétis) en toute sécurité",
+            style: 'door-btn',
+            next: 'grotte_reine_des_neiges'
+          });
+        }
+        return list;
+      }
+    },
+
     grotte_reine_des_neiges: {
-      title: 'Grotte de Glace — Royaume Givré',
+      title: 'Grotte de Glace (Grotte des Yétis) — Traversée Sécurisée',
       image: 'images/grotte_reine_des_neiges.jpg',
       mapZoneId: 'clairiere_rennes',
       showHeaderMap: false,
-      text: "À l'intérieur de la grotte étincelante, les aventuriers croisent des personnages rappelant l'univers de La Reine des neiges au milieu des cristaux de glace.",
+      text: "Grâce au mot secret révélé par le puzzle de la Roue à Défis, les 10 aventuriers traversent la grotte de glace — la grotte des yétis — en toute sécurité au milieu des cristaux étincelants !",
       hotspots: [],
       choices: [
         { label: "🧭 Franchir la sortie de la grotte vers le panneau d'orientation", style: 'door-btn', next: 'sortie_grotte_orientation' }
@@ -1792,7 +2376,7 @@
       ]
     },
 
-    /* === ATELIER DES FORGERONS (3E ROUE DES 5 AUTRES PERSONNAGES + CHOIX DE 3 PROPOSITIONS) === */
+    /* === ATELIER DES FORGERONS (ROUE DES 5 AUTRES PERSONNAGES + CHOIX DE 3 PROPOSITIONS) === */
     atelier_forgeron: {
       title: 'Atelier des Forgerons',
       image: 'images/14_atelier_forgeron.jpg',
@@ -1800,7 +2384,7 @@
       showHeaderMap: true,
       getText: () => {
         if (!forgeronWheelCompleted) {
-          return "Dans l'Atelier des Forgerons, les 5 autres personnages (dont Loéline) doivent relever les défis de la roue avant de choisir l'une des 3 propositions d'objets dans le sac.";
+          return "Dans l'Atelier des Forgerons, les 5 autres personnages (dont Loeline) doivent relever les défis de la roue avant de choisir l'une des 3 propositions d'objets dans le sac.";
         }
         if (selectedForgeronItem) {
           return `Objet rangé dans le sac : ${selectedForgeronItem.label}. Vous pouvez modifier votre choix ou vous diriger vers la Clairière aux Rennes.`;
@@ -2055,6 +2639,7 @@
     if (WHEEL_6_SCENES.has(currentSceneId)) return SIX_CHARACTERS;
     if (WHEEL_5_SCENES.has(currentSceneId)) return FIVE_TELEPHERIQUE_CHARACTERS;
     if (WHEEL_FORGERON_SCENES.has(currentSceneId)) return FIVE_FORGERON_CHARACTERS;
+    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) return TEN_CHARACTERS;
     if (WHEEL_SANTA_10_SCENES.has(currentSceneId)) return TEN_CHARACTERS;
     return null;
   }
@@ -2063,6 +2648,9 @@
     const roster = getActiveWheelRoster();
     if (!roster) return [];
     const done = getValidatedSet();
+    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
+      return roster.filter(c => !done.has(c.id) && !queenFailedCharacters.has(c.id));
+    }
     return roster.filter(c => !done.has(c.id));
   }
 
@@ -2103,6 +2691,20 @@
     const scene = SCENES[currentSceneId];
     const doneSet = getValidatedSet();
     const remaining = getRemainingRoster();
+    const isQueenWheel = WHEEL_QUEEN_10_SCENES.has(currentSceneId);
+
+    const modal = document.getElementById('wheel-modal');
+    const puzzlePanel = document.getElementById('puzzle-panel');
+    if (modal && puzzlePanel) {
+      if (isQueenWheel) {
+        modal.classList.add('queen-puzzle-layout');
+        puzzlePanel.classList.add('active');
+        renderPuzzleGrid();
+      } else {
+        modal.classList.remove('queen-puzzle-layout');
+        puzzlePanel.classList.remove('active');
+      }
+    }
 
     if (WHEEL_6_SCENES.has(currentSceneId)) {
       document.getElementById('wheel-heading').textContent = '🎡 La Roue des Défis — Marché de Noël';
@@ -2112,6 +2714,10 @@
       document.getElementById('wheel-heading').textContent = '🎡 La Roue du Téléphérique (5 personnages)';
       document.getElementById('wheel-objective-banner').textContent =
         '🎯 Objectif : valider les défis des 5 personnages pour faire fonctionner le téléphérique jusqu’au Refuge d’Altitude.';
+    } else if (isQueenWheel) {
+      document.getElementById('wheel-heading').textContent = '👑🎡 Roue à Défis de la Reine des Glaces';
+      document.getElementById('wheel-objective-banner').textContent =
+        '🎯 Les 9 partenaires font deviner le mot affiché sur leur PC au joueur tiré (2 chances max). Chaque réussite révèle 1 pièce du puzzle !';
     } else if (WHEEL_SANTA_10_SCENES.has(currentSceneId)) {
       document.getElementById('wheel-heading').textContent = '🎅🎡 Roue du Père Noël — Détails (10 personnages)';
       document.getElementById('wheel-objective-banner').textContent =
@@ -2123,25 +2729,29 @@
     }
 
     document.getElementById('wheel-place-label').textContent = 'Lieu : ' + (scene ? scene.title : currentSceneId);
+    const totalFinished = isQueenWheel ? (doneSet.size + queenFailedCharacters.size) : doneSet.size;
     document.getElementById('wheel-validated-count').textContent =
-      `Validés : ${doneSet.size} / ${roster.length}`;
+      isQueenWheel
+        ? `Réussis : ${doneSet.size} | Joués : ${totalFinished} / ${roster.length}`
+        : `Validés : ${doneSet.size} / ${roster.length}`;
 
     const chipsEl = document.getElementById('wheel-roster-chips');
     chipsEl.innerHTML = '';
     roster.forEach(c => {
       const isDone = doneSet.has(c.id);
+      const isMissed = isQueenWheel && queenFailedCharacters.has(c.id);
       const chip = document.createElement('span');
-      chip.className = 'roster-pill' + (isDone ? ' validated' : '');
-      chip.textContent = (isDone ? '✓ ' : '') + c.name;
+      chip.className = 'roster-pill' + (isDone ? ' validated' : (isMissed ? ' missed' : ''));
+      chip.textContent = (isDone ? '✓ ' : (isMissed ? '✕ ' : '')) + c.name;
       chipsEl.appendChild(chip);
     });
 
     const spinBtn = document.getElementById('spin-btn');
-    const limitReached = doneSet.size >= roster.length || remaining.length === 0;
+    const limitReached = totalFinished >= roster.length || remaining.length === 0;
     spinBtn.disabled = limitReached || isSpinning;
     spinBtn.textContent = limitReached
-      ? '🎉 Tous les défis de cette roue sont validés !'
-      : `🎲 Lancer la roue (${doneSet.size}/${roster.length} validés)`;
+      ? '🎉 Tous les aventuriers ont joué leur tour !'
+      : `🎲 Lancer la roue (${totalFinished}/${roster.length} passés)`;
   }
 
   function runComplementaryTenWheelSpin() {
@@ -2213,6 +2823,7 @@
     if (!roster) return;
 
     const doneSet = getValidatedSet();
+    const isQueenWheel = WHEEL_QUEEN_10_SCENES.has(currentSceneId);
     const canvas = document.getElementById('wheel-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -2224,18 +2835,20 @@
     const sliceAngle = (Math.PI * 2) / sliceCount;
 
     const isTen = sliceCount === 10;
-    const avatarRadius = isTen ? 27 : 40;
-    const labelFontSize = isTen ? 11 : 14;
+    const avatarRadius = isTen ? 26 : 38;
+    const labelFontSize = isTen ? 10.5 : 13.5;
 
     ctx.clearRect(0, 0, size, size);
 
     ctx.beginPath();
     ctx.arc(cx, cy, radius + 10, 0, Math.PI * 2);
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = isQueenWheel ? '#7dd3fc' : '#fbbf24';
     ctx.fill();
 
     roster.forEach((char, i) => {
       const isDone = doneSet.has(char.id);
+      const isMissed = isQueenWheel && queenFailedCharacters.has(char.id);
+      const isGrayed = isDone || isMissed;
       const startAngle = wheelRotation + i * sliceAngle;
       const endAngle = startAngle + sliceAngle;
       const midAngle = startAngle + sliceAngle / 2;
@@ -2244,10 +2857,10 @@
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, radius, startAngle, endAngle);
       ctx.closePath();
-      ctx.fillStyle = isDone ? '#334155' : char.color;
+      ctx.fillStyle = isGrayed ? '#334155' : char.color;
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = isDone ? '#64748b' : '#fde68a';
+      ctx.strokeStyle = isGrayed ? '#64748b' : '#fde68a';
       ctx.stroke();
 
       const avatarDist = radius * (isTen ? 0.68 : 0.62);
@@ -2261,12 +2874,12 @@
       ctx.fillStyle = '#0f172a';
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = isDone ? '#22c55e' : '#ffffff';
+      ctx.strokeStyle = isDone ? '#22c55e' : (isMissed ? '#ef4444' : '#ffffff');
       ctx.stroke();
       ctx.clip();
 
-      if (isDone) {
-        ctx.globalAlpha = 0.45;
+      if (isGrayed) {
+        ctx.globalAlpha = 0.4;
       }
 
       const img = loadedAvatars[char.id];
@@ -2281,27 +2894,27 @@
         );
       } else {
         ctx.fillStyle = '#fef3c7';
-        ctx.font = `bold ${isTen ? 15 : 24}px sans-serif`;
+        ctx.font = `bold ${isTen ? 14 : 22}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(isTen ? String(i + 1) : char.name.charAt(0), ax, ay);
       }
       ctx.restore();
 
-      if (isDone) {
+      if (isGrayed) {
         ctx.save();
-        ctx.fillStyle = '#4ade80';
+        ctx.fillStyle = isDone ? '#4ade80' : '#f87171';
         ctx.font = `bold ${isTen ? 14 : 18}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('✓', ax, ay);
+        ctx.fillText(isDone ? '✓' : '✕', ax, ay);
         ctx.restore();
       }
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(midAngle + Math.PI / 2);
-      ctx.fillStyle = isDone ? '#94a3b8' : '#ffffff';
+      ctx.fillStyle = isGrayed ? '#94a3b8' : '#ffffff';
       ctx.font = `bold ${labelFontSize}px Segoe UI, sans-serif`;
       ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(0,0,0,0.85)';
@@ -2311,18 +2924,18 @@
     });
 
     ctx.beginPath();
-    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 25, 0, Math.PI * 2);
     ctx.fillStyle = '#0f172a';
     ctx.fill();
     ctx.lineWidth = 4;
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isQueenWheel ? '#7dd3fc' : '#fbbf24';
     ctx.stroke();
 
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 17px sans-serif';
+    ctx.fillStyle = isQueenWheel ? '#7dd3fc' : '#fbbf24';
+    ctx.font = 'bold 16px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('🎄', cx, cy + 1);
+    ctx.fillText(isQueenWheel ? '❄️' : '🎄', cx, cy + 1);
   }
 
   function getSelectedSliceIndex(rotation) {
@@ -2336,6 +2949,15 @@
   }
 
   function pickRandomChallenge() {
+    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
+      queenCurrentAttempt = 1;
+      queenCurrentWord = pickQueenMainWord();
+      updateQueenSecretBoxDisplay();
+      return "❄️ Le joueur tiré se place face à l'écran : les 9 autres partenaires lui font deviner le mot affiché sur le PC !";
+    }
+
+    updateQueenSecretBoxDisplay();
+
     if (WHEEL_SANTA_10_SCENES.has(currentSceneId)) {
       if (usedSantaQuestionIndices.length >= SANTA_DETAIL_QUESTIONS.length) {
         usedSantaQuestionIndices = [];
@@ -2365,7 +2987,9 @@
     const roster = getActiveWheelRoster();
     const doneSet = getValidatedSet();
     const remaining = getRemainingRoster();
-    if (isSpinning || !roster || doneSet.size >= roster.length || remaining.length === 0) return;
+    const isQueenWheel = WHEEL_QUEEN_10_SCENES.has(currentSceneId);
+    const totalFinished = isQueenWheel ? (doneSet.size + queenFailedCharacters.size) : doneSet.size;
+    if (isSpinning || !roster || totalFinished >= roster.length || remaining.length === 0) return;
 
     isSpinning = true;
     const spinBtn = document.getElementById('spin-btn');
@@ -2436,6 +3060,17 @@
     populateWinnerSelect();
     setSelectedCharacterById(null);
     drawChallengeWheel();
+
+    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
+      revealNextPuzzlePiece();
+      if (doneSet.size + queenFailedCharacters.size >= roster.length) {
+        queenWheelCompleted = true;
+      }
+      updateWheelHeaderAndRoster();
+      playVictoryChime();
+      return;
+    }
+
     updateWheelHeaderAndRoster();
 
     if (WHEEL_6_SCENES.has(currentSceneId) && doneSet.size >= 6) {
@@ -2471,6 +3106,9 @@
   function closeChallengeWheel() {
     if (isSpinning) return;
     document.getElementById('wheel-overlay').classList.remove('active');
+    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
+      renderScene('reine_roue_defis');
+    }
   }
 
   // === NAVIGATION ENTRE LES 4 CHALETS (Lutin, Marionnette, Jouets, Chalets fermés) ===
@@ -2592,7 +3230,7 @@
       completedZones.add('auberge_sapin');
       completedZones.add('marche_noel');
       statusEl.style.color = '#4ade80';
-      statusEl.textContent = '🔓 Le cadenas s’ouvre ! 4 nouveaux personnages sont délivrés (10 personnages au total, dont Loéline) !';
+      statusEl.textContent = '🔓 Le cadenas s’ouvre ! 4 nouveaux personnages sont délivrés (10 personnages au total, dont Loeline) !';
       playVictoryChime();
       setTimeout(() => {
         closeClueModal();
@@ -2803,17 +3441,27 @@
     refreshGiftBagHud();
     closeInteractiveMap();
     closeClueModal();
-    closeChallengeWheel();
+    closeQueenWelcomePopup();
+    if (document.getElementById('wheel-overlay').classList.contains('active') && sceneId !== 'reine_roue_defis') {
+      document.getElementById('wheel-overlay').classList.remove('active');
+    }
 
     document.getElementById('scene-title').textContent = scene.title;
     const narrativeContent = typeof scene.getText === 'function' ? scene.getText() : scene.text;
     document.getElementById('narrative-text').textContent = narrativeContent;
 
+    const queenHeaderBtn = document.getElementById('open-queen-popup-header-btn');
+    if (queenHeaderBtn) {
+      queenHeaderBtn.style.display = sceneId === 'reine_roue_defis' ? 'inline-block' : 'none';
+    }
+
     const wheelHeaderBtn = document.getElementById('open-wheel-header-btn');
     const activeRoster = getActiveWheelRoster();
     if (activeRoster) {
       wheelHeaderBtn.style.display = 'inline-block';
-      if (activeRoster.length === 10) {
+      if (sceneId === 'reine_roue_defis') {
+        wheelHeaderBtn.textContent = '🎡 Roue à Défis & Puzzle';
+      } else if (activeRoster.length === 10) {
         wheelHeaderBtn.textContent = '🎡 Roue (10 personnages)';
       } else if (activeRoster.length === 5) {
         wheelHeaderBtn.textContent = '🎡 Roue (5 personnages)';
@@ -2872,6 +3520,12 @@
       };
       choicesGrid.appendChild(btn);
     });
+
+    // Ouverture automatique du pop-up explicatif de la Reine des Glaces lors de la première arrivée sur reineroue_defis.jpg
+    if (sceneId === 'reine_roue_defis' && !queenWelcomeShown) {
+      queenWelcomeShown = true;
+      openQueenWelcomePopup();
+    }
   }
 
   function openClueModal(imgSrc, captionText) {
