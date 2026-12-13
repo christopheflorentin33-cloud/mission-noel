@@ -47,18 +47,6 @@
       align-items: center;
       gap: 8px;
     }
-    #active-decider-badge {
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: rgba(14, 165, 233, 0.2);
-      border: 1px solid #38bdf8;
-      color: #bae6fd;
-      padding: 4px 10px;
-      border-radius: 999px;
-      display: none;
-    }
-    #active-decider-badge.active { display: inline-flex; align-items: center; gap: 5px; }
-
     #top-actions {
       display: flex;
       align-items: center;
@@ -1048,7 +1036,6 @@
   <div id="top-bar">
     <div id="location-badge">🎄 <span id="scene-title">1/ Quartier Général — Briefing dans les bureaux</span></div>
     <div id="top-actions">
-      <span id="active-decider-badge">🧭 Décideuse active : <strong id="active-decider-name">Lison</strong></span>
       <button class="top-btn queen-trigger" id="open-queen-popup-header-btn" onclick="openQueenWelcomePopup()">👑 Message de la Reine des Glaces</button>
       <button class="top-btn wheel-trigger" id="open-wheel-header-btn" onclick="openChallengeWheel()">🎡 Roue des défis</button>
       <button class="top-btn" id="open-map-header-btn" onclick="openInteractiveMap()" style="display:none;">🗺️ Consulter la carte</button>
@@ -1287,15 +1274,12 @@
   let bridgePassed = false;
   let oarsLoupeInspected = false;
   let oarsCollected = false;
+  let gareActionStarted = false;
+  let barqueActionStarted = false;
   let queenWelcomeShown = false;
   let queenWheelCompleted = false;
   let queenSecretWordSolved = false;
   const completedZones = new Set();
-
-  // Décideur actif après le passage du pont (Lison en premier)
-  let activeDeciderName = null;
-  let deciderQueueIndex = 0;
-  const DECIDER_ORDER = ['Lison', 'Loeline', 'Claudine', 'Céline', 'Loïc', 'Xavier', 'Jessica', 'Léa', 'Christopher', 'Clara'];
 
   // Puzzle 12 pièces de la Reine des Glaces (pièces 4 et 6 offertes dès le départ)
   const revealedPuzzlePieces = new Set([4, 6]);
@@ -1316,26 +1300,6 @@
     }
     box.textContent = text;
     box.classList.add('active');
-  }
-
-  function updateDeciderHud() {
-    const badge = document.getElementById('active-decider-badge');
-    const nameEl = document.getElementById('active-decider-name');
-    if (!badge || !nameEl) return;
-    if (activeDeciderName) {
-      nameEl.textContent = activeDeciderName;
-      badge.classList.add('active');
-    } else {
-      badge.classList.remove('active');
-    }
-  }
-
-  function askAdventurerAdvice() {
-    const chosen = DECIDER_ORDER[deciderQueueIndex % DECIDER_ORDER.length];
-    deciderQueueIndex += 1;
-    activeDeciderName = chosen;
-    updateDeciderHud();
-    showLoupeDetail(`🎲 Avis d'un aventurier : c'est ${chosen} qui est désignée pour décider de la direction du groupe jusqu'au prochain tirage !`);
   }
 
   function refreshGiftBagHud() {
@@ -1369,6 +1333,16 @@
     completedZones.add('chalet_bucherons');
     refreshGiftBagHud();
     renderScene('chalet_bucherons');
+  }
+
+  function triggerGareAction() {
+    gareActionStarted = true;
+    renderScene('gare_telepherique');
+  }
+
+  function triggerBarqueAction() {
+    barqueActionStarted = true;
+    renderScene('embarcadere_gele');
   }
 
   function payLutinOnBridgeWithTen() {
@@ -1666,7 +1640,7 @@
       ]
     },
 
-    /* === L'AUBERGE + 4 LOUPES RÉBUS + 2 PORTES (OUVERTURE POSSIBLE DES 2 PORTES) === */
+    /* === L'AUBERGE + 4 LOUPES RÉBUS + 2 PORTES === */
     auberge_sapin: {
       title: "L'Auberge — Hall & 4 Indices Rébus",
       image: 'images/08_entree_auberge-sapin.jpg',
@@ -1807,69 +1781,77 @@
       ]
     },
 
-    /* === APRÈS LE PASSAGE DU PONT (10 PERSONNAGES AUTOUR DE LA CARTE + DÉCIDEUSE LISON) === */
+    /* === APRÈS LE PASSAGE DU PONT (NAVIGATION LIBRE PAR CARTE OU BOUTONS) === */
     apres_pont_orientation: {
       title: 'Au-delà du Pont — Les 10 Aventuriers & Nouvelle Carte',
       image: 'images/10.groupepasselepont.jpeg',
       mapZoneId: 'embarcadere_gele',
       showHeaderMap: true,
-      text: "Le lutin a été payé (l'argent est rayé du sac) et les 10 aventuriers ont franchi le pont ! Trois lieux sont désormais accessibles en jaune (🟡) : la Gare du Téléphérique, le Chalet des Bûcherons et l'Embarcadère Gelé. Sur la carte, le clic ne sert qu'à zoomer : demandez l'avis d'un aventurier pour choisir la direction.",
+      text: "Le lutin a été payé (l'argent est rayé du sac) et les 10 aventuriers ont franchi le pont ! Choisissez votre destination librement via la carte interactive ou les boutons ci-dessous : Gare du Téléphérique, Chalet des Bûcherons ou Embarcadère Gelé.",
       hotspots: [
-        { x: 56, y: 67, tag: 'Carte (Zoom)', title: "Observer et zoomer sur la carte", action: () => openInteractiveMap() }
+        { x: 56, y: 67, tag: 'Carte', title: "Consulter la carte interactive", action: () => openInteractiveMap() }
       ],
       choices: [
-        { label: "🎲 Demander l'avis d'un aventurier", style: 'ice-btn', action: () => askAdventurerAdvice() },
-        { label: "🚡 Gare du Téléphérique (🟡)", style: 'door-btn', next: 'gare_telepherique' },
-        { label: "🪵 Chalet des Bûcherons (🟡)", style: 'door-btn', next: 'chalet_bucherons' },
-        { label: "⛵ Embarcadère Gelé (🟡)", style: 'door-btn', next: 'embarcadere_gele' },
-        { label: "🗺️ Zoomer sur la carte", style: 'secondary', action: () => openInteractiveMap() }
+        { label: "🚡 Gare du Téléphérique", style: 'door-btn', next: 'gare_telepherique' },
+        { label: "🪵 Chalet des Bûcherons", style: 'door-btn', next: 'chalet_bucherons' },
+        { label: "⛵ Embarcadère Gelé", style: 'door-btn', next: 'embarcadere_gele' },
+        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
       ]
     },
 
-    /* === GARE DU TÉLÉPHÉRIQUE (IMPASSE — 5 LOUPES SANS ZOOM VISUEL) === */
+    /* === GARE DU TÉLÉPHÉRIQUE : gare1.jpg (IMPASSE) / gare2.jpg (ACTION) === */
     gare_telepherique: {
-      title: 'Gare du Téléphérique — Impasse (Aucune batterie)',
-      image: 'images/10.impassegare.jpg',
+      title: 'Gare du Téléphérique',
+      getImage: () => gareActionStarted ? 'images/gare2.jpg' : 'images/gare1.jpg',
       mapZoneId: 'gare_telepherique',
       showHeaderMap: true,
-      text: "Chaque personne regarde en détail la Gare du Téléphérique : le passage est bloqué en impasse car il manque la batterie opérationnelle pour alimenter la ligne ! Inspectez les 5 zones à la loupe puis repartez vers le Chalet des Bûcherons ou l'Embarcadère Gelé.",
+      getText: () => gareActionStarted
+        ? "Action en cours dans la gare (gare2.jpg) : l'équipe inspecte les installations de la gare et vérifie la situation avant de poursuivre."
+        : "Gare du Téléphérique (gare1.jpg) : impasse sur place en l'absence d'alimentation opérationnelle. Observez les 5 loupes ou poursuivez via la carte et les boutons ci-dessous.",
       hotspots: [
         {
           x: 56, y: 84,
-          tag: '1. Batterie',
-          title: "🔍 Coffret électrique central",
-          action: () => showLoupeDetail("🔋 Absence de batterie : « Aucune batterie ! » Le logement central est complètement vide et les câbles pendent dans le vide, malgré la mention « BATTERIE DE RÉSERVE » sur le boîtier latéral. Sans batterie opérationnelle, le téléphérique est à l'arrêt : c'est une impasse.")
+          tag: '1. Coffret',
+          title: "🔍 Coffret électrique",
+          action: () => showLoupeDetail("🔋 Coffret électrique : le logement principal n'a pas de batterie active pour lancer le téléphérique (impasse sur place).")
         },
         {
           x: 22, y: 44,
           tag: '2. Cabine',
-          title: "🔍 Cabine rouge et lampe torche",
-          action: () => showLoupeDetail("🔦 Cabine rouge et lampe torche : dans la cabine rouge, une jeune aventurière balaye l'intérieur avec sa lampe torche comme si elle venait d'y découvrir un petit oubli : un gant posé sur la banquette et des traces de pas fraîches sur le marchepied.")
+          title: "🔍 Cabine rouge",
+          action: () => showLoupeDetail("🔦 Cabine rouge : une aventurière vérifie l'intérieur de la cabine avec sa lampe torche.")
         },
         {
           x: 38, y: 56,
           tag: '3. Pupitre',
           title: "🔍 Pupitre de commande",
-          action: () => showLoupeDetail("📒 Pupitre de commande : un carnet de bord est posé près des leviers, ouvert à une page couverte d'annotations soignées sur les horaires d'hiver et les passages des visiteurs de la journée.")
+          action: () => showLoupeDetail("📒 Pupitre de commande : les leviers et le carnet de bord sont restés près des commandes.")
         },
         {
           x: 68, y: 52,
-          tag: '4. Outils',
+          tag: '4. Établi',
           title: "🔍 Établi et outils",
-          action: () => showLoupeDetail("🛠️ Établi et outils : sur l'établi, des clés, des pinces et un vieux tournevis sont alignés comme après un bricolage minutieux ; un petit morceau de ficelle et deux boulons brillants attendent à côté.")
+          action: () => showLoupeDetail("🛠️ Établi et outils : clés, pinces et pièces sont rangées sur l'établi de la gare.")
         },
         {
           x: 88, y: 52,
           tag: '5. Guichet',
           title: "🔍 Guichet BILLETS",
-          action: () => showLoupeDetail("🎟️ Guichet BILLETS : derrière la vitre « BILLETS », un bloc-notes et un plan des environs sont restés bien en place, comme si le guichetier venait juste de s'absenter un instant.")
+          action: () => showLoupeDetail("🎟️ Guichet BILLETS : un bloc-notes et un plan des environs sont posés au guichet.")
         }
       ],
-      choices: [
-        { label: "🪵 Le Chalet des Bûcherons", style: 'door-btn', next: 'chalet_bucherons' },
-        { label: "⛵ L'Embarcadère Gelé", style: 'door-btn', next: 'embarcadere_gele' },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-      ]
+      getChoices: () => {
+        const list = [];
+        if (!gareActionStarted) {
+          list.push({ label: "⚙️ Lancer l'action dans la gare (gare2.jpg)", style: 'ice-btn', action: () => triggerGareAction() });
+        }
+        list.push(
+          { label: "🪵 Chalet des Bûcherons", style: 'door-btn', next: 'chalet_bucherons' },
+          { label: "⛵ Embarcadère Gelé", style: 'door-btn', next: 'embarcadere_gele' },
+          { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
+        );
+        return list;
+      }
     },
 
     /* === CHALET DES BÛCHERONS (5 LOUPES + ZOOM rames.jpg + PRISE DES JEUX DE RAMES) === */
@@ -1879,8 +1861,8 @@
       mapZoneId: 'chalet_bucherons',
       showHeaderMap: true,
       getText: () => oarsCollected
-        ? "Les jeux de rames sont rangés dans votre sac en haut de l'écran ! Vous pouvez maintenant rejoindre l'Embarcadère Gelé pour embarquer."
-        : "Les 10 aventuriers fouillent l'atelier du Chalet des Bûcherons à la recherche d'indices et d'équipement utile pour franchir le lac gelé.",
+        ? "Les jeux de rames sont rangés dans votre sac en haut de l'écran ! Vous pouvez rejoindre l'Embarcadère Gelé via la carte ou les boutons."
+        : "Les 10 aventuriers fouillent l'atelier du Chalet des Bûcherons à la recherche d'équipement utile pour l'Embarcadère Gelé.",
       hotspots: [
         {
           x: 16, y: 52,
@@ -1888,34 +1870,14 @@
           title: "🔍 Inspecter les rames et le canoë",
           action: () => {
             oarsLoupeInspected = true;
-            openClueModal('images/rames.jpg', "🚣 De belles rames et pagaies en bois sont posées sur le canoë : voilà exactement ce qu'il fallait pour l'Embarcadère Gelé !");
+            openClueModal('images/rames.jpg', "🚣 Des rames et pagaies en bois sont posées sur le canoë.");
             renderScene('chalet_bucherons');
           }
         },
-        {
-          x: 54, y: 58,
-          tag: '2. Coffre',
-          title: "🔍 Le coffre ouvert sur la table",
-          action: () => showLoupeDetail("📦 Le coffre ouvert sur la table : deux aventurières fouillent un vieux coffre en bois cerclé de métal, rempli de petites pièces et d'objets curieux laissés par les bûcherons.")
-        },
-        {
-          x: 78, y: 72,
-          tag: '3. Outils',
-          title: "🔍 La caisse d'outils sur le banc",
-          action: () => showLoupeDetail("🧰 La caisse d'outils sur le banc : des marteaux, pinces et pièces détachées sont triés dans une caisse en bois, parfaits pour bricoler ou réparer un équipement.")
-        },
-        {
-          x: 92, y: 36,
-          tag: '4. Raquettes',
-          title: "🔍 Les raquettes et cordages",
-          action: () => showLoupeDetail("🎿 Les raquettes et cordages près de la fenêtre : des raquettes à neige et une corde bien enroulée sont accrochées au mur, prêts à servir si la neige s'épaissit encore.")
-        },
-        {
-          x: 58, y: 26,
-          tag: '5. Sculptures',
-          title: "🔍 Les sculptures en bois",
-          action: () => showLoupeDetail("🦉 Les sculptures en bois et l'étagère : un ours, un cerf, un hibou et de petites figurines sculptées à la main veillent sur l'atelier, témoignant du savoir-faire des artisans du chalet.")
-        }
+        { x: 54, y: 58, tag: '2. Coffre', title: "🔍 Le coffre ouvert sur la table", action: () => showLoupeDetail("📦 Le coffre ouvert sur la table contient divers objets laissés par les bûcherons.") },
+        { x: 78, y: 72, tag: '3. Outils', title: "🔍 La caisse d'outils sur le banc", action: () => showLoupeDetail("🧰 La caisse d'outils sur le banc rassemble marteaux, pinces et pièces.") },
+        { x: 92, y: 36, tag: '4. Raquettes', title: "🔍 Les raquettes et cordages", action: () => showLoupeDetail("🎿 Des raquettes à neige et des cordages sont accrochés près de la fenêtre.") },
+        { x: 58, y: 26, tag: '5. Sculptures', title: "🔍 Les sculptures en bois", action: () => showLoupeDetail("🦉 Des sculptures en bois sont posées sur l'étagère du chalet.") }
       ],
       getChoices: () => {
         const list = [];
@@ -1935,17 +1897,16 @@
       }
     },
 
-    /* === EMBARCADÈRE GELÉ (IMPASSE SANS RAMES -> EMBARQUEMENT AVEC RAMES & COUVERTURES DE LOELINE) === */
+    /* === EMBARCADÈRE GELÉ : barque1.jpg (IMPASSE) / barque2.jpg (ACTION) === */
     embarcadere_gele: {
       title: 'Embarcadère Gelé',
-      getImage: () => oarsCollected ? 'images/montee_barque.jpeg' : 'images/impassebarque.jpg',
+      getImage: () => barqueActionStarted ? 'images/barque2.jpg' : 'images/barque1.jpg',
       mapZoneId: 'embarcadere_gele',
       showHeaderMap: true,
-      getText: () => oarsCollected
-        ? "Avec les jeux de rames récupérés, Loeline a l'idée d'utiliser les couvertures du sac pour installer tout le monde bien au chaud dans les barques. La musique féerique résonne au loin !"
-        : "Impasse à l'Embarcadère Gelé : les barques sont amarrées le long du ponton, mais il manque des rames pour avancer. On entend pourtant une douce musique au loin, comme dans un monde féerique...",
+      getText: () => barqueActionStarted
+        ? "Action en cours à l'Embarcadère Gelé (barque2.jpg) : le groupe prépare l'embarquement sur les barques et peut poursuivre vers le tunnel magique ou naviguer via la carte et les boutons."
+        : "Embarcadère Gelé (barque1.jpg) : impasse à quai tant que l'action d'embarquement n'est pas lancée. Vous pouvez lancer l'action sur place ou naviguer vers le Chalet des Bûcherons, la Gare du Téléphérique ou la carte.",
       getHotspots: () => {
-        if (oarsCollected) return [];
         return [
           {
             x: 15, y: 74,
@@ -1956,22 +1917,23 @@
           {
             x: 78, y: 74,
             tag: 'Barques',
-            title: "🔍 Inspecter les barques gelées",
-            action: () => showLoupeDetail("🛶 Barques amarrées : il manque des rames pour pouvoir les utiliser, et en plus elles semblent gelées sur place !")
+            title: "🔍 Inspecter les barques",
+            action: () => showLoupeDetail("🛶 Barques de l'Embarcadère Gelé : vérifiez l'équipement et lancez l'action sur place ou poursuivez vers le tunnel magique.")
           }
         ];
       },
       getChoices: () => {
-        if (oarsCollected) {
-          return [
-            { label: "🎶 Ramer vers la musique", style: 'door-btn', next: 'tunnel_magique' }
-          ];
+        const list = [];
+        if (!barqueActionStarted) {
+          list.push({ label: "🛶 Lancer l'action à l'Embarcadère Gelé (barque2.jpg)", style: 'ice-btn', action: () => triggerBarqueAction() });
         }
-        return [
-          { label: "🪵 Aller au Chalet des Bûcherons (🟡)", style: 'door-btn', next: 'chalet_bucherons' },
-          { label: "🚡 Aller à la Gare du Téléphérique (🟡)", style: 'secondary', next: 'gare_telepherique' },
+        list.push(
+          { label: "🎶 Avancer vers le Tunnel Magique", style: 'door-btn', next: 'tunnel_magique' },
+          { label: "🪵 Chalet des Bûcherons", style: 'secondary', next: 'chalet_bucherons' },
+          { label: "🚡 Gare du Téléphérique", style: 'secondary', next: 'gare_telepherique' },
           { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-        ];
+        );
+        return list;
       }
     },
 
@@ -1981,7 +1943,7 @@
       image: 'images/tunel.jpg',
       mapZoneId: 'embarcadere_gele',
       showHeaderMap: false,
-      text: "Les barques glissent jusqu'à une arche glacée gravée de runes lumineuses : le « TUNNEL MAGIQUE » ! La musique devient de plus en plus forte et ressemble fortement à une mélodie féerique.",
+      text: "Les barques glissent jusqu'à une arche glacée gravée de runes lumineuses : le « TUNNEL MAGIQUE » ! La musique féerique résonne dans le tunnel.",
       hotspots: [],
       choices: [
         { label: "➡️ Avancer dans le tunnel", style: 'door-btn', next: 'tunnel_video' }
@@ -2000,88 +1962,38 @@
       ]
     },
 
-    /* TABLEAU 1 - BANQUISE DE NOËL (banquise.jpg — 5 LOUPES SANS ZOOM VISUEL) */
+    /* TABLEAU 1 - BANQUISE DE NOËL (banquise.jpg — 5 LOUPES) */
     banquise_noel: {
       title: 'Tunnel Féerique — Tableau 1 : Banquise de Noël',
       image: 'images/banquise.jpg',
       mapZoneId: 'embarcadere_gele',
       showHeaderMap: false,
-      text: "Vous traversez le « TABLEAU 1 - BANQUISE DE NOËL » ! Observez les 5 automates et décors féeriques à la loupe avant de poursuivre dans le tunnel.",
+      text: "Vous traversez le « TABLEAU 1 - BANQUISE DE NOËL » ! Observez les 5 loupes avant de poursuivre dans le tunnel.",
       hotspots: [
-        {
-          x: 24, y: 74,
-          tag: '1. Ours pêcheur',
-          title: "🔍 L'ours polaire automate qui pêche",
-          action: () => showLoupeDetail("🐻‍❄️ L'ours polaire automate qui pêche : un ours polaire articulé avec une écharpe rouge actionne une canne à pêche en bois et remonte un poisson hors de l'eau glacée, entouré d'engrenages.")
-        },
-        {
-          x: 18, y: 36,
-          tag: '2. Lutins',
-          title: "🔍 Le théâtre de lutins mécaniques",
-          action: () => showLoupeDetail("🧝 Le théâtre de lutins mécaniques (« TABLEAU 1 - BANQUISE DE NOËL ») : deux petits lutins manœuvrent de grandes roues et des engrenages sur une scène enneigée.")
-        },
-        {
-          x: 45, y: 34,
-          tag: '3. Manège & Igloo',
-          title: "🔍 Le manège féerique et l'igloo",
-          action: () => showLoupeDetail("🎪 Le manège féerique et l'igloo au fond du tunnel : un carrousel rayé rouge et blanc tourne près d'un igloo lumineux et de personnages festifs, au cœur de la grotte de glace illuminée.")
-        },
-        {
-          x: 86, y: 42,
-          tag: '4. Macareux',
-          title: "🔍 Les macareux et l'automate",
-          action: () => showLoupeDetail("🐧 Les macareux suspendus et l'automate aux marionnettes : deux macareux semblent voler dans les airs pendant qu'un petit théâtre en bois actionne deux figurines articulées au-dessus d'engrenages.")
-        },
-        {
-          x: 78, y: 66,
-          tag: '5. Renne & Morse',
-          title: "🔍 Le renne articulé et le morse",
-          action: () => showLoupeDetail("🦌 Le renne articulé et le morse sur la banquise : un renne en bois muni d'un collier rouge et un morse massif veillent sur les bords de l'eau tandis que les barques poursuivent leur traversée.")
-        }
+        { x: 24, y: 74, tag: '1. Ours pêcheur', title: "🔍 L'ours polaire automate qui pêche", action: () => showLoupeDetail("🐻‍❄️ L'ours polaire automate qui pêche au bord de l'eau glacée.") },
+        { x: 18, y: 36, tag: '2. Lutins', title: "🔍 Le théâtre de lutins mécaniques", action: () => showLoupeDetail("🧝 Le théâtre de lutins mécaniques (« TABLEAU 1 - BANQUISE DE NOËL »).") },
+        { x: 45, y: 34, tag: '3. Manège & Igloo', title: "🔍 Le manège féerique et l'igloo", action: () => showLoupeDetail("🎪 Le manège féerique et l'igloo au fond du tunnel.") },
+        { x: 86, y: 42, tag: '4. Macareux', title: "🔍 Les macareux et l'automate", action: () => showLoupeDetail("🐧 Les macareux suspendus et l'automate aux marionnettes.") },
+        { x: 78, y: 66, tag: '5. Renne & Morse', title: "🔍 Le renne articulé et le morse", action: () => showLoupeDetail("🦌 Le renne articulé et le morse sur la banquise.") }
       ],
       choices: [
         { label: "➡️ Avancer dans le tunnel", style: 'door-btn', next: 'ski_de_noel' }
       ]
     },
 
-    /* TABLEAU 2 - SKI DE NOËL (skidenoel.jpg — 5 LOUPES INCLUANT L'OURS EN SNOWBOARD) */
+    /* TABLEAU 2 - SKI DE NOËL (skidenoel.jpg — 5 LOUPES) */
     ski_de_noel: {
       title: 'Tunnel Féerique — Tableau 2 : Ski de Noël',
       image: 'images/skidenoel.jpg',
       mapZoneId: 'embarcadere_gele',
       showHeaderMap: false,
-      text: "Vous longez maintenant le « TABLEAU 2 - SKI DE NOËL » ! Inspectez les 5 détails animés (dont l'ours en snowboard) avant de poursuivre vers le bout du tunnel.",
+      text: "Vous longez maintenant le « TABLEAU 2 - SKI DE NOËL » ! Inspectez les 5 loupes avant de poursuivre vers le bout du tunnel.",
       hotspots: [
-        {
-          x: 20, y: 88,
-          tag: '1. Engrenages',
-          title: "🔍 Les engrenages dans la neige",
-          action: () => showLoupeDetail("⚙️ Les engrenages dans la neige au premier plan à gauche : de gros engrenages en bois et métal reliés par une chaîne reposent dans la neige près du panneau « TABLEAU 2 - SKI DE NOËL », rappelant la mécanique des remontées et du tunnel.")
-        },
-        {
-          x: 17, y: 66,
-          tag: '2. Père Noël',
-          title: "🔍 Le Père Noël et les lutins à ski",
-          action: () => showLoupeDetail("🎅 Le Père Noël et les lutins à ski sur la piste de gauche : le Père Noël et des lutins descendent la piste enneigée à ski, apportant une touche festive et animée au cœur du tunnel glacé.")
-        },
-        {
-          x: 78, y: 34,
-          tag: '3. Pingouins',
-          title: "🔍 Les pingouins sur le télésiège",
-          action: () => showLoupeDetail("🐧 Les pingouins sur le télésiège à droite : des pingouins équipés de bonnets, lunettes et skis sont installés tranquillement sur les sièges du télésiège suspendu le long de la paroi.")
-        },
-        {
-          x: 84, y: 64,
-          tag: '4. Chalet & Luge',
-          title: "🔍 Le chalet illuminé et la luge",
-          action: () => showLoupeDetail("🏠 Le chalet illuminé et la luge sur la rive droite : un petit chalet en bois décoré de guirlandes avec une horloge en façade domine la rive enneigée, où des personnages glissent en luge et font un bonhomme de neige.")
-        },
-        {
-          x: 27, y: 41,
-          tag: '5. Ours snowboard',
-          title: "🔍 L'ours qui fait du snowboard",
-          action: () => showLoupeDetail("🐻 L'ours qui fait du snowboard sur la rampe à gauche : un ours en peluche dévale la rampe en bois sur un snowboard juste à côté du mécanisme à poulie, ajoutant une touche pleine d'humour à la glisse.")
-        }
+        { x: 20, y: 88, tag: '1. Engrenages', title: "🔍 Les engrenages dans la neige", action: () => showLoupeDetail("⚙️ Les engrenages dans la neige près du panneau « TABLEAU 2 - SKI DE NOËL ».") },
+        { x: 17, y: 66, tag: '2. Père Noël', title: "🔍 Le Père Noël et les lutins à ski", action: () => showLoupeDetail("🎅 Le Père Noël et les lutins à ski sur la piste de gauche.") },
+        { x: 78, y: 34, tag: '3. Pingouins', title: "🔍 Les pingouins sur le télésiège", action: () => showLoupeDetail("🐧 Les pingouins installés sur le télésiège à droite.") },
+        { x: 84, y: 64, tag: '4. Chalet & Luge', title: "🔍 Le chalet illuminé et la luge", action: () => showLoupeDetail("🏠 Le chalet illuminé et la luge sur la rive droite.") },
+        { x: 27, y: 41, tag: '5. Ours snowboard', title: "🔍 L'ours qui fait du snowboard", action: () => showLoupeDetail("🐻 L'ours qui fait du snowboard sur la rampe à gauche.") }
       ],
       choices: [
         { label: "➡️ Avancer dans le tunnel", style: 'door-btn', next: 'arrivee_reine_des_glaces' }
@@ -2736,10 +2648,6 @@
 
     if (nextSceneId === 'apres_pont_orientation') {
       bridgePassed = true;
-      if (!activeDeciderName) {
-        activeDeciderName = 'Lison';
-        deciderQueueIndex = 1;
-      }
     }
   }
 
@@ -2753,7 +2661,6 @@
 
     showLoupeDetail('');
     refreshGiftBagHud();
-    updateDeciderHud();
     closeInteractiveMap();
     closeClueModal();
     closeQueenWelcomePopup();
@@ -2858,10 +2765,6 @@
   }
 
   // === CARTE INTERACTIVE ===
-  function isZoomOnlyMapMode() {
-    return bridgePassed;
-  }
-
   function getAccessibleZoneIds(currentZone) {
     if (!currentZone) return [];
     if (bridgePassed) {
@@ -2883,7 +2786,6 @@
     const currentScene = SCENES[currentSceneId];
     const currentZone = MAP_ZONES.find(z => z.id === currentScene.mapZoneId);
     const accessibleIds = getAccessibleZoneIds(currentZone);
-    const zoomOnly = isZoomOnlyMapMode();
 
     const overlay = document.getElementById('map-overlay');
     const pinsLayer = document.getElementById('map-pins-layer');
@@ -2937,9 +2839,7 @@
         } else if (isAccessible && zone.sceneId) {
           bannerTitle.style.color = '#facc15';
           banner.style.borderColor = '#facc15';
-          bannerSub.textContent = zoomOnly
-            ? '🟡 Lieu accessible (zoom uniquement — choisissez la direction avec les boutons)'
-            : '🟡 Lieu accessible — Cliquer pour vous y rendre';
+          bannerSub.textContent = '🟡 Lieu accessible — Cliquer pour vous y rendre';
         } else {
           loupe.classList.add('locked-border');
           bannerTitle.style.color = '#f87171';
@@ -2954,7 +2854,6 @@
       });
 
       pin.addEventListener('click', () => {
-        if (zoomOnly) return;
         if (isCompleted) return;
         if (isAccessible && zone.sceneId) {
           renderScene(zone.sceneId);
