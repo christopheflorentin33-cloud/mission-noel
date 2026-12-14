@@ -314,7 +314,7 @@
       background: var(--card-bg);
       border: 2px solid var(--accent-gold);
       border-radius: 14px;
-      max-width: 1120px;
+      max-width: 1180px;
       width: 100%;
       max-height: 94vh;
       overflow-y: auto;
@@ -472,16 +472,24 @@
       user-select: none;
     }
 
+    /* Mode Marché (2 colonnes avec grande roue) */
     .wheel-layout {
       display: grid;
-      grid-template-columns: 0.95fr 1.15fr 0.85fr;
-      gap: 18px;
-      align-items: start;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: center;
       margin-top: 8px;
     }
 
-    @media (max-width: 960px) {
-      .wheel-layout {
+    /* Mode Reine (3 colonnes : roue + défi + 10 mots magiques) */
+    .wheel-layout.queen-mode {
+      grid-template-columns: 1.05fr 1.1fr 0.85fr;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .wheel-layout,
+      .wheel-layout.queen-mode {
         grid-template-columns: 1fr;
       }
     }
@@ -491,14 +499,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 340px;
+      min-height: 380px;
     }
 
     #wheelCanvas {
       max-width: 100%;
-      max-height: 350px;
       border-radius: 50%;
-      box-shadow: 0 0 30px rgba(245, 176, 65, 0.35), 0 12px 28px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 34px rgba(245, 176, 65, 0.38), 0 12px 28px rgba(0, 0, 0, 0.75);
     }
 
     #wheelPointer {
@@ -863,7 +870,7 @@
     </div>
   </div>
 
-  <!-- Modale Roue à Défis (Mime + Liste magique des 10 mots à droite) -->
+  <!-- Modale Roue à Défis -->
   <div class="modal-overlay" id="wheelModal" onclick="closeModalOnBg(event, 'wheelModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -871,10 +878,10 @@
         <button class="modal-close" onclick="closeModal('wheelModal')">✕ Fermer</button>
       </div>
 
-      <div class="wheel-layout">
+      <div class="wheel-layout" id="wheelLayout">
         <div class="wheel-canvas-wrap">
           <div id="wheelPointer"></div>
-          <canvas id="wheelCanvas" width="350" height="350"></canvas>
+          <canvas id="wheelCanvas" width="420" height="420"></canvas>
         </div>
 
         <div class="wheel-panel">
@@ -967,13 +974,26 @@
       magic_words_set: "✨ Mots magiques"
     };
 
-    const WHEEL_PLAYERS = [
+    const MARCHE_PLAYERS = [
       { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
       { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
       { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
       { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
       { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
       { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' }
+    ];
+
+    const QUEEN_PLAYERS = [
+      { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
+      { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
+      { id: 'loeline', name: 'Loeline', img: 'images/clodine.jpeg', color: '#0284c7' },
+      { id: 'lison', name: 'Lison', img: 'images/lea.jpeg', color: '#db2777' },
+      { id: 'celine', name: 'Céline', img: 'images/jessica.jpeg', color: '#4f46e5' },
+      { id: 'loic', name: 'Loïc', img: 'images/christopher.jpeg', color: '#0d9488' },
+      { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' },
+      { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
+      { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
+      { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' }
     ];
 
     const SONGS_TO_GUESS = [
@@ -995,7 +1015,9 @@
       "Chasser un flocon de neige",
       "Grimper sur une barque glacée",
       "Observer le ciel nocturne avec une longue-vue",
-      "Sculpter un bonhomme de neige"
+      "Sculpter un bonhomme de neige",
+      "Glisser sur une piste enneigée",
+      "Faire briller un vœu dans la nuit"
     ];
 
     const CHALET_STATIONS = [
@@ -1064,16 +1086,23 @@
     const avatarImages = {};
 
     function preloadWheelAvatars() {
-      WHEEL_PLAYERS.forEach((p) => {
+      const uniquePlayers = new Map();
+      [...MARCHE_PLAYERS, ...QUEEN_PLAYERS].forEach((p) => {
+        if (!uniquePlayers.has(p.img)) {
+          uniquePlayers.set(p.img, p);
+        }
+      });
+
+      uniquePlayers.forEach((p, imgSrc) => {
         const img = new Image();
         img.onload = () => {
-          avatarImages[p.id] = img;
+          avatarImages[imgSrc] = img;
           drawChallengeWheel();
         };
         img.onerror = () => {
-          avatarImages[p.id] = null;
+          avatarImages[imgSrc] = null;
         };
-        img.src = p.img;
+        img.src = imgSrc;
       });
     }
 
@@ -1661,13 +1690,13 @@
         mapZoneId: 'embarcadere_gele',
         getText: () => {
           if (gameState.queenChallengeFinished) {
-            return "Les mots magiques sont révélés sur le côté droit de la roue ! Gardez-les en mémoire pour la suite du parcours.";
+            return "Les 10 mots magiques sont révélés sur le côté droit de la roue ! Gardez-les en mémoire pour la suite du parcours.";
           }
-          return "Chaque joueur n'a qu'un seul tour de roue : le personnage tiré au sort doit faire deviner sa carte mime au groupe. À chaque validation, un mot magique apparaît sur la droite de la roue.";
+          return "10 joueurs participent à cette roue à défis (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime, et à chaque validation, un mot magique apparaît à droite.";
         },
         getButtons: () => [
           {
-            label: "🎲 Lancer la roue à défis (mime & mots magiques)",
+            label: "🎲 Lancer la roue à défis (10 joueurs & mots magiques)",
             action: () => openWheelModal('queen')
           }
         ]
@@ -2090,6 +2119,10 @@
       }
     }
 
+    function getActivePlayers() {
+      return gameState.wheelMode === 'queen' ? QUEEN_PLAYERS : MARCHE_PLAYERS;
+    }
+
     function getActiveDoneIds() {
       return gameState.wheelMode === 'queen' ? gameState.queenDoneIds : gameState.wheelDoneIds;
     }
@@ -2097,12 +2130,20 @@
     function drawChallengeWheel() {
       const canvas = document.getElementById('wheelCanvas');
       if (!canvas) return;
+      const isQueen = gameState.wheelMode === 'queen';
+      const targetSize = isQueen ? 360 : 420;
+      if (canvas.width !== targetSize || canvas.height !== targetSize) {
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+      }
+
       const ctx = canvas.getContext('2d');
       const size = canvas.width;
       const cx = size / 2;
       const cy = size / 2;
       const radius = size / 2 - 12;
-      const sliceCount = WHEEL_PLAYERS.length;
+      const players = getActivePlayers();
+      const sliceCount = players.length;
       const sliceAngle = (Math.PI * 2) / sliceCount;
       const doneIds = getActiveDoneIds();
 
@@ -2112,7 +2153,7 @@
       ctx.fillStyle = '#f5b041';
       ctx.fill();
 
-      WHEEL_PLAYERS.forEach((player, idx) => {
+      players.forEach((player, idx) => {
         const isDone = doneIds.includes(player.id);
         const startAngle = gameState.wheelRotation + idx * sliceAngle;
         const endAngle = startAngle + sliceAngle;
@@ -2128,10 +2169,10 @@
         ctx.strokeStyle = isDone ? '#64748b' : '#fde68a';
         ctx.stroke();
 
-        const avatarDist = radius * 0.62;
+        const avatarDist = radius * (sliceCount > 6 ? 0.65 : 0.62);
         const ax = cx + Math.cos(midAngle) * avatarDist;
         const ay = cy + Math.sin(midAngle) * avatarDist;
-        const avatarR = 30;
+        const avatarR = sliceCount > 6 ? 22 : 34;
 
         ctx.save();
         ctx.beginPath();
@@ -2144,7 +2185,7 @@
         ctx.stroke();
         ctx.clip();
 
-        const img = avatarImages[player.id];
+        const img = avatarImages[player.img];
         if (img && img.complete && img.naturalWidth > 0) {
           const srcSize = Math.min(img.naturalWidth, img.naturalHeight) * 0.7;
           const sx = (img.naturalWidth - srcSize) / 2;
@@ -2152,7 +2193,7 @@
           ctx.drawImage(img, sx, sy, srcSize, srcSize, ax - avatarR, ay - avatarR, avatarR * 2, avatarR * 2);
         } else {
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 18px sans-serif';
+          ctx.font = `bold ${sliceCount > 6 ? 14 : 19}px sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(player.name.charAt(0), ax, ay);
@@ -2163,9 +2204,9 @@
         ctx.translate(cx, cy);
         ctx.rotate(midAngle + Math.PI / 2);
         ctx.fillStyle = isDone ? '#94a3b8' : '#ffffff';
-        ctx.font = 'bold 11px Segoe UI, sans-serif';
+        ctx.font = `bold ${sliceCount > 6 ? 10 : 12}px Segoe UI, sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText(player.name.toUpperCase(), 0, -radius * 0.28);
+        ctx.fillText(player.name.toUpperCase(), 0, -radius * (sliceCount > 6 ? 0.34 : 0.28));
         ctx.restore();
       });
 
@@ -2219,20 +2260,23 @@
       gameState.lastAppearedWordIndex = -1;
       gameState.songAttemptCount = 0;
 
+      const layoutEl = document.getElementById('wheelLayout');
       const headerTitle = document.getElementById('wheelModalHeaderTitle');
       const instrText = document.getElementById('wheelInstructionText');
 
       if (mode === 'queen') {
-        headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE — MIME (1 TOUR PAR JOUEUR)';
+        layoutEl.classList.add('queen-mode');
+        headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE — 10 JOUEURS & MOTS MAGIQUES';
         instrText.textContent =
-          "Chaque joueur n'a droit qu'à un seul tour de roue. Le joueur désigné doit faire deviner sa carte mime : dès que la validation est effective, un mot magique apparaît à droite.";
+          "10 joueurs sur la roue (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime. Dès que la validation est effective, un mot magique apparaît à droite.";
         document.getElementById('wheelPickedName').textContent = gameState.queenChallengeFinished
           ? 'Tous les tours de roue sont terminés !'
           : 'En attente du tirage';
         document.getElementById('wheelSongPrompt').textContent = gameState.queenChallengeFinished
-          ? "Les mots magiques sont apparus sur le côté droit de la roue."
+          ? "Les 10 mots magiques sont apparus sur le côté droit de la roue."
           : "Cliquez sur Lancer la roue pour désigner un joueur et découvrir sa carte mime.";
       } else {
+        layoutEl.classList.remove('queen-mode');
         headerTitle.textContent = '🎡 ROUE DES DÉFIS — CHANSON À FAIRE DEVINER';
         instrText.textContent =
           "Chaque personnage tiré au sort (une seule fois par joueur) doit faire deviner au groupe une chanson qui lui est communiquée. Vous avez plusieurs chances pour trouver la chanson !";
@@ -2251,8 +2295,9 @@
     function renderWheelRoster() {
       const list = document.getElementById('wheelRosterList');
       if (!list) return;
+      const players = getActivePlayers();
       const doneIds = getActiveDoneIds();
-      list.innerHTML = WHEEL_PLAYERS.map((p) => {
+      list.innerHTML = players.map((p) => {
         const done = doneIds.includes(p.id);
         return `<span class="wheel-roster-chip ${done ? 'done' : ''}">${done ? '✓ ' : ''}${p.name}</span>`;
       }).join('');
@@ -2292,8 +2337,9 @@
 
     function spinChallengeWheel() {
       if (gameState.isSpinning) return;
+      const players = getActivePlayers();
       const doneIds = getActiveDoneIds();
-      const remaining = WHEEL_PLAYERS.filter((p) => !doneIds.includes(p.id));
+      const remaining = players.filter((p) => !doneIds.includes(p.id));
       if (remaining.length === 0) return;
 
       gameState.isSpinning = true;
@@ -2306,8 +2352,8 @@
       updateWheelButtons();
 
       const chosen = remaining[Math.floor(Math.random() * remaining.length)];
-      const targetIdx = WHEEL_PLAYERS.findIndex((p) => p.id === chosen.id);
-      const sliceCount = WHEEL_PLAYERS.length;
+      const targetIdx = players.findIndex((p) => p.id === chosen.id);
+      const sliceCount = players.length;
       const sliceAngle = (Math.PI * 2) / sliceCount;
       const startRot = gameState.wheelRotation;
       const fullSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2;
@@ -2356,14 +2402,14 @@
           gameState.queenDoneIds.push(pid);
           const nextCount = Math.min(
             MAGIC_WORDS.length,
-            Math.round((gameState.queenDoneIds.length / WHEEL_PLAYERS.length) * MAGIC_WORDS.length)
+            gameState.queenDoneIds.length
           );
           if (nextCount > gameState.revealedMagicWordsCount) {
             gameState.lastAppearedWordIndex = nextCount - 1;
             gameState.revealedMagicWordsCount = nextCount;
           }
         }
-        if (gameState.queenDoneIds.length >= WHEEL_PLAYERS.length) {
+        if (gameState.queenDoneIds.length >= QUEEN_PLAYERS.length) {
           gameState.revealedMagicWordsCount = MAGIC_WORDS.length;
           gameState.queenChallengeFinished = true;
           addInventoryItem('magic_words_set');
@@ -2372,7 +2418,7 @@
         gameState.currentMimeCard = null;
         document.getElementById('wheelPickedName').textContent = 'Mime validé !';
         document.getElementById('wheelSongPrompt').textContent = gameState.queenChallengeFinished
-          ? "Tous les tours de roue sont accomplis et les mots magiques sont révélés à droite !"
+          ? "Tous les tours de roue sont accomplis et les 10 mots magiques sont révélés à droite !"
           : "Validation effective : un mot magique vient d'apparaître à droite ! Lancez la roue pour le joueur suivant.";
         renderMagicWordsList();
       } else {
@@ -2393,8 +2439,9 @@
     }
 
     function updateWheelButtons() {
+      const players = getActivePlayers();
       const doneIds = getActiveDoneIds();
-      const allDone = doneIds.length >= WHEEL_PLAYERS.length;
+      const allDone = doneIds.length >= players.length;
       const hasActivePlayer = Boolean(gameState.currentSpinPlayer) && !gameState.isSpinning;
 
       document.getElementById('spinWheelBtn').disabled = gameState.isSpinning || allDone || hasActivePlayer;
