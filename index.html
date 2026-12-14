@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 15</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 20</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -320,6 +320,11 @@
       display: flex;
     }
 
+    .modal-overlay.fullscreen-mission {
+      padding: 14px;
+      background: rgba(4, 10, 20, 0.96);
+    }
+
     .modal-box {
       background: var(--card-bg);
       border: 2px solid var(--accent-gold);
@@ -331,6 +336,16 @@
       padding: 18px 22px;
       position: relative;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-overlay.fullscreen-mission .modal-box {
+      max-width: none;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-radius: 12px;
     }
 
     .modal-close {
@@ -356,6 +371,14 @@
       border-radius: 8px;
       margin-top: 12px;
       display: block;
+    }
+
+    .modal-overlay.fullscreen-mission .mission-img {
+      flex: 1;
+      max-height: none;
+      height: 100%;
+      margin-top: 12px;
+      object-fit: contain;
     }
 
     .clue-detail-text {
@@ -617,12 +640,12 @@
       50% { box-shadow: 0 0 0 11px rgba(250, 204, 21, 0); }
     }
 
-    .hover-map-pin.locked {
+    .hover-map-pin.blocked {
       background: #ef4444;
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.8), 0 0 5px #000;
     }
 
-    .hover-map-pin.current {
+    .hover-map-pin.validated {
       background: #22c55e;
       box-shadow: 0 0 16px #22c55e, 0 0 6px #000;
     }
@@ -642,8 +665,8 @@
       transform: translate(-50%, -50%);
     }
 
-    #map-loupe.locked-border { border-color: #ef4444; }
-    #map-loupe.current-border { border-color: #22c55e; }
+    #map-loupe.blocked-border { border-color: #ef4444; }
+    #map-loupe.validated-border { border-color: #22c55e; }
 
     #map-banner {
       position: absolute;
@@ -729,7 +752,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 15)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 20)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -837,9 +860,9 @@
 
       <div id="map-legend-bar">
         <div>
-          <span><i class="dot" style="background:#22c55e;"></i>Position actuelle</span>
-          <span style="margin-left:12px;"><i class="dot" style="background:#facc15;"></i>Accessible</span>
-          <span style="margin-left:12px;"><i class="dot" style="background:#ef4444;"></i>Bloqué / Terminé</span>
+          <span><i class="dot" style="background:#facc15;"></i>Accessible</span>
+          <span style="margin-left:12px;"><i class="dot" style="background:#22c55e;"></i>Validé (verrouillé)</span>
+          <span style="margin-left:12px;"><i class="dot" style="background:#ef4444;"></i>Bloqué (non accessible)</span>
         </div>
         <span>Passez la souris sur un repère pour activer la loupe • Cliquez pour vous déplacer</span>
       </div>
@@ -913,6 +936,7 @@
       returnToPlace6Ready: false,
       marcheCompleted: false,
       pontCompleted: false,
+      embarcadereCompleted: false,
       oarsLoupeClicked: false,
       oarsTaken: false,
       blanketPlaced: false,
@@ -1279,7 +1303,7 @@
         mapZoneId: 'vieux_pont',
         getText: () => {
           if (gameState.marcheCompleted) {
-            return "Avec l'ensemble des personnages retrouvés, vous arrivez sur le pont devant le lutin. Donnons-lui l'argent pour pouvoir passer.";
+            return "Avec l'ensemble des personnages retrouvés, vous arrivez sur le pont devant le lutin. Donnons-leur l'argent pour pouvoir passer.";
           }
           if (gameState.aubergeCompleted) {
             return "Le groupe réuni s'approche du pont et fait face au passage gardé.";
@@ -1365,7 +1389,7 @@
         getSrc: () => (gameState.oarsTaken ? 'images/barque2.jpg' : 'images/barque1.jpg'),
         alt: 'Embarcadère Gelé et barques',
         mapZoneId: 'embarcadere_gele',
-        hasBarqueCarteLoupe: true,
+        getHasBarqueCarteLoupe: () => !gameState.oarsTaken,
         getHoverLoupes: () => {
           if (gameState.oarsTaken) {
             return [
@@ -1395,30 +1419,33 @@
           return "Vous voici à l'embarcadère gelé face aux barques. Les barques ont l'air complètement gelées et il manque des rames.";
         },
         getButtons: () => {
-          const btns = [];
           if (gameState.oarsTaken) {
-            btns.push({
-              label: "🚣 Monter dans les barques et suivre le courant",
-              action: () => {
-                removeInventoryItem('blanket');
-                gameState.blanketPlaced = true;
-                goToScene('depart_en_barque');
+            return [
+              {
+                label: "🚣 Monter dans les barques et suivre le courant",
+                action: () => {
+                  removeInventoryItem('blanket');
+                  gameState.blanketPlaced = true;
+                  gameState.embarcadereCompleted = true;
+                  goToScene('depart_en_barque');
+                }
               }
-            });
+            ];
           }
-          btns.push({
-            label: "🚠 Aller à la Gare du Téléphérique",
-            action: () => goToScene('gare_telepherique')
-          });
-          btns.push({
-            label: "🪓 Aller au Chalet des Bûcherons",
-            action: () => goToScene('chalet_bucherons')
-          });
-          btns.push({
-            label: "🗺️ Ouvrir la carte interactive",
-            action: () => openMapModal()
-          });
-          return btns;
+          return [
+            {
+              label: "🚠 Aller à la Gare du Téléphérique",
+              action: () => goToScene('gare_telepherique')
+            },
+            {
+              label: "🪓 Aller au Chalet des Bûcherons",
+              action: () => goToScene('chalet_bucherons')
+            },
+            {
+              label: "🗺️ Ouvrir la carte interactive",
+              action: () => openMapModal()
+            }
+          ];
         }
       },
 
@@ -1499,7 +1526,35 @@
         text: "La traversée se poursuit sur la banquise magique dans un tourbillon de lumière et de féerie.",
         getButtons: () => [
           {
-            label: "⛵ Continuer de naviguer",
+            label: "⛵ Continuer de naviguer jusqu’au quai",
+            action: () => goToScene('reine_des_glaces_quai')
+          }
+        ]
+      },
+
+      reine_des_glaces_quai: {
+        type: 'image',
+        src: 'images/arrivee-reine-des-glaces.jpg',
+        alt: 'Arrivée au quai auprès de la Reine des Glaces',
+        mapZoneId: 'embarcadere_gele',
+        text: "Bienvenue dans mon royaume glacé ! Je vous remercie d'être venus jusqu'à moi, et je peux vous accompagner dans votre mission. La suite du parcours peut être dangereuse : je vous propose de gagner un précieux mot secret qui vous permettra de vous protéger, utilisez-le à bon escient.",
+        getButtons: () => [
+          {
+            label: "🎡 Découvrir la roue à défis de la Reine",
+            action: () => goToScene('reine_roue_defis')
+          }
+        ]
+      },
+
+      reine_roue_defis: {
+        type: 'image',
+        src: 'images/reineroue_defis.jpg',
+        alt: 'La Roue à Défis de la Reine des Glaces',
+        mapZoneId: 'embarcadere_gele',
+        text: "La Reine des Glaces dévoile sa grande Roue à Défis devant les aventuriers réunis.",
+        getButtons: () => [
+          {
+            label: "🗺️ Ouvrir la carte interactive",
             action: () => openMapModal()
           }
         ]
@@ -1708,7 +1763,7 @@
         loupeBtn.title = 'Consulter le dossier de mission sur la tablette';
         loupeBtn.innerHTML = '🔍';
         loupeBtn.onclick = () => {
-          openVisualModal('images/missionnoel.jpg', '📁 DOSSIER CLASSIFIÉ — ORDRE DE MISSION');
+          openVisualModal('images/missionnoel.jpg', '📁 DOSSIER CLASSIFIÉ — ORDRE DE MISSION', '', true);
         };
         mediaWrapper.appendChild(loupeBtn);
       }
@@ -1731,7 +1786,10 @@
         mediaWrapper.appendChild(loupeMarcheBtn);
       }
 
-      if (scene.hasBarqueCarteLoupe) {
+      const showBarqueLoupe = typeof scene.getHasBarqueCarteLoupe === 'function'
+        ? scene.getHasBarqueCarteLoupe()
+        : Boolean(scene.hasBarqueCarteLoupe);
+      if (showBarqueLoupe) {
         const loupeBarqueBtn = document.createElement('button');
         loupeBarqueBtn.className = 'hotspot-loupe loupe-barque-carte';
         loupeBarqueBtn.title = 'Zoomer sur la carte interactive';
@@ -1817,7 +1875,9 @@
       });
     }
 
-    function openVisualModal(imgSrc, titleText, descText = '') {
+    function openVisualModal(imgSrc, titleText, descText = '', isFullscreen = false) {
+      const modalEl = document.getElementById('missionModal');
+      modalEl.classList.toggle('fullscreen-mission', Boolean(isFullscreen));
       document.getElementById('missionModalTitle').textContent = titleText || '🔍 DÉTAIL';
       document.getElementById('missionModalImg').src = imgSrc;
       const descEl = document.getElementById('missionModalDesc');
@@ -2126,36 +2186,44 @@
     }
 
     function getZoneStatus(zoneId) {
-      const currentScene = scenes[gameState.currentScene];
-      const currentZoneId = currentScene ? currentScene.mapZoneId : null;
-
-      if (currentZoneId && currentZoneId === zoneId) return 'current';
-
-      if (gameState.pontCompleted) {
-        if (zoneId === 'embarcadere_gele' || zoneId === 'chalet_bucherons' || zoneId === 'gare_telepherique') {
-          return 'accessible';
-        }
-        return 'locked';
-      }
-
       if (zoneId === 'place_centrale') {
-        if (gameState.returnToPlace6Ready) return 'accessible';
-        return gameState.grandePlaceLocked ? 'locked' : 'accessible';
+        if (gameState.pontCompleted) return 'validated';
+        if (gameState.grandePlaceLocked && !gameState.returnToPlace6Ready) return 'validated';
+        return 'accessible';
       }
+
       if (zoneId === 'auberge_sapin') {
-        return gameState.aubergeCompleted ? 'locked' : 'accessible';
+        return gameState.aubergeCompleted ? 'validated' : 'accessible';
       }
+
       if (zoneId === 'vieux_pont') {
-        return 'accessible';
+        return gameState.pontCompleted ? 'validated' : 'accessible';
       }
+
       if (zoneId === 'marche_noel') {
-        if (!gameState.aubergeCompleted || gameState.marcheCompleted) return 'locked';
+        if (gameState.marcheCompleted) return 'validated';
+        if (!gameState.aubergeCompleted) return 'blocked';
         return 'accessible';
       }
+
       if (zoneId === 'embarcadere_gele') {
-        return gameState.marcheCompleted ? 'accessible' : 'locked';
+        if (gameState.embarcadereCompleted) return 'validated';
+        if (!gameState.pontCompleted) return 'blocked';
+        return 'accessible';
       }
-      return 'locked';
+
+      if (zoneId === 'chalet_bucherons') {
+        if (gameState.oarsTaken) return 'validated';
+        if (!gameState.pontCompleted) return 'blocked';
+        return 'accessible';
+      }
+
+      if (zoneId === 'gare_telepherique') {
+        if (!gameState.pontCompleted) return 'blocked';
+        return 'accessible';
+      }
+
+      return 'blocked';
     }
 
     function openMapModal() {
@@ -2191,24 +2259,24 @@
           const bgY = -((zone.y / 100) * rect.height * zoomFactor - 115);
           loupe.style.backgroundPosition = `${bgX}px ${bgY}px`;
 
-          loupe.classList.remove('locked-border', 'current-border');
+          loupe.classList.remove('blocked-border', 'validated-border');
           banner.style.display = 'block';
           bannerTitle.textContent = zone.name;
 
-          if (status === 'current') {
-            loupe.classList.add('current-border');
+          if (status === 'validated') {
+            loupe.classList.add('validated-border');
             bannerTitle.style.color = '#4ade80';
             banner.style.borderColor = '#22c55e';
-            bannerSub.textContent = '📍 Position actuelle';
+            bannerSub.textContent = '🟢 Validé (verrouillé)';
           } else if (status === 'accessible' && zone.sceneId) {
             bannerTitle.style.color = '#facc15';
             banner.style.borderColor = '#facc15';
             bannerSub.textContent = '🟡 Accessible — Cliquer pour se déplacer';
           } else {
-            loupe.classList.add('locked-border');
+            loupe.classList.add('blocked-border');
             bannerTitle.style.color = '#f87171';
             banner.style.borderColor = '#ef4444';
-            bannerSub.textContent = '🔴 Bloqué ou déjà terminé';
+            bannerSub.textContent = '🔴 Bloqué (non accessible)';
           }
         });
 
@@ -2218,9 +2286,7 @@
         });
 
         pin.addEventListener('click', () => {
-          if (status === 'current') {
-            closeModal('mapModal');
-          } else if (status === 'accessible' && zone.sceneId) {
+          if (status === 'accessible' && zone.sceneId) {
             closeModal('mapModal');
             goToScene(zone.sceneId);
           }
@@ -2237,7 +2303,11 @@
     }
 
     function closeModal(modalId) {
-      document.getElementById(modalId).classList.remove('active');
+      const el = document.getElementById(modalId);
+      el.classList.remove('active');
+      if (modalId === 'missionModal') {
+        el.classList.remove('fullscreen-mission');
+      }
     }
 
     function closeModalOnBg(event, modalId) {
@@ -2262,6 +2332,7 @@
       gameState.returnToPlace6Ready = false;
       gameState.marcheCompleted = false;
       gameState.pontCompleted = false;
+      gameState.embarcadereCompleted = false;
       gameState.oarsLoupeClicked = false;
       gameState.oarsTaken = false;
       gameState.blanketPlaced = false;
