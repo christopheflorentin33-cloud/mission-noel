@@ -29,27 +29,23 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px;
+      padding: 16px 20px 24px;
     }
 
-    /* Barre d'inventaire persistante en haut de l'image */
-    .inventory-bar {
-      display: none;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+    /* Barre supérieure d'inventaire (4 objets du panier : argent, couverture, clé, jumelles) */
+    #top-inventory-bar {
       width: 100%;
       max-width: 980px;
       background: rgba(11, 25, 44, 0.92);
-      border: 2px solid var(--accent-gold);
+      border: 1px solid rgba(245, 176, 65, 0.45);
       border-radius: 12px;
       padding: 10px 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .inventory-bar.active {
+      margin-bottom: 12px;
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .inventory-label {
@@ -58,31 +54,38 @@
       font-size: 0.95rem;
     }
 
-    .inventory-chip {
-      background: rgba(31, 78, 120, 0.85);
-      border: 1px solid var(--accent-gold);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.88rem;
-      font-weight: 600;
+    #inventory-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
-    .inventory-empty {
-      font-size: 0.88rem;
+    .inv-badge {
+      background: #1b3b6f;
+      border: 1px solid var(--accent-gold);
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .inv-empty {
       color: var(--text-muted);
+      font-size: 0.86rem;
       font-style: italic;
     }
 
     header {
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       max-width: 980px;
       width: 100%;
     }
 
     header h1 {
-      font-size: 1.8rem;
+      font-size: 1.75rem;
       color: var(--accent-gold);
       letter-spacing: 1px;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
@@ -118,7 +121,7 @@
       display: block;
     }
 
-    /* Loupes interactives (tablette avion, panneau d'orientation & marché de Noël) */
+    /* Loupes interactives animées en surcouche UI */
     .hotspot-loupe {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -154,14 +157,9 @@
       top: 52%;
     }
 
-    .loupe-marche-roue {
-      left: 32%;
-      top: 60%;
-    }
-
-    .loupe-marche-carte {
-      left: 76%;
-      top: 62%;
+    .loupe-roue-marche {
+      left: 48%;
+      top: 56%;
     }
 
     @keyframes pulseLoupe {
@@ -170,7 +168,6 @@
       100% { box-shadow: 0 0 0 0 rgba(245, 176, 65, 0); }
     }
 
-    /* Zone zoom carte interactive dans le hall (6 personnages) */
     .hotspot-map-zoom {
       position: absolute;
       right: 24px;
@@ -313,77 +310,57 @@
     /* Roue des défis */
     .wheel-players-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 10px;
       margin: 14px 0;
     }
 
     .wheel-player-card {
-      background: rgba(11, 25, 44, 0.85);
-      border: 1px solid rgba(245, 176, 65, 0.5);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
+      background: rgba(11, 25, 44, 0.8);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      text-align: center;
     }
 
     .wheel-player-card.done {
-      opacity: 0.55;
+      background: rgba(30, 132, 73, 0.25);
       border-color: #2ecc71;
+      color: #86efac;
       text-decoration: line-through;
     }
 
-    .wheel-status-box {
-      background: rgba(11, 25, 44, 0.9);
+    .wheel-result-box {
+      background: rgba(11, 25, 44, 0.85);
       border-left: 4px solid var(--accent-gold);
+      padding: 12px 16px;
       border-radius: 8px;
-      padding: 14px 16px;
       margin: 12px 0;
       font-size: 1.05rem;
-      line-height: 1.5;
     }
 
-    /* Panier du chalet des jouets & cadenas */
-    .basket-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 14px 0;
-    }
-
-    .basket-item-card {
-      background: rgba(11, 25, 44, 0.85);
-      border: 1px solid var(--accent-gold);
-      border-radius: 10px;
-      padding: 12px;
-      font-weight: 600;
-      color: var(--text-light);
-    }
-
-    .code-input-row {
+    /* Cadenas 4 chiffres */
+    .padlock-row {
       display: flex;
-      gap: 12px;
-      align-items: center;
-      margin-top: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 16px 0;
     }
 
-    .code-input {
-      background: #0b192c;
-      color: var(--accent-gold);
-      border: 2px solid var(--accent-gold);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 1.25rem;
-      letter-spacing: 0.25em;
-      width: 150px;
+    .padlock-digit {
+      width: 58px;
+      height: 68px;
+      font-size: 2rem;
+      font-weight: 800;
       text-align: center;
-      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid var(--accent-gold);
+      background: #0b192c;
+      color: #facc15;
     }
 
-    /* En-tête dynamique de la carte interactive */
+    /* Carte interactive */
     .map-header-bar {
       display: flex;
       flex-wrap: wrap;
@@ -566,9 +543,9 @@
       font-size: 0.9rem;
       color: var(--text-muted);
       display: flex;
+      flex-wrap: wrap;
       gap: 16px;
       align-items: center;
-      flex-wrap: wrap;
       justify-content: center;
     }
 
@@ -590,10 +567,10 @@
 </head>
 <body>
 
-  <!-- Inventaire persistant en haut de l'écran -->
-  <div class="inventory-bar" id="inventoryBar">
-    <span class="inventory-label">🎒 Inventaire du panier :</span>
-    <div id="inventorySlots" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;"></div>
+  <!-- Barre supérieure d'inventaire (4 objets : argent, couverture, clé, jumelles) -->
+  <div id="top-inventory-bar">
+    <span class="inventory-label">🎒 Inventaire :</span>
+    <div id="inventory-items"></div>
   </div>
 
   <header>
@@ -601,9 +578,7 @@
   </header>
 
   <main class="game-container" id="gameContainer">
-    <div class="media-wrapper" id="mediaWrapper">
-      <!-- Image ou vidéo injectée dynamiquement -->
-    </div>
+    <div class="media-wrapper" id="mediaWrapper"></div>
 
     <div class="scene-content">
       <p class="scene-text" id="sceneText"></p>
@@ -616,75 +591,75 @@
     <button class="reset-link" onclick="resetGame()">Recommencer l'aventure</button>
   </footer>
 
-  <!-- Pop-up Dossier de Mission (tablette avion) -->
+  <!-- Pop-up Dossier de Mission -->
   <div class="modal-overlay" id="missionModal" onclick="closeModalOnBg(event, 'missionModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span style="color:var(--accent-gold); font-weight:700;">📁 DOSSIER CLASSIFIÉ — ORDRE DE MISSION</span>
         <button class="modal-close" onclick="closeModal('missionModal')">✕ Fermer</button>
       </div>
-      <img class="mission-img" src="images/missionnoel.jpg" alt="Dossier classifié Mission Noël — Destination le village pas si enchanté" />
+      <img class="mission-img" src="images/missionnoel.jpg" alt="Dossier classifié Mission Noël" />
     </div>
   </div>
 
-  <!-- Pop-up Roue des Défis (6 personnages, sélection unique, chants de Noël bouche pleine de bonbons) -->
+  <!-- Pop-up Roue des Défis (sélection unique sans répétition, chants de Noël bouche pleine de bonbons) -->
   <div class="modal-overlay" id="wheelModal" onclick="closeModalOnBg(event, 'wheelModal')">
     <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="color:var(--accent-gold); font-weight:700;">🎡 ROUE DES DÉFIS — CHANTS DE NOËL BOUCHE PLEINE DE BONBONS</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🎡 ROUE DES DÉFIS — CHANTS DE NOËL</span>
         <button class="modal-close" onclick="closeModal('wheelModal')">✕ Fermer</button>
       </div>
-      <img class="mission-img" src="images/defis.jpg" alt="Défis de Noël" style="max-height:190px;object-fit:cover;" />
-      <div class="wheel-status-box" id="wheelStatusText">
-        Chaque joueur est tiré une seule fois sans répétition pour chanter un chant de Noël la bouche pleine de bonbons.
-      </div>
+      <img class="mission-img" src="images/defis.jpg" alt="Défis de Noël" style="max-height:220px; object-fit:contain; margin-top:0;" />
       <div class="wheel-players-grid" id="wheelPlayersGrid"></div>
-      <div class="actions-grid" style="margin-top:14px;">
-        <button class="action-btn" id="spinWheelBtn" onclick="spinWheel()">🎲 Lancer la roue</button>
-        <button class="action-btn" id="validateWheelPlayerBtn" onclick="validateWheelPlayer()" disabled>✅ Défi validé</button>
-        <button class="action-btn" id="goToChaletsFromWheelBtn" style="display:none;" onclick="openChaletsAfterWheel()">🏠 Accéder aux chalets</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Pop-up Chalet des Jouets & Panier (4 éléments) -->
-  <div class="modal-overlay" id="basketModal" onclick="closeModalOnBg(event, 'basketModal')">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="color:var(--accent-gold); font-weight:700;">🎁 CHALET DES JOUETS — PANIER</span>
-        <button class="modal-close" onclick="closeModal('basketModal')">✕ Fermer</button>
-      </div>
-      <img class="mission-img" src="images/image_chalet_1.jpg" alt="Chalet des jouets" style="max-height:220px;object-fit:cover;" />
-      <div class="basket-grid">
-        <div class="basket-item-card">💶 De l'argent</div>
-        <div class="basket-item-card">🧣 Des couvertures</div>
-        <div class="basket-item-card">🔑 Une clé</div>
-        <div class="basket-item-card">🔭 Une paire de jumelles</div>
+      <div class="wheel-result-box" id="wheelResultBox">
+        Épreuve : chanter un chant de Noël la bouche pleine de bonbons ! Chaque joueur ne passe qu'une seule fois.
       </div>
       <div class="actions-grid">
-        <button class="action-btn" onclick="takeBasketItems()">🎒 Prendre ces éléments</button>
+        <button class="action-btn" id="spinWheelBtn" onclick="spinWheelOnce()">🎲 Lancer la roue</button>
+        <button class="action-btn" id="validateWheelBtn" onclick="validateWheelPlayer()" disabled>✅ Valider le passage</button>
+        <button class="action-btn" id="goChaletsBtn" onclick="goToChaletsFromWheel()" style="display:none;">🏠 Accéder aux chalets</button>
       </div>
     </div>
   </div>
 
-  <!-- Pop-up Chalet Verrouillé (Code 5121 -> Vidéo marchenoel.mp4) -->
-  <div class="modal-overlay" id="lockedChaletModal" onclick="closeModalOnBg(event, 'lockedChaletModal')">
+  <!-- Pop-up Panier du Chalet des Jouets (4 objets : argent, couverture, clé, jumelles) -->
+  <div class="modal-overlay" id="basketModal" onclick="closeModalOnBg(event, 'basketModal')">
     <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="color:var(--accent-gold); font-weight:700;">🔒 CHALET VERROUILLÉ — CADENAS</span>
-        <button class="modal-close" onclick="closeModal('lockedChaletModal')">✕ Fermer</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🧺 CHALET DES JOUETS — PANIER D'OBJETS</span>
+        <button class="modal-close" onclick="closeModal('basketModal')">✕ Fermer</button>
       </div>
-      <img class="mission-img" src="images/chalet_2.jpg" alt="Chalet verrouillé" style="max-height:220px;object-fit:cover;" />
-      <p style="margin-top:12px;color:var(--text-light);">Saisissez le code à 4 chiffres pour déverrouiller le cadenas du chalet :</p>
-      <div class="code-input-row">
-        <input type="text" id="padlockCodeInput" class="code-input" maxlength="4" placeholder="0000" />
-        <button class="action-btn" onclick="unlockLockedChalet()">🔓 Déverrouiller</button>
+      <p class="scene-text" style="margin-bottom:16px;">
+        Le panier contient 4 éléments : de l'argent, des couvertures, une clé et une paire de jumelles. Prenez-les pour les garder en haut de l'écran et les utiliser au bon moment.
+      </p>
+      <div class="actions-grid">
+        <button class="action-btn" onclick="takeBasketItems()">🎁 Prendre les 4 objets</button>
       </div>
-      <div id="padlockFeedback" style="margin-top:10px;color:var(--accent-gold);font-weight:600;"></div>
     </div>
   </div>
 
-  <!-- Pop-up Carte Interactive avec Zoom Intégré et En-tête Dynamique -->
+  <!-- Pop-up Cadenas Chalet Verrouillé (Code : 5121 -> marchenoel.mp4) -->
+  <div class="modal-overlay" id="padlockModal" onclick="closeModalOnBg(event, 'padlockModal')">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🔒 CHALET VERROUILLÉ — CADENAS</span>
+        <button class="modal-close" onclick="closeModal('padlockModal')">✕ Fermer</button>
+      </div>
+      <p class="scene-text">Entrez le code à 4 chiffres pour déverrouiller le cadenas et lancer la vidéo de libération.</p>
+      <div class="padlock-row">
+        <input type="text" maxlength="1" class="padlock-digit" id="code-d0" value="0" />
+        <input type="text" maxlength="1" class="padlock-digit" id="code-d1" value="0" />
+        <input type="text" maxlength="1" class="padlock-digit" id="code-d2" value="0" />
+        <input type="text" maxlength="1" class="padlock-digit" id="code-d3" value="0" />
+      </div>
+      <div id="padlockFeedback" style="text-align:center; min-height:24px; margin-bottom:12px; color:#facc15; font-weight:700;"></div>
+      <div class="actions-grid">
+        <button class="action-btn" onclick="validatePadlock5121()">🔓 Déverrouiller le cadenas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Carte Interactive -->
   <div class="modal-overlay" id="mapModal" onclick="closeModalOnBg(event, 'mapModal')">
     <div class="modal-box">
       <div class="map-header-bar">
@@ -713,37 +688,62 @@
   </div>
 
   <script>
-    const ITEM_LABELS = {
+    const ITEM_NAMES = {
       money: "💶 Argent",
       blanket: "🧣 Couverture",
       key: "🔑 Clé",
       binoculars: "🔭 Jumelles"
     };
 
-    const WHEEL_PLAYERS = ["Claudine", "Léa", "Christopher", "Maman", "Sarah", "Papa"];
+    const WHEEL_CAST = ["Claudine", "Léa", "Christopher", "Maman", "Sarah", "Papa"];
     const CAROLS = [
       "Petit Papa Noël",
       "Vive le vent",
       "Mon beau sapin",
       "Douce nuit",
       "Jingle Bells",
-      "Les anges dans nos campagnes"
+      "All I Want for Christmas Is You"
     ];
 
     const gameState = {
       currentScene: 'bureau',
       aubergeCompleted: false,
       grandePlaceLocked: false,
+      returnToPlace6Ready: false,
       marcheCompleted: false,
-      chaletUnlocked: false,
-      moneyGivenAtBridge: false,
       teamSize: 3,
-      hasFreedNewCharacters: false,
+      selectedMapLocationId: null,
       inventory: [],
-      usedWheelPlayers: [],
-      currentWheelPlayer: null,
-      selectedMapLocationId: null
+      wheelDone: [],
+      currentWheelPlayer: null
     };
+
+    function renderInventoryBar() {
+      const box = document.getElementById('inventory-items');
+      if (!box) return;
+      if (gameState.inventory.length === 0) {
+        box.innerHTML = `<span class="inv-empty">Aucun objet dans l'inventaire</span>`;
+        return;
+      }
+      box.innerHTML = gameState.inventory
+        .map((key) => `<span class="inv-badge">${ITEM_NAMES[key] || key}</span>`)
+        .join('');
+    }
+
+    function takeBasketItems() {
+      ['money', 'blanket', 'key', 'binoculars'].forEach((item) => {
+        if (!gameState.inventory.includes(item)) {
+          gameState.inventory.push(item);
+        }
+      });
+      renderInventoryBar();
+      closeModal('basketModal');
+    }
+
+    function removeInventoryItem(itemKey) {
+      gameState.inventory = gameState.inventory.filter((k) => k !== itemKey);
+      renderInventoryBar();
+    }
 
     const villageLocations = [
       {
@@ -754,7 +754,10 @@
         zoom: 2.1,
         actionLabel: '🎄 Aller sur la Grande Place',
         targetScene: 'grande_place',
-        getStatus: () => (gameState.grandePlaceLocked && !gameState.aubergeCompleted ? 'valide' : 'disponible')
+        getStatus: () => {
+          if (gameState.returnToPlace6Ready) return 'disponible';
+          return gameState.grandePlaceLocked ? 'valide' : 'disponible';
+        }
       },
       {
         id: 'auberge_sapin',
@@ -784,7 +787,10 @@
         zoom: 2.1,
         actionLabel: '🎁 Se rendre au marché de Noël',
         targetScene: 'marche_noel',
-        getStatus: () => (gameState.aubergeCompleted ? 'disponible' : 'bloque')
+        getStatus: () => {
+          if (gameState.marcheCompleted) return 'valide';
+          return gameState.aubergeCompleted ? 'disponible' : 'bloque';
+        }
       },
       {
         id: 'chalet_bucherons',
@@ -834,7 +840,7 @@
         zoom: 2.2,
         actionLabel: '🚣 Approcher de l’Embarcadère Gelé',
         targetScene: 'carte_embarcadere',
-        getStatus: () => (gameState.moneyGivenAtBridge ? 'disponible' : 'bloque')
+        getStatus: () => (gameState.marcheCompleted ? 'disponible' : 'bloque')
       },
       {
         id: 'clairiere_rennes',
@@ -924,12 +930,15 @@
 
       grande_place: {
         type: 'image',
-        src: 'images/05_place_centrale_panneau.jpg',
-        alt: 'Panneau d’orientation sur la Grande Place',
+        getSrc: () => (gameState.returnToPlace6Ready ? 'images/place6.jpg' : 'images/05_place_centrale_panneau.jpg'),
+        alt: 'Grande Place du village',
         hasPanneauLoupe: true,
-        getText: () => gameState.teamSize >= 6
-          ? "Regardons la carte pour voir nos options avec toute l'équipe réunie."
-          : "Claudine, Léa et Christopher font face au panneau d'orientation, ce panneau permet de prendre connaissance de l’étendue du village.",
+        getText: () => {
+          if (gameState.returnToPlace6Ready) {
+            return "Regardons la carte pour voir nos options avec les 6 personnages réunis sur la Grande Place.";
+          }
+          return "Claudine, Léa et Christopher font face au panneau d'orientation, ce panneau permet de prendre connaissance de l’étendue du village.";
+        },
         getButtons: () => {
           const btns = [
             {
@@ -943,7 +952,7 @@
               label: "🏠 Entrer dans l’Auberge",
               action: () => goToScene('auberge_hall')
             });
-          } else {
+          } else if (!gameState.marcheCompleted) {
             btns.push({
               label: "🎁 Se rendre au marché de Noël",
               action: () => goToScene('marche_noel')
@@ -1006,6 +1015,7 @@
             label: "🚪 Revenir dans le hall de l’Auberge",
             action: () => {
               gameState.grandePlaceLocked = true;
+              gameState.returnToPlace6Ready = true;
               goToScene('auberge_retour_hall');
             }
           }
@@ -1023,6 +1033,7 @@
             action: () => {
               if (gameState.aubergeCompleted) {
                 gameState.grandePlaceLocked = true;
+                gameState.returnToPlace6Ready = true;
                 goToScene('auberge_retour_hall');
               } else {
                 goToScene('auberge_hall');
@@ -1037,11 +1048,14 @@
         src: 'images/retour_dans_le_hall_6_personnages.jpg',
         alt: 'Les 6 aventuriers réunis dans le hall de l’Auberge',
         hasMapZoom: true,
-        text: "Le village est vraiment dangereux ! Il va falloir être vigilant, regardons la carte pour continuer la mission avec les six personnages.",
+        text: "Le village est vraiment dangereux ! Il va falloir être vigilant, regardons la carte ou revenons sur la Grande Place avec les 6 personnages.",
         getButtons: () => [
           {
             label: "🎄 Revenir sur la Grande Place",
-            action: () => goToScene('grande_place')
+            action: () => {
+              gameState.returnToPlace6Ready = true;
+              goToScene('grande_place');
+            }
           },
           {
             label: "🎁 Se rendre au marché de Noël",
@@ -1057,8 +1071,8 @@
       marche_noel: {
         type: 'image',
         src: 'images/09_marche_noel.jpg',
-        alt: 'Marché de Noël',
-        hasMarcheLoupes: true,
+        alt: 'Entrée du Marché de Noël',
+        hasMarcheLoupe: true,
         text: "Le marché de Noël semble ouvert. Les échoppes sont bien garnies. Il y a à l'entrée une sorte de roue. Approchons-nous voir à quoi elle ressemble.",
         getButtons: () => [
           {
@@ -1071,7 +1085,7 @@
       marche_noel_roue: {
         type: 'image',
         src: 'images/09_marche_noel_roue.jpg',
-        alt: 'La roue des défis au Marché de Noël',
+        alt: 'La Roue des Défis au Marché de Noël',
         text: "Chaque personnage semble avoir son portrait identifié sur la roue, un peu comme si le jeu nous attendait.",
         getButtons: () => [
           {
@@ -1085,202 +1099,82 @@
         type: 'image',
         src: 'images/09_marche_noel_chalets.jpg',
         alt: 'Les chalets du Marché de Noël',
-        getText: () => gameState.chaletUnlocked
-          ? "Le chalet verrouillé est déverrouillé et les nouveaux personnages ont été libérés !"
-          : "Les défis de la roue sont validés ! Visitez le chalet des jouets pour récupérer le panier d'objets, puis ouvrez le chalet verrouillé.",
-        getButtons: () => {
-          const btns = [
-            {
-              label: "🎁 Chalet des jouets (Panier)",
-              action: () => openModal('basketModal')
-            },
-            {
-              label: "🔒 Chalet verrouillé (Cadenas)",
-              action: () => openModal('lockedChaletModal')
-            }
-          ];
-          if (gameState.chaletUnlocked) {
-            btns.push({
-              label: "🎬 Lancer la vidéo de libération",
-              action: () => goToScene('video_liberation')
-            });
-          }
-          return btns;
-        }
-      },
-
-      video_liberation: {
-        type: 'video',
-        src: 'marchenoel.mp4',
-        text: "Le cadenas du chalet est déverrouillé : les nouveaux personnages sont libérés et rejoignent l'équipe !",
+        text: "Les défis de la roue sont relevés ! Fouillez le panier du chalet des jouets pour récupérer les 4 objets, puis déverrouillez le chalet fermé.",
         getButtons: () => [
           {
-            label: "Aller sur le pont",
-            action: () => goToScene('pont')
+            label: "🧺 Chalet des jouets (Panier)",
+            action: () => openModal('basketModal')
+          },
+          {
+            label: "🔒 Chalet verrouillé (Cadenas)",
+            action: () => openModal('padlockModal')
+          }
+        ]
+      },
+
+      video_liberation_marche: {
+        type: 'video',
+        src: 'marchenoel.mp4',
+        text: "Le cadenas est déverrouillé : de nouveaux personnages sont libérés et rejoignent l'aventure !",
+        getButtons: () => [
+          {
+            label: "🌉 Aller sur le pont",
+            action: () => {
+              gameState.marcheCompleted = true;
+              goToScene('pont');
+            }
           }
         ]
       },
 
       pont: {
         type: 'image',
-        src: 'images/10_carrefour_vieux_pont.jpg',
-        alt: 'Le Pont — Retrouvailles des personnages et passage',
-        getText: () => gameState.hasFreedNewCharacters
-          ? "Tous les personnages retrouvés sont réunis au pont. Un lutin garde le passage : donnons-lui l'argent pour pouvoir passer."
-          : "Vous êtes au niveau du pont. Donnons l'argent au lutin pour pouvoir passer.",
-        getButtons: () => [
-          {
-            label: "Donner l'argent au lutin",
-            action: () => giveMoneyToLutinOnBridge()
+        src: 'images/pont_scrooge.jpg',
+        alt: 'Le Pont avec les lutins',
+        getText: () => {
+          if (gameState.marcheCompleted) {
+            return "Avec l'ensemble des personnages retrouvés, vous arrivez sur le pont devant les lutins. Donnons-leur l'argent pour pouvoir passer.";
           }
-        ]
+          return "Les lutins gardent le passage du pont. Revenons lorsque nous aurons de quoi les payer.";
+        },
+        getButtons: () => {
+          if (gameState.marcheCompleted) {
+            return [
+              {
+                label: "💶 Donner l'argent au lutin",
+                action: () => {
+                  removeInventoryItem('money');
+                  goToScene('carte_embarcadere');
+                }
+              }
+            ];
+          }
+          return [
+            {
+              label: "🗺️ Observer la carte",
+              action: () => openMapModal('vieux_pont')
+            },
+            {
+              label: "🎁 Se rendre au marché de Noël",
+              action: () => goToScene('marche_noel')
+            }
+          ];
+        }
       },
 
       carte_embarcadere: {
         type: 'image',
         src: 'images/07_carte_complete_noms.jpg',
-        alt: "Carte avec l'embarcadère",
-        text: "Le lutin a reçu l'argent et le passage est ouvert ! Voici la carte avec l'embarcadère.",
+        alt: 'Carte avec l’embarcadère',
+        text: "Les lutins ont reçu l'argent et laissent passer tout le groupe ! Consultons la carte pour rejoindre l'embarcadère.",
         getButtons: () => [
           {
-            label: "🗺️ Consulter la carte",
+            label: "🗺️ Ouvrir la carte vers l'embarcadère",
             action: () => openMapModal('embarcadere_gele')
           }
         ]
       }
     };
-
-    function renderInventory() {
-      const bar = document.getElementById('inventoryBar');
-      const slots = document.getElementById('inventorySlots');
-      if (!bar || !slots) return;
-
-      if (gameState.inventory.length === 0) {
-        bar.classList.remove('active');
-        slots.innerHTML = `<span class="inventory-empty">Aucun objet</span>`;
-        return;
-      }
-
-      bar.classList.add('active');
-      slots.innerHTML = gameState.inventory
-        .map((key) => `<span class="inventory-chip">${ITEM_LABELS[key] || key}</span>`)
-        .join('');
-    }
-
-    function takeBasketItems() {
-      const fourItems = ['money', 'blanket', 'key', 'binoculars'];
-      fourItems.forEach((item) => {
-        if (!gameState.inventory.includes(item)) {
-          gameState.inventory.push(item);
-        }
-      });
-      renderInventory();
-      closeModal('basketModal');
-    }
-
-    function removeInventoryItem(itemKey) {
-      gameState.inventory = gameState.inventory.filter((item) => item !== itemKey);
-      renderInventory();
-    }
-
-    function openWheelModal() {
-      renderWheelPlayers();
-      updateWheelButtons();
-      document.getElementById('wheelStatusText').textContent =
-        "Chaque joueur est tiré une seule fois sans répétition pour chanter un chant de Noël la bouche pleine de bonbons.";
-      openModal('wheelModal');
-    }
-
-    function renderWheelPlayers() {
-      const grid = document.getElementById('wheelPlayersGrid');
-      if (!grid) return;
-      grid.innerHTML = WHEEL_PLAYERS.map((player) => {
-        const isDone = gameState.usedWheelPlayers.includes(player);
-        return `<div class="wheel-player-card ${isDone ? 'done' : ''}">
-          <span>${player}</span>
-          <span>${isDone ? '✓ Validé' : 'En attente'}</span>
-        </div>`;
-      }).join('');
-    }
-
-    function spinWheel() {
-      const remaining = WHEEL_PLAYERS.filter((p) => !gameState.usedWheelPlayers.includes(p));
-      if (remaining.length === 0) {
-        document.getElementById('wheelStatusText').textContent =
-          "Tous les 6 personnages ont relevé leur défi de chant de Noël la bouche pleine de bonbons !";
-        updateWheelButtons();
-        return;
-      }
-
-      const pickedPlayer = remaining[Math.floor(Math.random() * remaining.length)];
-      const pickedCarol = CAROLS[Math.floor(Math.random() * CAROLS.length)];
-      gameState.currentWheelPlayer = pickedPlayer;
-
-      document.getElementById('wheelStatusText').textContent =
-        `${pickedPlayer} doit chanter « ${pickedCarol} » la bouche pleine de bonbons !`;
-      updateWheelButtons();
-    }
-
-    function validateWheelPlayer() {
-      if (!gameState.currentWheelPlayer) return;
-      if (!gameState.usedWheelPlayers.includes(gameState.currentWheelPlayer)) {
-        gameState.usedWheelPlayers.push(gameState.currentWheelPlayer);
-      }
-      gameState.currentWheelPlayer = null;
-      renderWheelPlayers();
-      updateWheelButtons();
-
-      if (gameState.usedWheelPlayers.length === WHEEL_PLAYERS.length) {
-        gameState.marcheCompleted = true;
-        document.getElementById('wheelStatusText').textContent =
-          "Bravo ! Les 6 défis sont validés. Vous pouvez maintenant accéder aux chalets.";
-      } else {
-        document.getElementById('wheelStatusText').textContent =
-          "Défi validé ! Relancez la roue pour tirer un nouveau joueur.";
-      }
-    }
-
-    function updateWheelButtons() {
-      const spinBtn = document.getElementById('spinWheelBtn');
-      const validateBtn = document.getElementById('validateWheelPlayerBtn');
-      const chaletsBtn = document.getElementById('goToChaletsFromWheelBtn');
-      const allDone = gameState.usedWheelPlayers.length === WHEEL_PLAYERS.length;
-
-      spinBtn.disabled = allDone;
-      validateBtn.disabled = !gameState.currentWheelPlayer;
-      chaletsBtn.style.display = allDone ? 'inline-flex' : 'none';
-    }
-
-    function openChaletsAfterWheel() {
-      closeModal('wheelModal');
-      goToScene('marche_noel_chalets');
-    }
-
-    function unlockLockedChalet() {
-      const input = document.getElementById('padlockCodeInput');
-      const feedback = document.getElementById('padlockFeedback');
-      const code = (input.value || '').trim();
-
-      if (code === '5121') {
-        gameState.chaletUnlocked = true;
-        gameState.hasFreedNewCharacters = true;
-        gameState.teamSize = 10;
-        updateTeamDisplay();
-        feedback.textContent = "Code 5121 validé ! Lancement de la vidéo marchenoel.mp4...";
-        setTimeout(() => {
-          closeModal('lockedChaletModal');
-          goToScene('video_liberation');
-        }, 450);
-      } else {
-        feedback.textContent = "Code incorrect. Réessayez.";
-      }
-    }
-
-    function giveMoneyToLutinOnBridge() {
-      removeInventoryItem('money');
-      gameState.moneyGivenAtBridge = true;
-      goToScene('carte_embarcadere');
-    }
 
     function goToScene(sceneKey) {
       gameState.currentScene = sceneKey;
@@ -1289,6 +1183,8 @@
 
     function renderScene() {
       const scene = scenes[gameState.currentScene];
+      if (!scene) return;
+
       const mediaWrapper = document.getElementById('mediaWrapper');
       const sceneText = document.getElementById('sceneText');
       const actionsGrid = document.getElementById('actionsGrid');
@@ -1299,14 +1195,14 @@
         const video = document.createElement('video');
         video.src = scene.src;
         video.autoplay = true;
-        video.loop = false;
+        video.loop = true;
         video.muted = false;
         video.controls = true;
         video.playsInline = true;
         mediaWrapper.appendChild(video);
       } else {
         const img = document.createElement('img');
-        img.src = scene.src;
+        img.src = typeof scene.getSrc === 'function' ? scene.getSrc() : scene.src;
         img.alt = scene.alt || 'Visuel Mission Noël';
         mediaWrapper.appendChild(img);
       }
@@ -1329,20 +1225,13 @@
         mediaWrapper.appendChild(loupePanneauBtn);
       }
 
-      if (scene.hasMarcheLoupes) {
-        const loupeRoue = document.createElement('button');
-        loupeRoue.className = 'hotspot-loupe loupe-marche-roue';
-        loupeRoue.title = 'Se rapprocher de la roue';
-        loupeRoue.innerHTML = '🔍';
-        loupeRoue.onclick = () => goToScene('marche_noel_roue');
-        mediaWrapper.appendChild(loupeRoue);
-
-        const loupeCarte = document.createElement('button');
-        loupeCarte.className = 'hotspot-loupe loupe-marche-carte';
-        loupeCarte.title = 'Consulter la carte';
-        loupeCarte.innerHTML = '🔍';
-        loupeCarte.onclick = () => openMapModal('marche_noel');
-        mediaWrapper.appendChild(loupeCarte);
+      if (scene.hasMarcheLoupe) {
+        const loupeMarcheBtn = document.createElement('button');
+        loupeMarcheBtn.className = 'hotspot-loupe loupe-roue-marche';
+        loupeMarcheBtn.title = 'Se rapprocher de la roue';
+        loupeMarcheBtn.innerHTML = '🔍';
+        loupeMarcheBtn.onclick = () => goToScene('marche_noel_roue');
+        mediaWrapper.appendChild(loupeMarcheBtn);
       }
 
       if (scene.hasMapZoom) {
@@ -1366,6 +1255,80 @@
       });
     }
 
+    // Roue des défis (sélection unique sans répétition)
+    function openWheelModal() {
+      renderWheelPlayers();
+      updateWheelControls();
+      openModal('wheelModal');
+    }
+
+    function renderWheelPlayers() {
+      const grid = document.getElementById('wheelPlayersGrid');
+      if (!grid) return;
+      grid.innerHTML = WHEEL_CAST.map((name) => {
+        const isDone = gameState.wheelDone.includes(name);
+        return `<div class="wheel-player-card ${isDone ? 'done' : ''}">${isDone ? '✓ ' : ''}${name}</div>`;
+      }).join('');
+    }
+
+    function spinWheelOnce() {
+      const remaining = WHEEL_CAST.filter((p) => !gameState.wheelDone.includes(p));
+      if (remaining.length === 0) return;
+
+      const pickedPlayer = remaining[Math.floor(Math.random() * remaining.length)];
+      const pickedCarol = CAROLS[Math.floor(Math.random() * CAROLS.length)];
+      gameState.currentWheelPlayer = pickedPlayer;
+
+      document.getElementById('wheelResultBox').textContent =
+        `Sélectionné : ${pickedPlayer} — Défi : chanter « ${pickedCarol} » la bouche pleine de bonbons !`;
+      document.getElementById('validateWheelBtn').disabled = false;
+    }
+
+    function validateWheelPlayer() {
+      if (!gameState.currentWheelPlayer) return;
+      if (!gameState.wheelDone.includes(gameState.currentWheelPlayer)) {
+        gameState.wheelDone.push(gameState.currentWheelPlayer);
+      }
+      gameState.currentWheelPlayer = null;
+      document.getElementById('validateWheelBtn').disabled = true;
+      renderWheelPlayers();
+      updateWheelControls();
+    }
+
+    function updateWheelControls() {
+      const allDone = gameState.wheelDone.length >= WHEEL_CAST.length;
+      document.getElementById('spinWheelBtn').disabled = allDone;
+      document.getElementById('goChaletsBtn').style.display = allDone ? 'inline-flex' : 'none';
+      if (allDone) {
+        document.getElementById('wheelResultBox').textContent =
+          "Tous les joueurs sont passés une seule fois ! Vous pouvez maintenant accéder aux chalets.";
+      }
+    }
+
+    function goToChaletsFromWheel() {
+      closeModal('wheelModal');
+      goToScene('marche_noel_chalets');
+    }
+
+    // Cadenas 4 chiffres -> code 5121 -> vidéo marchenoel.mp4
+    function validatePadlock5121() {
+      const d0 = document.getElementById('code-d0').value.trim();
+      const d1 = document.getElementById('code-d1').value.trim();
+      const d2 = document.getElementById('code-d2').value.trim();
+      const d3 = document.getElementById('code-d3').value.trim();
+      const code = `${d0}${d1}${d2}${d3}`;
+      const feedback = document.getElementById('padlockFeedback');
+
+      if (code === '5121') {
+        feedback.textContent = "Code 5121 validé ! Lancement de la vidéo...";
+        closeModal('padlockModal');
+        goToScene('video_liberation_marche');
+      } else {
+        feedback.textContent = "Code incorrect. Réessayez.";
+      }
+    }
+
+    // Carte interactive
     function openMapModal(initialLocationId = null) {
       renderMapElements();
       openModal('mapModal');
@@ -1449,13 +1412,13 @@
       const actionContainer = document.getElementById('mapActionContainer');
       actionContainer.innerHTML = '';
 
-      if (status === 'bloque' || !loc.targetScene) {
+      if (status === 'bloque') {
         const blockedBtn = document.createElement('button');
         blockedBtn.className = 'action-btn';
         blockedBtn.disabled = true;
-        blockedBtn.textContent = status === 'bloque' ? 'Accès bloqué pour le moment' : 'Étape suivante à venir';
+        blockedBtn.textContent = 'Accès bloqué pour le moment';
         actionContainer.appendChild(blockedBtn);
-      } else {
+      } else if (loc.targetScene) {
         const goBtn = document.createElement('button');
         goBtn.className = 'action-btn';
         goBtn.textContent = loc.actionLabel;
@@ -1499,9 +1462,7 @@
 
     function updateTeamDisplay() {
       const el = document.getElementById('teamCount');
-      if (gameState.hasFreedNewCharacters) {
-        el.textContent = 'Tous les personnages retrouvés (6 + nouveaux libérés)';
-      } else if (gameState.teamSize === 6) {
+      if (gameState.teamSize === 6) {
         el.textContent = '6 agents (Claudine, Léa, Christopher, Clara, Jessica, Xavier)';
       } else {
         el.textContent = '3 agents (Claudine, Léa, Christopher)';
@@ -1512,20 +1473,18 @@
       gameState.currentScene = 'bureau';
       gameState.aubergeCompleted = false;
       gameState.grandePlaceLocked = false;
+      gameState.returnToPlace6Ready = false;
       gameState.marcheCompleted = false;
-      gameState.chaletUnlocked = false;
-      gameState.moneyGivenAtBridge = false;
       gameState.teamSize = 3;
-      gameState.hasFreedNewCharacters = false;
       gameState.inventory = [];
-      gameState.usedWheelPlayers = [];
+      gameState.wheelDone = [];
       gameState.currentWheelPlayer = null;
-      renderInventory();
       updateTeamDisplay();
+      renderInventoryBar();
       renderScene();
     }
 
-    renderInventory();
+    renderInventoryBar();
     renderScene();
   </script>
 </body>
