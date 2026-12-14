@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 3</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 4</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -274,7 +274,7 @@
       background: var(--card-bg);
       border: 2px solid var(--accent-gold);
       border-radius: 14px;
-      max-width: 980px;
+      max-width: 1020px;
       width: 100%;
       max-height: 94vh;
       overflow-y: auto;
@@ -306,6 +306,135 @@
       border-radius: 8px;
       margin-top: 12px;
       display: block;
+    }
+
+    /* Roue visuelle sur canvas */
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 20px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .wheel-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wheel-canvas-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+    }
+
+    #wheelCanvas {
+      max-width: 100%;
+      max-height: 380px;
+      border-radius: 50%;
+      box-shadow: 0 0 30px rgba(245, 176, 65, 0.35), 0 12px 28px rgba(0, 0, 0, 0.75);
+    }
+
+    #wheelPointer {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid #f5b041;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.8));
+      z-index: 10;
+    }
+
+    .wheel-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wheel-roster-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wheel-roster-chip {
+      background: rgba(11, 25, 44, 0.85);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .wheel-roster-chip.done {
+      background: rgba(30, 132, 73, 0.25);
+      border-color: #2ecc71;
+      color: #86efac;
+      text-decoration: line-through;
+    }
+
+    .wheel-challenge-box {
+      background: rgba(11, 25, 44, 0.88);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wheel-picked-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #wheelPickedAvatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      border: 2px solid var(--accent-gold);
+      background: #060e1a;
+    }
+
+    #wheelPickedName {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    #wheelSongPrompt {
+      font-size: 1rem;
+      line-height: 1.45;
+      color: #f8fafc;
+    }
+
+    .padlock-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    .padlock-digit {
+      width: 58px;
+      height: 68px;
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      border-radius: 10px;
+      border: 2px solid var(--accent-gold);
+      background: #0b192c;
+      color: #facc15;
     }
 
     #map-modal-stage {
@@ -429,57 +558,6 @@
       vertical-align: middle;
     }
 
-    .wheel-players-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      margin: 14px 0;
-    }
-
-    .wheel-player-card {
-      background: rgba(11, 25, 44, 0.8);
-      border: 1px solid rgba(245, 176, 65, 0.45);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .wheel-player-card.done {
-      background: rgba(30, 132, 73, 0.25);
-      border-color: #2ecc71;
-      color: #86efac;
-      text-decoration: line-through;
-    }
-
-    .wheel-result-box {
-      background: rgba(11, 25, 44, 0.85);
-      border-left: 4px solid var(--accent-gold);
-      padding: 12px 16px;
-      border-radius: 8px;
-      margin: 12px 0;
-      font-size: 1.05rem;
-    }
-
-    .padlock-row {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin: 16px 0;
-    }
-
-    .padlock-digit {
-      width: 58px;
-      height: 68px;
-      font-size: 2rem;
-      font-weight: 800;
-      text-align: center;
-      border-radius: 10px;
-      border: 2px solid var(--accent-gold);
-      background: #0b192c;
-      color: #facc15;
-    }
-
     footer {
       margin-top: 18px;
       font-size: 0.9rem;
@@ -515,7 +593,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 3)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 4)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -543,22 +621,47 @@
     </div>
   </div>
 
-  <!-- Modale Roue des Défis -->
+  <!-- Modale Roue Visuelle des Défis (1 passage par personnage, chanson à faire deviner au groupe avec plusieurs chances) -->
   <div class="modal-overlay" id="wheelModal" onclick="closeModalOnBg(event, 'wheelModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🎡 ROUE DES DÉFIS — CHANTS DE NOËL</span>
+        <span style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🎡 ROUE DES DÉFIS — CHANSON À FAIRE DEVINER</span>
         <button class="modal-close" onclick="closeModal('wheelModal')">✕ Fermer</button>
       </div>
-      <img class="mission-img" src="images/defis.jpg" alt="Défis de Noël" style="max-height:220px; object-fit:contain; margin-top:0;" />
-      <div class="wheel-players-grid" id="wheelPlayersGrid"></div>
-      <div class="wheel-result-box" id="wheelResultBox">
-        Épreuve : chanter un chant de Noël la bouche pleine de bonbons ! Chaque joueur ne passe qu'une seule fois.
-      </div>
-      <div class="actions-grid">
-        <button class="action-btn" id="spinWheelBtn" onclick="spinWheelOnce()">🎲 Lancer la roue</button>
-        <button class="action-btn" id="validateWheelBtn" onclick="validateWheelPlayer()" disabled>✅ Valider le passage</button>
-        <button class="action-btn" id="goChaletsBtn" onclick="goToChaletsFromWheel()" style="display:none;">🏠 Accéder aux chalets</button>
+
+      <div class="wheel-layout">
+        <div class="wheel-canvas-wrap">
+          <div id="wheelPointer"></div>
+          <canvas id="wheelCanvas" width="380" height="380"></canvas>
+        </div>
+
+        <div class="wheel-panel">
+          <p class="scene-text" style="font-size:0.98rem; padding:12px 14px;">
+            Chaque personnage tiré au sort (une seule fois par joueur) doit faire deviner au groupe une chanson qui lui est communiquée. Vous avez plusieurs chances pour trouver la chanson !
+          </p>
+
+          <div class="wheel-roster-list" id="wheelRosterList"></div>
+
+          <div class="wheel-challenge-box" id="wheelChallengeBox">
+            <div class="wheel-picked-row">
+              <img id="wheelPickedAvatar" src="images/clodine.jpeg" alt="Personnage tiré" />
+              <div>
+                <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase;">Personnage tiré</div>
+                <div id="wheelPickedName">En attente du tirage</div>
+              </div>
+            </div>
+            <div id="wheelSongPrompt">
+              Cliquez sur <strong>Lancer la roue</strong> pour désigner un personnage et recevoir une chanson à faire deviner.
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button class="action-btn" id="spinWheelBtn" onclick="spinChallengeWheel()">🎲 Lancer la roue</button>
+            <button class="action-btn" id="anotherSongBtn" onclick="pickAnotherSongForCurrentPlayer()" disabled>🎵 Autre chanson (chance suivante)</button>
+            <button class="action-btn" id="validateChallengeBtn" onclick="validateCurrentPlayerChallenge()" disabled>✅ Défi validé</button>
+            <button class="action-btn" id="goChaletsBtn" onclick="goToChaletsFromWheel()" style="display:none;">🏠 Accéder aux chalets</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -637,14 +740,24 @@
       binoculars: "🔭 Jumelles"
     };
 
-    const WHEEL_CAST = ["Claudine", "Léa", "Christopher", "Maman", "Sarah", "Papa"];
-    const CAROLS = [
+    const WHEEL_PLAYERS = [
+      { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
+      { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
+      { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
+      { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
+      { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
+      { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' }
+    ];
+
+    const SONGS_TO_GUESS = [
       "Petit Papa Noël",
       "Vive le vent",
       "Mon beau sapin",
       "Douce nuit",
       "Jingle Bells",
-      "All I Want for Christmas Is You"
+      "All I Want for Christmas Is You",
+      "Santa Claus Is Coming to Town",
+      "Let It Snow! Let It Snow! Let It Snow!"
     ];
 
     const gameState = {
@@ -655,9 +768,29 @@
       marcheCompleted: false,
       teamSize: 3,
       inventory: [],
-      wheelDone: [],
-      currentWheelPlayer: null
+      wheelDoneIds: [],
+      currentSpinPlayer: null,
+      currentSong: null,
+      songAttemptCount: 0,
+      isSpinning: false,
+      wheelRotation: 0
     };
+
+    const avatarImages = {};
+
+    function preloadWheelAvatars() {
+      WHEEL_PLAYERS.forEach((p) => {
+        const img = new Image();
+        img.onload = () => {
+          avatarImages[p.id] = img;
+          drawChallengeWheel();
+        };
+        img.onerror = () => {
+          avatarImages[p.id] = null;
+        };
+        img.src = p.img;
+      });
+    }
 
     const MAP_ZONES = [
       {
@@ -1004,8 +1137,8 @@
 
       marche_noel_roue: {
         type: 'image',
-        src: 'images/09_marche_noel_roue.jpg',
-        alt: 'La Roue des Défis au Marché de Noël',
+        src: 'images/09_marche_noel_rouedefis.jpg',
+        alt: 'Zoom sur la roue des défis du Marché de Noël',
         mapZoneId: 'marche_noel',
         text: "Chaque personnage semble avoir son portrait identifié sur la roue, un peu comme si le jeu nous attendait.",
         getButtons: () => [
@@ -1021,7 +1154,7 @@
         src: 'images/09_marche_noel_chalets.jpg',
         alt: 'Les chalets du Marché de Noël',
         mapZoneId: 'marche_noel',
-        text: "Les défis de la roue sont relevés ! Fouillez le panier du chalet des jouets pour récupérer les 4 objets, puis déverrouillez le chalet fermé.",
+        text: "Les défis de la roue sont relevés ! Fouillez le panier du chalet des jouets pour récupérer le sac et ses 4 objets, puis déverrouillez le chalet fermé.",
         getButtons: () => [
           {
             label: "🧺 Chalet des jouets (Panier)",
@@ -1255,52 +1388,207 @@
       openModal('missionModal');
     }
 
+    // Roue visuelle à 6 personnages : sélection unique sans répétition, chanson à faire deviner avec plusieurs chances
+    function drawChallengeWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 2 - 12;
+      const sliceCount = WHEEL_PLAYERS.length;
+      const sliceAngle = (Math.PI * 2) / sliceCount;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#f5b041';
+      ctx.fill();
+
+      WHEEL_PLAYERS.forEach((player, idx) => {
+        const isDone = gameState.wheelDoneIds.includes(player.id);
+        const startAngle = gameState.wheelRotation + idx * sliceAngle;
+        const endAngle = startAngle + sliceAngle;
+        const midAngle = startAngle + sliceAngle / 2;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = isDone ? '#334155' : player.color;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = isDone ? '#64748b' : '#fde68a';
+        ctx.stroke();
+
+        const avatarDist = radius * 0.62;
+        const ax = cx + Math.cos(midAngle) * avatarDist;
+        const ay = cy + Math.sin(midAngle) * avatarDist;
+        const avatarR = 32;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ax, ay, avatarR, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.fillStyle = '#0b192c';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isDone ? '#2ecc71' : '#ffffff';
+        ctx.stroke();
+        ctx.clip();
+
+        const img = avatarImages[player.id];
+        if (img && img.complete && img.naturalWidth > 0) {
+          const srcSize = Math.min(img.naturalWidth, img.naturalHeight) * 0.7;
+          const sx = (img.naturalWidth - srcSize) / 2;
+          const sy = Math.max(0, img.naturalHeight * 0.05);
+          ctx.drawImage(img, sx, sy, srcSize, srcSize, ax - avatarR, ay - avatarR, avatarR * 2, avatarR * 2);
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(player.name.charAt(0), ax, ay);
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(midAngle + Math.PI / 2);
+        ctx.fillStyle = isDone ? '#94a3b8' : '#ffffff';
+        ctx.font = 'bold 12px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(player.name.toUpperCase(), 0, -radius * 0.28);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b192c';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f5b041';
+      ctx.stroke();
+    }
+
     function openWheelModal() {
-      renderWheelPlayers();
-      updateWheelControls();
+      renderWheelRoster();
+      updateWheelButtons();
+      drawChallengeWheel();
       openModal('wheelModal');
     }
 
-    function renderWheelPlayers() {
-      const grid = document.getElementById('wheelPlayersGrid');
-      if (!grid) return;
-      grid.innerHTML = WHEEL_CAST.map((name) => {
-        const isDone = gameState.wheelDone.includes(name);
-        return `<div class="wheel-player-card ${isDone ? 'done' : ''}">${isDone ? '✓ ' : ''}${name}</div>`;
+    function renderWheelRoster() {
+      const list = document.getElementById('wheelRosterList');
+      if (!list) return;
+      list.innerHTML = WHEEL_PLAYERS.map((p) => {
+        const done = gameState.wheelDoneIds.includes(p.id);
+        return `<span class="wheel-roster-chip ${done ? 'done' : ''}">${done ? '✓ ' : ''}${p.name}</span>`;
       }).join('');
     }
 
-    function spinWheelOnce() {
-      const remaining = WHEEL_CAST.filter((p) => !gameState.wheelDone.includes(p));
+    function pickSongForPlayer(excludeSong = null) {
+      const pool = SONGS_TO_GUESS.filter((s) => s !== excludeSong);
+      const source = pool.length > 0 ? pool : SONGS_TO_GUESS;
+      return source[Math.floor(Math.random() * source.length)];
+    }
+
+    function updateSongDisplay() {
+      if (!gameState.currentSpinPlayer || !gameState.currentSong) return;
+      document.getElementById('wheelPickedAvatar').src = gameState.currentSpinPlayer.img;
+      document.getElementById('wheelPickedName').textContent = gameState.currentSpinPlayer.name;
+      document.getElementById('wheelSongPrompt').innerHTML =
+        `<strong>${gameState.currentSpinPlayer.name}</strong> doit faire deviner au groupe la chanson : <strong>« ${gameState.currentSong} »</strong> (essai n° ${gameState.songAttemptCount}).`;
+    }
+
+    function pickAnotherSongForCurrentPlayer() {
+      if (!gameState.currentSpinPlayer || gameState.isSpinning) return;
+      gameState.currentSong = pickSongForPlayer(gameState.currentSong);
+      gameState.songAttemptCount += 1;
+      updateSongDisplay();
+    }
+
+    function spinChallengeWheel() {
+      if (gameState.isSpinning) return;
+      const remaining = WHEEL_PLAYERS.filter((p) => !gameState.wheelDoneIds.includes(p.id));
       if (remaining.length === 0) return;
 
-      const pickedPlayer = remaining[Math.floor(Math.random() * remaining.length)];
-      const pickedCarol = CAROLS[Math.floor(Math.random() * CAROLS.length)];
-      gameState.currentWheelPlayer = pickedPlayer;
+      gameState.isSpinning = true;
+      gameState.currentSpinPlayer = null;
+      gameState.currentSong = null;
+      gameState.songAttemptCount = 0;
+      updateWheelButtons();
 
-      document.getElementById('wheelResultBox').textContent =
-        `Sélectionné : ${pickedPlayer} — Défi : chanter « ${pickedCarol} » la bouche pleine de bonbons !`;
-      document.getElementById('validateWheelBtn').disabled = false;
-    }
+      const chosen = remaining[Math.floor(Math.random() * remaining.length)];
+      const targetIdx = WHEEL_PLAYERS.findIndex((p) => p.id === chosen.id);
+      const sliceCount = WHEEL_PLAYERS.length;
+      const sliceAngle = (Math.PI * 2) / sliceCount;
+      const startRot = gameState.wheelRotation;
+      const fullSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+      const targetSliceCenter = targetIdx * sliceAngle + sliceAngle / 2;
+      const desiredMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
+      let delta = (desiredMod - (startRot % (Math.PI * 2))) % (Math.PI * 2);
+      if (delta < 0) delta += Math.PI * 2;
+      const totalDelta = fullSpins + delta;
 
-    function validateWheelPlayer() {
-      if (!gameState.currentWheelPlayer) return;
-      if (!gameState.wheelDone.includes(gameState.currentWheelPlayer)) {
-        gameState.wheelDone.push(gameState.currentWheelPlayer);
+      const duration = 3600;
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const easeOut = 1 - Math.pow(1 - t, 3.2);
+        gameState.wheelRotation = startRot + totalDelta * easeOut;
+        drawChallengeWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          gameState.wheelRotation = startRot + totalDelta;
+          drawChallengeWheel();
+          gameState.isSpinning = false;
+          gameState.currentSpinPlayer = chosen;
+          gameState.currentSong = pickSongForPlayer(null);
+          gameState.songAttemptCount = 1;
+          updateSongDisplay();
+          updateWheelButtons();
+        }
       }
-      gameState.currentWheelPlayer = null;
-      document.getElementById('validateWheelBtn').disabled = true;
-      renderWheelPlayers();
-      updateWheelControls();
+
+      requestAnimationFrame(step);
     }
 
-    function updateWheelControls() {
-      const allDone = gameState.wheelDone.length >= WHEEL_CAST.length;
-      document.getElementById('spinWheelBtn').disabled = allDone;
+    function validateCurrentPlayerChallenge() {
+      if (!gameState.currentSpinPlayer || gameState.isSpinning) return;
+      if (!gameState.wheelDoneIds.includes(gameState.currentSpinPlayer.id)) {
+        gameState.wheelDoneIds.push(gameState.currentSpinPlayer.id);
+      }
+      gameState.currentSpinPlayer = null;
+      gameState.currentSong = null;
+      gameState.songAttemptCount = 0;
+
+      document.getElementById('wheelPickedName').textContent = 'Défi validé !';
+      document.getElementById('wheelSongPrompt').textContent =
+        'Lancez la roue pour tirer au sort un autre personnage.';
+
+      renderWheelRoster();
+      drawChallengeWheel();
+      updateWheelButtons();
+    }
+
+    function updateWheelButtons() {
+      const allDone = gameState.wheelDoneIds.length >= WHEEL_PLAYERS.length;
+      const hasActivePlayer = Boolean(gameState.currentSpinPlayer) && !gameState.isSpinning;
+
+      document.getElementById('spinWheelBtn').disabled = gameState.isSpinning || allDone || hasActivePlayer;
+      document.getElementById('anotherSongBtn').disabled = !hasActivePlayer;
+      document.getElementById('validateChallengeBtn').disabled = !hasActivePlayer;
       document.getElementById('goChaletsBtn').style.display = allDone ? 'inline-flex' : 'none';
+
       if (allDone) {
-        document.getElementById('wheelResultBox').textContent =
-          "Tous les joueurs sont passés une seule fois ! Vous pouvez maintenant accéder aux chalets.";
+        document.getElementById('wheelPickedName').textContent = 'Tous les défis sont validés !';
+        document.getElementById('wheelSongPrompt').textContent =
+          "Vous pouvez maintenant accéder aux chalets du Marché de Noël pour récupérer votre sac d'équipements.";
       }
     }
 
@@ -1456,14 +1744,21 @@
       gameState.marcheCompleted = false;
       gameState.teamSize = 3;
       gameState.inventory = [];
-      gameState.wheelDone = [];
-      gameState.currentWheelPlayer = null;
+      gameState.wheelDoneIds = [];
+      gameState.currentSpinPlayer = null;
+      gameState.currentSong = null;
+      gameState.songAttemptCount = 0;
+      gameState.isSpinning = false;
+      gameState.wheelRotation = 0;
       updateTeamDisplay();
       renderInventoryBar();
+      drawChallengeWheel();
       renderScene();
     }
 
+    preloadWheelAvatars();
     renderInventoryBar();
+    drawChallengeWheel();
     renderScene();
   </script>
 </body>
