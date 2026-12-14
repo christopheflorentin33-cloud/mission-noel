@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 14</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 15</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -729,7 +729,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 14)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 15)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1270,16 +1270,16 @@
 
       pont: {
         type: 'image',
-        getSrc: () => (
-          gameState.aubergeCompleted
-            ? 'images/06_pont_rencontre_menacee_groupe.jpg'
-            : 'images/06_pont_rencontre_menacee.jpg'
-        ),
+        getSrc: () => {
+          if (gameState.marcheCompleted) return 'images/10.groupefaceaulutin.jpeg';
+          if (gameState.aubergeCompleted) return 'images/06_pont_rencontre_menacee_groupe.jpg';
+          return 'images/06_pont_rencontre_menacee.jpg';
+        },
         alt: 'Le Pont',
         mapZoneId: 'vieux_pont',
         getText: () => {
           if (gameState.marcheCompleted) {
-            return "Avec l'ensemble des personnages retrouvés, vous arrivez sur le pont devant les lutins. Donnons-leur l'argent pour pouvoir passer.";
+            return "Avec l'ensemble des personnages retrouvés, vous arrivez sur le pont devant le lutin. Donnons-lui l'argent pour pouvoir passer.";
           }
           if (gameState.aubergeCompleted) {
             return "Le groupe réuni s'approche du pont et fait face au passage gardé.";
@@ -1439,12 +1439,67 @@
       toboggan_magique: {
         type: 'image',
         src: 'images/depart_en_barque.jpg',
-        alt: 'Vers le toboggan magique',
+        alt: 'Tunnel magique qui s’ouvre devant les barques',
         mapZoneId: 'embarcadere_gele',
-        text: "La mélodie résonne désormais tout près alors que le courant mène le groupe vers le toboggan magique.",
+        text: "Les aventuriers se font aspirer par un tunnel magique qui vient de s'ouvrir devant eux. La musique devient de plus en plus forte, de plus en plus féerique.",
         getButtons: () => [
           {
-            label: "🗺️ Ouvrir la carte interactive",
+            label: "✨ Se laisser guider dans le tunnel magique",
+            action: () => goToScene('tableau_banquise')
+          }
+        ]
+      },
+
+      tableau_banquise: {
+        type: 'image',
+        src: 'images/tableau_banquise.jpeg',
+        alt: 'Tableau 1 — Banquise de Noël',
+        mapZoneId: 'embarcadere_gele',
+        text: "Sur la banquise magique de Noël, les guirlandes scintillent et les barques glissent dans un décor enchanté plein de féerie.",
+        getButtons: () => [
+          {
+            label: "⛵ Continuer de naviguer",
+            action: () => goToScene('tableau_ski')
+          }
+        ]
+      },
+
+      tableau_ski: {
+        type: 'image',
+        src: 'images/skidenoel.jpg',
+        alt: 'Tableau 2 — Ski de Noël',
+        mapZoneId: 'embarcadere_gele',
+        text: "Le courant entraîne les barques au cœur du Tableau 2 — Ski de Noël, entre pistes enneigées, lutins et décorations festives.",
+        getButtons: () => [
+          {
+            label: "⛵ Continuer de naviguer",
+            action: () => goToScene('tableau_lune')
+          }
+        ]
+      },
+
+      tableau_lune: {
+        type: 'image',
+        src: 'images/tableau_lune.jpg',
+        alt: 'Tableau 3 — Sur la lune enneigée de Noël',
+        mapZoneId: 'embarcadere_gele',
+        text: "Un monde fantastique astral lunaire avec des millions d'étoiles sur la lune enneigée de Noël fait voyager les aventuriers toujours au fil de l'eau, dans une pure féerie avec des étoiles plein les yeux.",
+        getButtons: () => [
+          {
+            label: "⛵ Continuer de naviguer",
+            action: () => goToScene('tableau_tunnel_video')
+          }
+        ]
+      },
+
+      tableau_tunnel_video: {
+        type: 'video',
+        src: 'videos/tunnel.mp4',
+        mapZoneId: 'embarcadere_gele',
+        text: "La traversée se poursuit sur la banquise magique dans un tourbillon de lumière et de féerie.",
+        getButtons: () => [
+          {
+            label: "⛵ Continuer de naviguer",
             action: () => openMapModal()
           }
         ]
