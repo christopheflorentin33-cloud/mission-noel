@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 11</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 12</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -723,7 +723,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 11)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 12)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1248,7 +1248,7 @@
 
       video_liberation_marche: {
         type: 'video',
-        src: 'marchenoel.mp4',
+        src: 'videos/marchenoel.mp4',
         mapZoneId: 'marche_noel',
         text: "Le chalet qui était fermé s'ouvre sur la libération de nouveaux personnages !",
         getButtons: () => [
@@ -1572,19 +1572,30 @@
         video.autoplay = true;
         video.loop = true;
         video.playsInline = true;
+        video.preload = 'auto';
+
+        video.addEventListener('error', () => {
+          const errBox = document.createElement('div');
+          errBox.style.cssText = 'padding:20px;color:#f87171;font-weight:700;text-align:center;';
+          errBox.textContent = `Vidéo introuvable ou non lisible : ${scene.src}. Vérifiez le chemin du fichier MP4.`;
+          mediaWrapper.innerHTML = '';
+          mediaWrapper.appendChild(errBox);
+        });
+
         mediaWrapper.appendChild(video);
 
-        const startPlayback = () => {
-          const playPromise = video.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {
+        const tryPlay = () => {
+          const p = video.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
               video.muted = true;
               video.play().catch(() => {});
             });
           }
         };
-        video.addEventListener('canplay', startPlayback, { once: true });
-        startPlayback();
+        video.addEventListener('loadedmetadata', tryPlay, { once: true });
+        video.addEventListener('canplay', tryPlay, { once: true });
+        tryPlay();
       } else {
         const img = document.createElement('img');
         img.src = typeof scene.getSrc === 'function' ? scene.getSrc() : scene.src;
@@ -1795,10 +1806,8 @@
       if (entered === '5121') {
         gameState.padlockMessage = "Code 5121 validé ! Ouverture du chalet...";
         renderChaletModal('ferme');
-        setTimeout(() => {
-          closeModal('chaletModal');
-          goToScene('video_liberation_marche');
-        }, 450);
+        closeModal('chaletModal');
+        goToScene('video_liberation_marche');
       } else {
         gameState.padlockMessage = "Code incorrect. Continuez de faire tourner les molettes de 0 à 9.";
         renderChaletModal('ferme');
