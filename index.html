@@ -32,7 +32,6 @@
       padding: 16px 20px 24px;
     }
 
-    /* Barre supérieure d'inventaire (4 objets du panier : argent, couverture, clé, jumelles) */
     #top-inventory-bar {
       width: 100%;
       max-width: 980px;
@@ -121,7 +120,6 @@
       display: block;
     }
 
-    /* Loupes interactives animées en surcouche UI */
     .hotspot-loupe {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -152,9 +150,10 @@
       top: 81%;
     }
 
+    /* Calibrée sur le panneau en bois sur la Grande Place */
     .loupe-panneau {
-      left: 49%;
-      top: 52%;
+      left: 74%;
+      top: 68%;
     }
 
     .loupe-roue-marche {
@@ -256,7 +255,6 @@
       color: #ffffff;
     }
 
-    /* Modales */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -307,7 +305,6 @@
       display: block;
     }
 
-    /* Roue des défis */
     .wheel-players-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -340,7 +337,6 @@
       font-size: 1.05rem;
     }
 
-    /* Cadenas 4 chiffres */
     .padlock-row {
       display: flex;
       gap: 10px;
@@ -360,7 +356,6 @@
       color: #facc15;
     }
 
-    /* Carte interactive */
     .map-header-bar {
       display: flex;
       flex-wrap: wrap;
@@ -567,7 +562,6 @@
 </head>
 <body>
 
-  <!-- Barre supérieure d'inventaire (4 objets : argent, couverture, clé, jumelles) -->
   <div id="top-inventory-bar">
     <span class="inventory-label">🎒 Inventaire :</span>
     <div id="inventory-items"></div>
@@ -591,7 +585,6 @@
     <button class="reset-link" onclick="resetGame()">Recommencer l'aventure</button>
   </footer>
 
-  <!-- Pop-up Dossier de Mission -->
   <div class="modal-overlay" id="missionModal" onclick="closeModalOnBg(event, 'missionModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -602,7 +595,6 @@
     </div>
   </div>
 
-  <!-- Pop-up Roue des Défis (sélection unique sans répétition, chants de Noël bouche pleine de bonbons) -->
   <div class="modal-overlay" id="wheelModal" onclick="closeModalOnBg(event, 'wheelModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -622,7 +614,6 @@
     </div>
   </div>
 
-  <!-- Pop-up Panier du Chalet des Jouets (4 objets : argent, couverture, clé, jumelles) -->
   <div class="modal-overlay" id="basketModal" onclick="closeModalOnBg(event, 'basketModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -638,7 +629,6 @@
     </div>
   </div>
 
-  <!-- Pop-up Cadenas Chalet Verrouillé (Code : 5121 -> marchenoel.mp4) -->
   <div class="modal-overlay" id="padlockModal" onclick="closeModalOnBg(event, 'padlockModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -659,7 +649,6 @@
     </div>
   </div>
 
-  <!-- Pop-up Carte Interactive -->
   <div class="modal-overlay" id="mapModal" onclick="closeModalOnBg(event, 'mapModal')">
     <div class="modal-box">
       <div class="map-header-bar">
@@ -710,6 +699,7 @@
       aubergeCompleted: false,
       grandePlaceLocked: false,
       returnToPlace6Ready: false,
+      marcheUnlocked: false,
       marcheCompleted: false,
       teamSize: 3,
       selectedMapLocationId: null,
@@ -789,7 +779,7 @@
         targetScene: 'marche_noel',
         getStatus: () => {
           if (gameState.marcheCompleted) return 'valide';
-          return gameState.aubergeCompleted ? 'disponible' : 'bloque';
+          return gameState.marcheUnlocked ? 'disponible' : 'bloque';
         }
       },
       {
@@ -952,7 +942,7 @@
               label: "🏠 Entrer dans l’Auberge",
               action: () => goToScene('auberge_hall')
             });
-          } else if (!gameState.marcheCompleted) {
+          } else if (gameState.marcheUnlocked && !gameState.marcheCompleted) {
             btns.push({
               label: "🎁 Se rendre au marché de Noël",
               action: () => goToScene('marche_noel')
@@ -1049,23 +1039,28 @@
         alt: 'Les 6 aventuriers réunis dans le hall de l’Auberge',
         hasMapZoom: true,
         text: "Le village est vraiment dangereux ! Il va falloir être vigilant, regardons la carte ou revenons sur la Grande Place avec les 6 personnages.",
-        getButtons: () => [
-          {
-            label: "🎄 Revenir sur la Grande Place",
-            action: () => {
-              gameState.returnToPlace6Ready = true;
-              goToScene('grande_place');
+        getButtons: () => {
+          const list = [
+            {
+              label: "🎄 Revenir sur la Grande Place",
+              action: () => {
+                gameState.returnToPlace6Ready = true;
+                goToScene('grande_place');
+              }
             }
-          },
-          {
-            label: "🎁 Se rendre au marché de Noël",
-            action: () => goToScene('marche_noel')
-          },
-          {
+          ];
+          if (gameState.marcheUnlocked && !gameState.marcheCompleted) {
+            list.push({
+              label: "🎁 Se rendre au marché de Noël",
+              action: () => goToScene('marche_noel')
+            });
+          }
+          list.push({
             label: "🌉 Aller sur le pont",
             action: () => goToScene('pont')
-          }
-        ]
+          });
+          return list;
+        }
       },
 
       marche_noel: {
@@ -1153,10 +1148,6 @@
             {
               label: "🗺️ Observer la carte",
               action: () => openMapModal('vieux_pont')
-            },
-            {
-              label: "🎁 Se rendre au marché de Noël",
-              action: () => goToScene('marche_noel')
             }
           ];
         }
@@ -1197,7 +1188,6 @@
         video.autoplay = true;
         video.loop = true;
         video.muted = false;
-        video.controls = true;
         video.playsInline = true;
         mediaWrapper.appendChild(video);
       } else {
@@ -1255,7 +1245,6 @@
       });
     }
 
-    // Roue des défis (sélection unique sans répétition)
     function openWheelModal() {
       renderWheelPlayers();
       updateWheelControls();
@@ -1310,7 +1299,6 @@
       goToScene('marche_noel_chalets');
     }
 
-    // Cadenas 4 chiffres -> code 5121 -> vidéo marchenoel.mp4
     function validatePadlock5121() {
       const d0 = document.getElementById('code-d0').value.trim();
       const d1 = document.getElementById('code-d1').value.trim();
@@ -1328,7 +1316,6 @@
       }
     }
 
-    // Carte interactive
     function openMapModal(initialLocationId = null) {
       renderMapElements();
       openModal('mapModal');
@@ -1474,6 +1461,7 @@
       gameState.aubergeCompleted = false;
       gameState.grandePlaceLocked = false;
       gameState.returnToPlace6Ready = false;
+      gameState.marcheUnlocked = false;
       gameState.marcheCompleted = false;
       gameState.teamSize = 3;
       gameState.inventory = [];
