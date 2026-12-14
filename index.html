@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 2</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 3</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -515,7 +515,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 2)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 3)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1082,6 +1082,7 @@
           }
 
           const backScene = gameState.aubergeCompleted ? 'auberge_retour_hall' : 'grande_place';
+          const forceScene = gameState.aubergeCompleted ? 'pont_forcer_6' : 'pont_forcer_3';
           const btns = [
             {
               label: "↩️ Rebrousser chemin",
@@ -1090,7 +1091,7 @@
             {
               label: "💥 Forcer le passage",
               danger: true,
-              action: () => goToScene(backScene)
+              action: () => goToScene(forceScene)
             }
           ];
 
@@ -1102,6 +1103,41 @@
           }
 
           return btns;
+        }
+      },
+
+      pont_forcer_3: {
+        type: 'video',
+        src: 'videos/pontpeur3.mp4',
+        mapZoneId: 'vieux_pont',
+        text: "Tentative de forcer le passage à 3 personnages : la situation tourne court sur le pont !",
+        getButtons: () => [
+          {
+            label: "↩️ Rebrousser chemin",
+            action: () => goToScene('grande_place')
+          }
+        ]
+      },
+
+      pont_forcer_6: {
+        type: 'video',
+        src: 'videos/pontpeur6.mp4',
+        mapZoneId: 'vieux_pont',
+        text: "Tentative de forcer le passage à 6 personnages : le passage reste bloqué sur le pont !",
+        getButtons: () => {
+          const list = [
+            {
+              label: "↩️ Rebrousser chemin",
+              action: () => goToScene('auberge_retour_hall')
+            }
+          ];
+          if (!gameState.marcheCompleted) {
+            list.push({
+              label: "🎁 Aller sur le marché de Noël",
+              action: () => goToScene('marche_noel')
+            });
+          }
+          return list;
         }
       },
 
@@ -1306,7 +1342,8 @@
         return 'accessible';
       }
       if (zoneId === 'marche_noel') {
-        return gameState.marcheCompleted ? 'locked' : 'accessible';
+        if (!gameState.aubergeCompleted || gameState.marcheCompleted) return 'locked';
+        return 'accessible';
       }
       if (zoneId === 'embarcadere_gele') {
         return gameState.marcheCompleted ? 'accessible' : 'locked';
