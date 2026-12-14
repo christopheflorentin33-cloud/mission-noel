@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 10</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 11</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -121,7 +121,6 @@
       display: block;
     }
 
-    /* Bandeau d'indice affiché au survol en haut de l'image */
     #top-hover-clue-banner {
       position: absolute;
       top: 14px;
@@ -724,7 +723,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 10)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 11)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -908,7 +907,7 @@
       returnToPlace6Ready: false,
       marcheCompleted: false,
       pontCompleted: false,
-      bucheronsUnlocked: false,
+      oarsLoupeClicked: false,
       oarsTaken: false,
       blanketPlaced: false,
       teamSize: 3,
@@ -1361,18 +1360,27 @@
         alt: 'Embarcadère Gelé et barques',
         mapZoneId: 'embarcadere_gele',
         hasBarqueCarteLoupe: true,
+        hoverLoupes: [
+          {
+            left: '74%',
+            top: '67%',
+            priority: true,
+            title: '🚣 Barques gelées sans rames',
+            text: "Les barques ont l'air complètement gelées et il manque des rames : impossible d'avancer sur l'eau en l'état."
+          }
+        ],
         getText: () => {
           if (gameState.blanketPlaced) {
             return "La couverture est posée sur les barques pour s'asseoir dessus et les rames sont prêtes. Consultez la carte interactive pour choisir la suite.";
           }
-          if (gameState.bucheronsUnlocked && gameState.oarsTaken) {
-            return "Les rames sont récupérées ! Vous pouvez maintenant poser la couverture sur les barques ou ouvrir la carte interactive.";
+          if (gameState.oarsTaken) {
+            return "Les rames sont récupérées ! Les barques ont toujours l'air gelées : posez la couverture sur les barques pour vous asseoir dessus.";
           }
-          return "Vous voici à l'embarcadère gelé face aux barques. Ouvrez la carte interactive pour explorer les lieux accessibles.";
+          return "Vous voici à l'embarcadère gelé face aux barques. Les barques ont l'air complètement gelées et il manque des rames.";
         },
         getButtons: () => {
           const btns = [];
-          if (gameState.bucheronsUnlocked && gameState.oarsTaken && !gameState.blanketPlaced && gameState.inventory.includes('blanket')) {
+          if (gameState.oarsTaken && !gameState.blanketPlaced && gameState.inventory.includes('blanket')) {
             btns.push({
               label: "🧣 Poser la couverture sur les barques",
               action: () => {
@@ -1383,6 +1391,14 @@
             });
           }
           btns.push({
+            label: "🚠 Aller à la Gare du Téléphérique",
+            action: () => goToScene('gare_telepherique')
+          });
+          btns.push({
+            label: "🪓 Aller au Chalet des Bûcherons",
+            action: () => goToScene('chalet_bucherons')
+          });
+          btns.push({
             label: "🗺️ Ouvrir la carte interactive",
             action: () => openMapModal()
           });
@@ -1392,59 +1408,51 @@
 
       gare_telepherique: {
         type: 'image',
-        getSrc: () => (!gameState.blanketPlaced ? 'images/10.impassegare.jpg' : 'images/07_carte_complete_noms.jpg'),
+        src: 'images/10.impassegare.jpg',
         alt: 'Gare du Téléphérique',
         mapZoneId: 'gare_telepherique',
-        getHoverLoupes: () => {
-          if (gameState.blanketPlaced) return [];
-          return [
-            {
-              left: '55.5%',
-              top: '84%',
-              priority: true,
-              title: '🔋 Batterie manquante au premier plan',
-              text: "Au premier plan, le logement de batterie est vide et les câbles restent déconnectés : il manque manifestement une batterie pour que le téléphérique soit fonctionnel."
-            },
-            {
-              left: '20.5%',
-              top: '47%',
-              title: '🔦 Cabine rouge et lampe torche',
-              text: "Dans la cabine rouge de gauche, un explorateur braque sa lampe torche pour fouiller l'habitacle enneigé."
-            },
-            {
-              left: '38.5%',
-              top: '56%',
-              title: '🎛️ Pupitre de commande',
-              text: "Près des leviers et voyants du tableau de bord, un membre du groupe vérifie des notes de fonctionnement du téléphérique."
-            },
-            {
-              left: '72.5%',
-              top: '51%',
-              title: '🛠️ Établi et outils mécaniques',
-              text: "Le long du mur, l'établi d'outils et les canalisations indiquent qu'une remise en état technique a été laissée en plan."
-            },
-            {
-              left: '90.5%',
-              top: '53%',
-              title: '🎟️ Guichet BILLETS',
-              text: "Au guichet « BILLETS », des documents et registres sont examinés à la recherche d'indices sur la remise en route."
-            }
-          ];
-        },
-        getText: () => {
-          if (!gameState.blanketPlaced) {
-            return "Les aventuriers se mettent à la recherche d'indices pour progresser dans l'aventure, arrivant dans ce hall de téléphérique extrêmement immense, extrêmement grand, et chacun cherche aux quatre coins ce qui peut les aider à avancer dans l'aventure.";
-          }
-          return "Vous arrivez à la Gare du Téléphérique.";
-        },
-        getButtons: () => [
+        hoverLoupes: [
           {
-            label: "🪓 Aller au Chalet des Bûcherons",
-            action: () => goToScene('chalet_bucherons')
+            left: '55.5%',
+            top: '84%',
+            priority: true,
+            title: '🔋 Batterie manquante au premier plan',
+            text: "Au premier plan, le logement de batterie est vide et les câbles restent déconnectés : il manque manifestement une batterie pour que le téléphérique soit fonctionnel."
           },
+          {
+            left: '20.5%',
+            top: '47%',
+            title: '🔦 Cabine rouge et lampe torche',
+            text: "Dans la cabine rouge de gauche, un explorateur braque sa lampe torche pour fouiller l'habitacle enneigé."
+          },
+          {
+            left: '38.5%',
+            top: '56%',
+            title: '🎛️ Pupitre de commande',
+            text: "Près des leviers et voyants du tableau de bord, un membre du groupe vérifie des notes de fonctionnement du téléphérique."
+          },
+          {
+            left: '72.5%',
+            top: '51%',
+            title: '🛠️ Établi et outils mécaniques',
+            text: "Le long du mur, l'établi d'outils et les canalisations indiquent qu'une remise en état technique a été laissée en plan."
+          },
+          {
+            left: '90.5%',
+            top: '53%',
+            title: '🎟️ Guichet BILLETS',
+            text: "Au guichet « BILLETS », des documents et registres sont examinés à la recherche d'indices sur la remise en route."
+          }
+        ],
+        text: "Les aventuriers se mettent à la recherche d'indices pour progresser dans l'aventure, arrivant dans ce hall de téléphérique extrêmement immense, extrêmement grand, et chacun cherche aux quatre coins ce qui peut les aider à avancer dans l'aventure.",
+        getButtons: () => [
           {
             label: "🚣 Aller à l'Embarcadère Gelé",
             action: () => goToScene('embarcadere_barque1')
+          },
+          {
+            label: "🪓 Aller au Chalet des Bûcherons",
+            action: () => goToScene('chalet_bucherons')
           },
           {
             label: "🗺️ Ouvrir la carte interactive",
@@ -1455,31 +1463,50 @@
 
       chalet_bucherons: {
         type: 'image',
-        src: 'images/07_carte_complete_noms.jpg',
+        src: 'images/bucherons.jpg',
         alt: 'Chalet des Bûcherons',
         mapZoneId: 'chalet_bucherons',
+        hoverLoupes: [
+          {
+            left: '6.5%',
+            top: '53%',
+            priority: true,
+            title: '🚣 Rames rangées à gauche',
+            text: "Sur le côté gauche du chalet, plusieurs rames en bois sont appuyées contre le râtelier."
+          },
+          {
+            left: '26%',
+            top: '62%',
+            title: '🛶 Canoë en bois sur tréteaux',
+            text: "Un grand canoë en bois repose sur des tréteaux à côté de rames posées à l'intérieur."
+          },
+          {
+            left: '53%',
+            top: '54%',
+            title: '📦 Coffre ouvert sur la table centrale',
+            text: "Au centre du chalet, deux aventuriers fouillent un coffre en bois ouvert posé sur l'établi."
+          },
+          {
+            left: '79%',
+            top: '75%',
+            title: '🧰 Caisse d’outils et établi des bûcherons',
+            text: "À droite, une caisse en bois remplie d'outils et un établi d'artisan sont examinés."
+          }
+        ],
         getText: () => {
           if (gameState.oarsTaken) {
-            return "Les bûcherons sont déverrouillés et vous avez pris les rames. Vous pouvez retourner à l'embarcadère gelé ou consulter la carte interactive.";
+            return "Vous avez récupéré les rames ! Vous pouvez retourner à l'Embarcadère Gelé, aller à la Gare du Téléphérique ou ouvrir la carte interactive.";
           }
-          if (gameState.bucheronsUnlocked) {
-            return "Le Chalet des Bûcherons est déverrouillé : prenez les rames pour pouvoir ensuite poser la couverture sur les barques.";
+          if (gameState.oarsLoupeClicked) {
+            return "Vous avez repéré les rames sur le côté gauche du chalet ! Cliquez sur « Récupérer les rames » ci-dessous.";
           }
-          return "Vous arrivez au Chalet des Bûcherons. Déverrouillez les bûcherons pour récupérer les rames.";
+          return "Bienvenue dans le Chalet des Bûcherons. Inspectez les différentes zones avec les loupes (notamment les rames sur la gauche) pour voir ce qui peut vous aider.";
         },
         getButtons: () => {
           const btns = [];
-          if (!gameState.bucheronsUnlocked) {
+          if (gameState.oarsLoupeClicked && !gameState.oarsTaken) {
             btns.push({
-              label: "🔓 Déverrouiller les bûcherons",
-              action: () => {
-                gameState.bucheronsUnlocked = true;
-                renderScene();
-              }
-            });
-          } else if (!gameState.oarsTaken) {
-            btns.push({
-              label: "🚣 Prendre les rames",
+              label: "🚣 Récupérer les rames",
               action: () => {
                 gameState.oarsTaken = true;
                 addInventoryItem('oars');
@@ -1487,6 +1514,14 @@
               }
             });
           }
+          btns.push({
+            label: "🚣 Aller à l'Embarcadère Gelé",
+            action: () => goToScene('embarcadere_barque1')
+          });
+          btns.push({
+            label: "🚠 Aller à la Gare du Téléphérique",
+            action: () => goToScene('gare_telepherique')
+          });
           btns.push({
             label: "🗺️ Ouvrir la carte interactive",
             action: () => openMapModal()
@@ -1609,7 +1644,14 @@
           loupeBtn.addEventListener('mouseleave', hideTopHoverClue);
           loupeBtn.addEventListener('focus', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
           loupeBtn.addEventListener('blur', hideTopHoverClue);
-          loupeBtn.addEventListener('click', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
+          loupeBtn.addEventListener('click', () => {
+            showTopHoverClue(loupeCfg.title, loupeCfg.text);
+            if (gameState.currentScene === 'chalet_bucherons' && loupeCfg.left === '6.5%') {
+              gameState.oarsLoupeClicked = true;
+              renderScene();
+              showTopHoverClue(loupeCfg.title, loupeCfg.text);
+            }
+          });
           mediaWrapper.appendChild(loupeBtn);
         });
       }
@@ -2108,7 +2150,7 @@
       gameState.returnToPlace6Ready = false;
       gameState.marcheCompleted = false;
       gameState.pontCompleted = false;
-      gameState.bucheronsUnlocked = false;
+      gameState.oarsLoupeClicked = false;
       gameState.oarsTaken = false;
       gameState.blanketPlaced = false;
       gameState.teamSize = 3;
