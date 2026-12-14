@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 6</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 9</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -124,13 +124,13 @@
     .hotspot-loupe {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: rgba(245, 176, 65, 0.94);
       border: 3px solid #ffffff;
       color: #0b192c;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -139,6 +139,15 @@
       animation: pulseLoupe 1.8s infinite;
       z-index: 10;
       transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .hotspot-loupe.loupe-priority {
+      width: 62px;
+      height: 62px;
+      font-size: 1.65rem;
+      background: rgba(250, 204, 21, 0.98);
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 26px rgba(250, 204, 21, 1);
     }
 
     .hotspot-loupe:hover {
@@ -159,6 +168,11 @@
     .loupe-roue-marche {
       left: 48%;
       top: 56%;
+    }
+
+    .loupe-barque-carte {
+      left: 29%;
+      top: 67%;
     }
 
     @keyframes pulseLoupe {
@@ -306,6 +320,16 @@
       border-radius: 8px;
       margin-top: 12px;
       display: block;
+    }
+
+    .clue-detail-text {
+      margin-top: 14px;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      background: rgba(11, 25, 44, 0.72);
+      border-left: 4px solid var(--accent-gold);
+      padding: 14px 16px;
+      border-radius: 8px;
     }
 
     .chalet-switch-bar {
@@ -669,7 +693,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 6)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 9)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -686,7 +710,7 @@
     <button class="reset-link" onclick="resetGame()">Recommencer l'aventure</button>
   </footer>
 
-  <!-- Modale Visuel Indice / Rébus / Dossier -->
+  <!-- Modale Visuel Indice / Rébus / Dossier / Détail Gare -->
   <div class="modal-overlay" id="missionModal" onclick="closeModalOnBg(event, 'missionModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -694,6 +718,7 @@
         <button class="modal-close" onclick="closeModal('missionModal')">✕ Fermer</button>
       </div>
       <img id="missionModalImg" class="mission-img" src="images/missionnoel.jpg" alt="Dossier classifié Mission Noël" />
+      <p class="clue-detail-text" id="missionModalDesc" style="display:none;"></p>
     </div>
   </div>
 
@@ -850,6 +875,8 @@
       grandePlaceLocked: false,
       returnToPlace6Ready: false,
       marcheCompleted: false,
+      pontCompleted: false,
+      blanketPlaced: false,
       teamSize: 3,
       inventory: [],
       wheelDoneIds: [],
@@ -880,90 +907,18 @@
     }
 
     const MAP_ZONES = [
-      {
-        id: 'place_centrale',
-        name: 'Place Centrale',
-        x: 27.5, y: 81.5,
-        sceneId: 'grande_place',
-        neighbors: ['auberge_sapin', 'vieux_pont', 'marche_noel']
-      },
-      {
-        id: 'auberge_sapin',
-        name: 'Auberge du Sapin',
-        x: 18.5, y: 69.0,
-        sceneId: 'auberge_hall',
-        neighbors: ['place_centrale', 'vieux_pont']
-      },
-      {
-        id: 'marche_noel',
-        name: 'Marché de Noël',
-        x: 41.5, y: 76.5,
-        sceneId: 'marche_noel',
-        neighbors: ['place_centrale', 'vieux_pont']
-      },
-      {
-        id: 'vieux_pont',
-        name: 'Le Pont',
-        x: 35.5, y: 62.5,
-        sceneId: 'pont',
-        neighbors: ['place_centrale', 'auberge_sapin', 'marche_noel']
-      },
-      {
-        id: 'gare_telepherique',
-        name: 'Gare du Téléphérique',
-        x: 22.5, y: 47.0,
-        sceneId: null,
-        neighbors: []
-      },
-      {
-        id: 'chalet_bucherons',
-        name: 'Chalet des Bûcherons',
-        x: 44.5, y: 51.5,
-        sceneId: null,
-        neighbors: []
-      },
-      {
-        id: 'embarcadere_gele',
-        name: 'Embarcadère Gelé',
-        x: 64.5, y: 52.5,
-        sceneId: 'carte_embarcadere',
-        neighbors: []
-      },
-      {
-        id: 'atelier_forgeron',
-        name: 'Atelier des Forgerons',
-        x: 78.5, y: 69.5,
-        sceneId: null,
-        neighbors: []
-      },
-      {
-        id: 'clairiere_rennes',
-        name: 'Clairière aux Rennes',
-        x: 83.5, y: 49.0,
-        sceneId: null,
-        neighbors: []
-      },
-      {
-        id: 'refuge_altitude',
-        name: "Refuge d'Altitude",
-        x: 36.5, y: 23.5,
-        sceneId: null,
-        neighbors: []
-      },
-      {
-        id: 'heliport_glaces',
-        name: 'Héliport des Glaces',
-        x: 54.5, y: 21.5,
-        sceneId: null,
-        neighbors: []
-      },
-      {
-        id: 'chalet_pere_noel',
-        name: 'Chalet du Père Noël',
-        x: 74.5, y: 23.5,
-        sceneId: null,
-        neighbors: []
-      }
+      { id: 'place_centrale', name: 'Place Centrale', x: 27.5, y: 81.5, sceneId: 'grande_place' },
+      { id: 'auberge_sapin', name: 'Auberge du Sapin', x: 18.5, y: 69.0, sceneId: 'auberge_hall' },
+      { id: 'marche_noel', name: 'Marché de Noël', x: 41.5, y: 76.5, sceneId: 'marche_noel' },
+      { id: 'vieux_pont', name: 'Le Pont', x: 35.5, y: 62.5, sceneId: 'pont' },
+      { id: 'gare_telepherique', name: 'Gare du Téléphérique', x: 22.5, y: 47.0, sceneId: 'gare_telepherique' },
+      { id: 'chalet_bucherons', name: 'Chalet des Bûcherons', x: 44.5, y: 51.5, sceneId: 'chalet_bucherons' },
+      { id: 'embarcadere_gele', name: 'Embarcadère Gelé', x: 64.5, y: 52.5, sceneId: 'embarcadere_barque1' },
+      { id: 'atelier_forgeron', name: 'Atelier des Forgerons', x: 78.5, y: 69.5, sceneId: null },
+      { id: 'clairiere_rennes', name: 'Clairière aux Rennes', x: 83.5, y: 49.0, sceneId: null },
+      { id: 'refuge_altitude', name: "Refuge d'Altitude", x: 36.5, y: 23.5, sceneId: null },
+      { id: 'heliport_glaces', name: 'Héliport des Glaces', x: 54.5, y: 21.5, sceneId: null },
+      { id: 'chalet_pere_noel', name: 'Chalet du Père Noël', x: 74.5, y: 23.5, sceneId: null }
     ];
 
     function renderInventoryBar() {
@@ -1260,10 +1215,10 @@
         type: 'video',
         src: 'marchenoel.mp4',
         mapZoneId: 'marche_noel',
-        text: "Le cadenas est déverrouillé : de nouveaux personnages sont libérés et rejoignent l'aventure !",
+        text: "Le chalet qui était fermé s'ouvre sur la libération de nouveaux personnages !",
         getButtons: () => [
           {
-            label: "🌉 Aller sur le pont",
+            label: "🌉 Aller au pont",
             action: () => {
               gameState.marcheCompleted = true;
               goToScene('pont');
@@ -1297,7 +1252,8 @@
                 label: "💶 Donner l'argent au lutin",
                 action: () => {
                   removeInventoryItem('money');
-                  goToScene('carte_embarcadere');
+                  gameState.pontCompleted = true;
+                  goToScene('embarcadere_barque1');
                 }
               }
             ];
@@ -1363,15 +1319,107 @@
         }
       },
 
-      carte_embarcadere: {
+      embarcadere_barque1: {
         type: 'image',
-        src: 'images/07_carte_complete_noms.jpg',
-        alt: 'Carte avec l’embarcadère',
+        src: 'images/barque1.jpg',
+        alt: 'Embarcadère Gelé et barques',
         mapZoneId: 'embarcadere_gele',
-        text: "Les lutins ont reçu l'argent et laissent passer tout le groupe ! Consultons la carte pour rejoindre l'embarcadère.",
+        hasBarqueCarteLoupe: true,
+        getText: () => {
+          if (gameState.blanketPlaced) {
+            return "La couverture est posée sur les barques pour s'asseoir confortablement. Consultez la carte interactive pour choisir l'embarcadère, le Chalet des Bûcherons ou la Gare du Téléphérique.";
+          }
+          return "Vous voici à l'embarcadère face aux barques. Posez la couverture sur les barques pour vous asseoir dessus ou inspectez la carte interactive.";
+        },
+        getButtons: () => {
+          const btns = [];
+          if (!gameState.blanketPlaced && gameState.inventory.includes('blanket')) {
+            btns.push({
+              label: "🧣 Poser la couverture sur les barques",
+              action: () => {
+                removeInventoryItem('blanket');
+                gameState.blanketPlaced = true;
+                renderScene();
+              }
+            });
+          }
+          btns.push({
+            label: "🗺️ Ouvrir la carte interactive",
+            action: () => openMapModal()
+          });
+          return btns;
+        }
+      },
+
+      gare_telepherique: {
+        type: 'image',
+        getSrc: () => (!gameState.blanketPlaced ? 'images/10.impassegare.jpg' : 'images/07_carte_complete_noms.jpg'),
+        alt: 'Gare du Téléphérique',
+        mapZoneId: 'gare_telepherique',
+        getClueLoupes: () => {
+          if (gameState.blanketPlaced) return [];
+          return [
+            {
+              left: '55.5%',
+              top: '84%',
+              priority: true,
+              title: '🔋 Batterie manquante au premier plan',
+              img: 'images/10.impassegare.jpg',
+              desc: "Au premier plan, le logement de batterie est vide et les câbles restent déconnectés : il manque manifestement une batterie pour que le téléphérique soit fonctionnel."
+            },
+            {
+              left: '20.5%',
+              top: '47%',
+              title: '🔦 Cabine rouge et lampe torche',
+              img: 'images/10.impassegare.jpg',
+              desc: "Dans la cabine rouge de gauche, un explorateur braque sa lampe torche pour fouiller l'habitacle enneigé."
+            },
+            {
+              left: '38.5%',
+              top: '56%',
+              title: '🎛️ Pupitre de commande',
+              img: 'images/10.impassegare.jpg',
+              desc: "Près des leviers et voyants du tableau de bord, un membre du groupe vérifie des notes de fonctionnement du téléphérique."
+            },
+            {
+              left: '72.5%',
+              top: '51%',
+              title: '🛠️ Établi et outils mécaniques',
+              img: 'images/10.impassegare.jpg',
+              desc: "Le long du mur, l'établi d'outils et les canalisations indiquent qu'une remise en état technique a été laissée en plan."
+            },
+            {
+              left: '90.5%',
+              top: '53%',
+              title: '🎟️ Guichet BILLETS',
+              img: 'images/10.impassegare.jpg',
+              desc: "Au guichet « BILLETS », des documents et registres sont examinés à la recherche d'indices sur la remise en route."
+            }
+          ];
+        },
+        getText: () => {
+          if (!gameState.blanketPlaced) {
+            return "Les aventuriers se mettent à la recherche d'indices pour progresser dans l'aventure, arrivant dans ce hall de téléphérique extrêmement immense, extrêmement grand, et chacun cherche aux quatre coins ce qui peut les aider à avancer dans l'aventure.";
+          }
+          return "Vous arrivez à la Gare du Téléphérique.";
+        },
         getButtons: () => [
           {
-            label: "🗺️ Ouvrir la carte vers l'embarcadère",
+            label: "🗺️ Ouvrir la carte interactive",
+            action: () => openMapModal()
+          }
+        ]
+      },
+
+      chalet_bucherons: {
+        type: 'image',
+        src: 'images/07_carte_complete_noms.jpg',
+        alt: 'Chalet des Bûcherons',
+        mapZoneId: 'chalet_bucherons',
+        text: "Vous arrivez au Chalet des Bûcherons.",
+        getButtons: () => [
+          {
+            label: "🗺️ Ouvrir la carte interactive",
             action: () => openMapModal()
           }
         ]
@@ -1437,15 +1485,25 @@
         mediaWrapper.appendChild(loupeMarcheBtn);
       }
 
-      if (Array.isArray(scene.clueLoupes)) {
-        scene.clueLoupes.forEach((loupeCfg) => {
+      if (scene.hasBarqueCarteLoupe) {
+        const loupeBarqueBtn = document.createElement('button');
+        loupeBarqueBtn.className = 'hotspot-loupe loupe-barque-carte';
+        loupeBarqueBtn.title = 'Zoomer sur la carte interactive';
+        loupeBarqueBtn.innerHTML = '🔍';
+        loupeBarqueBtn.onclick = () => openMapModal();
+        mediaWrapper.appendChild(loupeBarqueBtn);
+      }
+
+      const activeClueLoupes = typeof scene.getClueLoupes === 'function' ? scene.getClueLoupes() : scene.clueLoupes;
+      if (Array.isArray(activeClueLoupes)) {
+        activeClueLoupes.forEach((loupeCfg) => {
           const loupeBtn = document.createElement('button');
-          loupeBtn.className = 'hotspot-loupe';
+          loupeBtn.className = 'hotspot-loupe' + (loupeCfg.priority ? ' loupe-priority' : '');
           loupeBtn.style.left = loupeCfg.left;
           loupeBtn.style.top = loupeCfg.top;
           loupeBtn.title = loupeCfg.title;
           loupeBtn.innerHTML = '🔍';
-          loupeBtn.onclick = () => openVisualModal(loupeCfg.img, loupeCfg.title);
+          loupeBtn.onclick = () => openVisualModal(loupeCfg.img, loupeCfg.title, loupeCfg.desc);
           mediaWrapper.appendChild(loupeBtn);
         });
       }
@@ -1484,9 +1542,17 @@
       });
     }
 
-    function openVisualModal(imgSrc, titleText) {
+    function openVisualModal(imgSrc, titleText, descText = '') {
       document.getElementById('missionModalTitle').textContent = titleText || '🔍 DÉTAIL';
       document.getElementById('missionModalImg').src = imgSrc;
+      const descEl = document.getElementById('missionModalDesc');
+      if (descText) {
+        descEl.textContent = descText;
+        descEl.style.display = 'block';
+      } else {
+        descEl.textContent = '';
+        descEl.style.display = 'none';
+      }
       openModal('missionModal');
     }
 
@@ -1791,6 +1857,14 @@
       const currentZoneId = currentScene ? currentScene.mapZoneId : null;
 
       if (currentZoneId && currentZoneId === zoneId) return 'current';
+
+      if (gameState.pontCompleted) {
+        if (zoneId === 'embarcadere_gele' || zoneId === 'chalet_bucherons' || zoneId === 'gare_telepherique') {
+          return 'accessible';
+        }
+        return 'locked';
+      }
+
       if (zoneId === 'place_centrale') {
         if (gameState.returnToPlace6Ready) return 'accessible';
         return gameState.grandePlaceLocked ? 'locked' : 'accessible';
@@ -1914,6 +1988,8 @@
       gameState.grandePlaceLocked = false;
       gameState.returnToPlace6Ready = false;
       gameState.marcheCompleted = false;
+      gameState.pontCompleted = false;
+      gameState.blanketPlaced = false;
       gameState.teamSize = 3;
       gameState.inventory = [];
       gameState.wheelDoneIds = [];
