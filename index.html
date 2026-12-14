@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 21</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 22</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -472,7 +472,6 @@
       user-select: none;
     }
 
-    /* Mode Marché (2 colonnes avec grande roue) */
     .wheel-layout {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
@@ -481,7 +480,6 @@
       margin-top: 8px;
     }
 
-    /* Mode Reine (3 colonnes : roue + défi + 10 mots magiques) */
     .wheel-layout.queen-mode {
       grid-template-columns: 1.05fr 1.1fr 0.85fr;
       align-items: start;
@@ -584,19 +582,26 @@
 
     #wheelSongPrompt {
       font-size: 0.98rem;
-      line-height: 1.45;
+      line-height: 1.5;
       color: #f8fafc;
     }
 
-    .mime-card-badge {
-      display: inline-block;
-      background: rgba(245, 176, 65, 0.18);
+    .mime-card-drawn {
+      margin-top: 8px;
+      background: rgba(245, 176, 65, 0.16);
       border: 1px solid var(--accent-gold);
-      color: #fde68a;
-      padding: 6px 12px;
       border-radius: 8px;
+      padding: 8px 12px;
+      color: #fde68a;
       font-weight: 800;
-      font-size: 1.02rem;
+      font-size: 1rem;
+    }
+
+    .common-word-hint {
+      margin-top: 6px;
+      font-style: italic;
+      color: #e2e8f0;
+      font-size: 0.95rem;
     }
 
     .magic-words-panel {
@@ -827,7 +832,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 21)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 22)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -893,7 +898,7 @@
             <div class="wheel-picked-row">
               <img id="wheelPickedAvatar" src="images/clodine.jpeg" alt="Personnage tiré" />
               <div>
-                <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase;">Personnage tiré</div>
+                <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase;">PERSONNAGE TIRÉ</div>
                 <div id="wheelPickedName">En attente du tirage</div>
               </div>
             </div>
@@ -904,6 +909,7 @@
 
           <div class="actions-grid">
             <button class="action-btn" id="spinWheelBtn" onclick="spinChallengeWheel()">🎲 Lancer la roue</button>
+            <button class="action-btn" id="drawMimeCardBtn" onclick="drawMimeCardForCurrentPlayer()" style="display:none;" disabled>🃏 Tirer une carte mime</button>
             <button class="action-btn" id="anotherSongBtn" onclick="pickAnotherSongForCurrentPlayer()" disabled>🎵 Autre chanson (chance suivante)</button>
             <button class="action-btn" id="validateChallengeBtn" onclick="validateCurrentPlayerChallenge()" disabled>✅ Défi validé</button>
             <button class="action-btn" id="goChaletsBtn" onclick="goToChaletsFromWheel()" style="display:none;">🏠 Accéder aux chalets</button>
@@ -1007,17 +1013,17 @@
       "Let It Snow! Let It Snow! Let It Snow!"
     ];
 
-    const MIME_CARDS_POOL = [
-      "Faire du patin à glace",
-      "Emballer un cadeau fragile",
-      "Monter une luge jusqu'au sommet",
-      "Allumer une guirlande lumineuse",
-      "Chasser un flocon de neige",
-      "Grimper sur une barque glacée",
-      "Observer le ciel nocturne avec une longue-vue",
-      "Sculpter un bonhomme de neige",
-      "Glisser sur une piste enneigée",
-      "Faire briller un vœu dans la nuit"
+    const MIME_CARDS_DECK = [
+      "Boussole",
+      "Aurore",
+      "Traîneau",
+      "Sapin",
+      "Flocon",
+      "Lanternes",
+      "Givre",
+      "Couronne",
+      "Clochette",
+      "Horizon"
     ];
 
     const CHALET_STATIONS = [
@@ -1068,6 +1074,7 @@
       wheelMode: 'marche',
       wheelDoneIds: [],
       queenDoneIds: [],
+      usedMimeCardIndices: [],
       revealedMagicWordsCount: 0,
       lastAppearedWordIndex: -1,
       queenChallengeFinished: false,
@@ -1692,7 +1699,7 @@
           if (gameState.queenChallengeFinished) {
             return "Les 10 mots magiques sont révélés sur le côté droit de la roue ! Gardez-les en mémoire pour la suite du parcours.";
           }
-          return "10 joueurs participent à cette roue à défis (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime, et à chaque validation, un mot magique apparaît à droite.";
+          return "10 joueurs sur la roue (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime aux membres du groupe. Collectez le plus de mot en commun pour trouver le mot secret.";
         },
         getButtons: () => [
           {
@@ -2268,13 +2275,13 @@
         layoutEl.classList.add('queen-mode');
         headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE — 10 JOUEURS & MOTS MAGIQUES';
         instrText.textContent =
-          "10 joueurs sur la roue (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime. Dès que la validation est effective, un mot magique apparaît à droite.";
+          "10 joueurs sur la roue (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime aux membres du groupe. Collectez le plus de mot en commun pour trouver le mot secret.";
         document.getElementById('wheelPickedName').textContent = gameState.queenChallengeFinished
           ? 'Tous les tours de roue sont terminés !'
           : 'En attente du tirage';
         document.getElementById('wheelSongPrompt').textContent = gameState.queenChallengeFinished
-          ? "Les 10 mots magiques sont apparus sur le côté droit de la roue."
-          : "Cliquez sur Lancer la roue pour désigner un joueur et découvrir sa carte mime.";
+          ? "Retrouvez le mot commun à toutes ces propositions."
+          : "Cliquez sur Lancer la roue pour désigner un joueur.";
       } else {
         layoutEl.classList.remove('queen-mode');
         headerTitle.textContent = '🎡 ROUE DES DÉFIS — CHANSON À FAIRE DEVINER';
@@ -2309,9 +2316,22 @@
       return source[Math.floor(Math.random() * source.length)];
     }
 
-    function pickMimeCardForPlayer() {
-      const usedCount = gameState.queenDoneIds.length;
-      return MIME_CARDS_POOL[usedCount % MIME_CARDS_POOL.length];
+    function drawMimeCardForCurrentPlayer() {
+      if (!gameState.currentSpinPlayer || gameState.isSpinning || gameState.wheelMode !== 'queen') return;
+      if (gameState.currentMimeCard) return;
+
+      const availableIndices = MIME_CARDS_DECK
+        .map((_, idx) => idx)
+        .filter((idx) => !gameState.usedMimeCardIndices.includes(idx));
+      const pool = availableIndices.length > 0
+        ? availableIndices
+        : MIME_CARDS_DECK.map((_, idx) => idx);
+
+      const chosenIdx = pool[Math.floor(Math.random() * pool.length)];
+      gameState.usedMimeCardIndices.push(chosenIdx);
+      gameState.currentMimeCard = MIME_CARDS_DECK[chosenIdx];
+      updateSongDisplay();
+      updateWheelButtons();
     }
 
     function updateSongDisplay() {
@@ -2320,8 +2340,13 @@
       document.getElementById('wheelPickedName').textContent = gameState.currentSpinPlayer.name;
 
       if (gameState.wheelMode === 'queen') {
-        document.getElementById('wheelSongPrompt').innerHTML =
-          `<strong>${gameState.currentSpinPlayer.name}</strong> doit faire deviner au groupe par le mime : <span class="mime-card-badge">🎭 ${gameState.currentMimeCard}</span>`;
+        const cardLine = gameState.currentMimeCard
+          ? `<div class="mime-card-drawn">🃏 Carte tirée : « ${gameState.currentMimeCard} »</div>`
+          : `<div>Cliquez sur <strong>Tirer une carte mime</strong> pour piocher le mot à faire deviner au groupe.</div>`;
+        document.getElementById('wheelSongPrompt').innerHTML = `
+          ${cardLine}
+          <div class="common-word-hint">Retrouvez le mot commun à toutes ces propositions</div>
+        `;
       } else {
         document.getElementById('wheelSongPrompt').innerHTML =
           `<strong>${gameState.currentSpinPlayer.name}</strong> doit faire deviner au groupe la chanson : <strong>« ${gameState.currentSong} »</strong> (essai n° ${gameState.songAttemptCount}).`;
@@ -2380,7 +2405,7 @@
           gameState.isSpinning = false;
           gameState.currentSpinPlayer = chosen;
           if (gameState.wheelMode === 'queen') {
-            gameState.currentMimeCard = pickMimeCardForPlayer();
+            gameState.currentMimeCard = null;
           } else {
             gameState.currentSong = pickSongForPlayer(null);
             gameState.songAttemptCount = 1;
@@ -2416,10 +2441,10 @@
         }
         gameState.currentSpinPlayer = null;
         gameState.currentMimeCard = null;
-        document.getElementById('wheelPickedName').textContent = 'Mime validé !';
-        document.getElementById('wheelSongPrompt').textContent = gameState.queenChallengeFinished
-          ? "Tous les tours de roue sont accomplis et les 10 mots magiques sont révélés à droite !"
-          : "Validation effective : un mot magique vient d'apparaître à droite ! Lancez la roue pour le joueur suivant.";
+        document.getElementById('wheelPickedName').textContent = 'Défi validé !';
+        document.getElementById('wheelSongPrompt').innerHTML = gameState.queenChallengeFinished
+          ? "Tous les tours de roue sont accomplis et les 10 mots magiques sont révélés à droite !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>"
+          : "Validation effective : un mot magique vient d'apparaître à droite !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>";
         renderMagicWordsList();
       } else {
         if (!gameState.wheelDoneIds.includes(pid)) {
@@ -2443,13 +2468,18 @@
       const doneIds = getActiveDoneIds();
       const allDone = doneIds.length >= players.length;
       const hasActivePlayer = Boolean(gameState.currentSpinPlayer) && !gameState.isSpinning;
+      const isQueen = gameState.wheelMode === 'queen';
 
       document.getElementById('spinWheelBtn').disabled = gameState.isSpinning || allDone || hasActivePlayer;
-      document.getElementById('anotherSongBtn').style.display = gameState.wheelMode === 'queen' ? 'none' : 'inline-flex';
-      document.getElementById('anotherSongBtn').disabled = gameState.wheelMode === 'queen' || !hasActivePlayer;
-      document.getElementById('validateChallengeBtn').disabled = !hasActivePlayer;
+      document.getElementById('drawMimeCardBtn').style.display = isQueen ? 'inline-flex' : 'none';
+      document.getElementById('drawMimeCardBtn').disabled = !isQueen || !hasActivePlayer || Boolean(gameState.currentMimeCard);
 
-      if (gameState.wheelMode === 'queen') {
+      document.getElementById('anotherSongBtn').style.display = isQueen ? 'none' : 'inline-flex';
+      document.getElementById('anotherSongBtn').disabled = isQueen || !hasActivePlayer;
+
+      document.getElementById('validateChallengeBtn').disabled = !hasActivePlayer || (isQueen && !gameState.currentMimeCard);
+
+      if (isQueen) {
         document.getElementById('goChaletsBtn').style.display = 'none';
         document.getElementById('finishQueenWheelBtn').style.display = allDone ? 'inline-flex' : 'none';
       } else {
@@ -2629,6 +2659,7 @@
       gameState.wheelMode = 'marche';
       gameState.wheelDoneIds = [];
       gameState.queenDoneIds = [];
+      gameState.usedMimeCardIndices = [];
       gameState.revealedMagicWordsCount = 0;
       gameState.lastAppearedWordIndex = -1;
       gameState.queenChallengeFinished = false;
