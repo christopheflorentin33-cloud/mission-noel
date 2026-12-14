@@ -314,7 +314,7 @@
       background: var(--card-bg);
       border: 2px solid var(--accent-gold);
       border-radius: 14px;
-      max-width: 1040px;
+      max-width: 1120px;
       width: 100%;
       max-height: 94vh;
       overflow-y: auto;
@@ -472,15 +472,16 @@
       user-select: none;
     }
 
+    /* Disposition 3 colonnes : Roue à gauche, Défi au centre, Liste des 10 mots magiques à droite */
     .wheel-layout {
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 20px;
-      align-items: center;
+      grid-template-columns: 0.95fr 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
       margin-top: 8px;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 960px) {
       .wheel-layout {
         grid-template-columns: 1fr;
       }
@@ -491,12 +492,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 360px;
+      min-height: 340px;
     }
 
     #wheelCanvas {
       max-width: 100%;
-      max-height: 380px;
+      max-height: 350px;
       border-radius: 50%;
       box-shadow: 0 0 30px rgba(245, 176, 65, 0.35), 0 12px 28px rgba(0, 0, 0, 0.75);
     }
@@ -524,15 +525,15 @@
     .wheel-roster-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     .wheel-roster-chip {
       background: rgba(11, 25, 44, 0.85);
       border: 1px solid rgba(245, 176, 65, 0.45);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.85rem;
+      padding: 4px 10px;
+      font-size: 0.82rem;
       font-weight: 700;
     }
 
@@ -560,8 +561,8 @@
     }
 
     #wheelPickedAvatar {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       object-fit: cover;
       object-position: center 20%;
@@ -570,13 +571,13 @@
     }
 
     #wheelPickedName {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       color: var(--accent-gold);
     }
 
     #wheelSongPrompt {
-      font-size: 1rem;
+      font-size: 0.98rem;
       line-height: 1.45;
       color: #f8fafc;
     }
@@ -589,53 +590,80 @@
       padding: 6px 12px;
       border-radius: 8px;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
     }
 
-    .puzzle-grid-box {
-      background: rgba(11, 25, 44, 0.88);
-      border: 1px solid rgba(245, 176, 65, 0.45);
-      border-radius: 10px;
-      padding: 12px;
+    /* Colonne droite : liste des 10 mots avec effet d'apparition magique */
+    .magic-words-panel {
+      background: rgba(11, 25, 44, 0.9);
+      border: 2px solid rgba(245, 176, 65, 0.5);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .puzzle-grid-header {
+    .magic-words-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-      font-weight: 700;
       color: var(--accent-gold);
+      font-weight: 800;
+      font-size: 0.98rem;
+      border-bottom: 1px solid rgba(245, 176, 65, 0.25);
+      padding-bottom: 8px;
     }
 
-    .puzzle-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .magic-words-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
-    .puzzle-piece {
-      aspect-ratio: 16 / 10;
+    .magic-word-slot {
+      min-height: 36px;
       border-radius: 8px;
-      border: 2px solid rgba(245, 176, 65, 0.35);
-      background: #060e1a;
+      padding: 7px 12px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.95rem;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: rgba(6, 14, 26, 0.72);
+      border: 1px dashed rgba(245, 176, 65, 0.28);
       color: #64748b;
-      text-align: center;
-      padding: 6px;
-      transition: all 0.25s ease;
     }
 
-    .puzzle-piece.revealed {
-      background: linear-gradient(135deg, rgba(245, 176, 65, 0.28) 0%, rgba(27, 59, 111, 0.85) 100%);
-      border-color: #fde68a;
+    .magic-word-slot.revealed {
+      background: linear-gradient(135deg, rgba(245, 176, 65, 0.24) 0%, rgba(27, 59, 111, 0.9) 100%);
+      border: 1px solid #fde68a;
       color: #ffffff;
       box-shadow: 0 0 14px rgba(245, 176, 65, 0.35);
+    }
+
+    .magic-word-slot.just-appeared {
+      animation: magicWordReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes magicWordReveal {
+      0% {
+        opacity: 0;
+        transform: scale(0.78) translateY(8px);
+        box-shadow: 0 0 0px rgba(253, 230, 138, 0);
+        background: rgba(253, 230, 138, 0.45);
+      }
+      55% {
+        opacity: 1;
+        transform: scale(1.06) translateY(-2px);
+        box-shadow: 0 0 24px rgba(253, 230, 138, 0.95), 0 0 10px rgba(245, 176, 65, 0.8);
+        background: rgba(245, 176, 65, 0.42);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        box-shadow: 0 0 14px rgba(245, 176, 65, 0.35);
+      }
     }
 
     #map-modal-stage {
@@ -837,7 +865,7 @@
     </div>
   </div>
 
-  <!-- Modale Roue à Défis (Mime + Puzzle progressif, un tour par joueur) -->
+  <!-- Modale Roue à Défis (Mime + Liste magique des 10 mots à droite) -->
   <div class="modal-overlay" id="wheelModal" onclick="closeModalOnBg(event, 'wheelModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -848,11 +876,11 @@
       <div class="wheel-layout">
         <div class="wheel-canvas-wrap">
           <div id="wheelPointer"></div>
-          <canvas id="wheelCanvas" width="380" height="380"></canvas>
+          <canvas id="wheelCanvas" width="350" height="350"></canvas>
         </div>
 
         <div class="wheel-panel">
-          <p class="scene-text" id="wheelInstructionText" style="font-size:0.98rem; padding:12px 14px;"></p>
+          <p class="scene-text" id="wheelInstructionText" style="font-size:0.96rem; padding:12px 14px;"></p>
 
           <div class="wheel-roster-list" id="wheelRosterList"></div>
 
@@ -869,14 +897,6 @@
             </div>
           </div>
 
-          <div class="puzzle-grid-box" id="queenPuzzleBox" style="display:none;">
-            <div class="puzzle-grid-header">
-              <span>🧩 Puzzle mystère</span>
-              <span id="puzzleProgressLabel">0 / 6 pièces dévoilées</span>
-            </div>
-            <div class="puzzle-grid" id="puzzlePiecesGrid"></div>
-          </div>
-
           <div class="actions-grid">
             <button class="action-btn" id="spinWheelBtn" onclick="spinChallengeWheel()">🎲 Lancer la roue</button>
             <button class="action-btn" id="anotherSongBtn" onclick="pickAnotherSongForCurrentPlayer()" disabled>🎵 Autre chanson (chance suivante)</button>
@@ -885,6 +905,14 @@
             <button class="action-btn" id="finishQueenWheelBtn" onclick="finishQueenWheelAndContinue()" style="display:none;">✨ Poursuivre l'aventure</button>
           </div>
         </div>
+
+        <aside class="magic-words-panel" id="magicWordsPanel" style="display:none;">
+          <div class="magic-words-header">
+            <span>✨ Mots magiques</span>
+            <span id="magicWordsCounter">0 / 10</span>
+          </div>
+          <div class="magic-words-list" id="magicWordsList"></div>
+        </aside>
       </div>
     </div>
   </div>
@@ -919,7 +947,18 @@
   </div>
 
   <script>
-    const SECRET_WORD_INTERNAL = "étoile";
+    const MAGIC_WORDS = [
+      "mer",
+      "berger",
+      "polaire",
+      "cinema",
+      "cirque",
+      "cuisinier",
+      "voeu",
+      "coupe du monde de football",
+      "Hollywood boulevard",
+      "neige"
+    ];
 
     const ITEM_NAMES = {
       money: "💶 Argent",
@@ -927,7 +966,7 @@
       key: "🔑 Clé",
       binoculars: "🔭 Jumelles",
       oars: "🚣 Rames",
-      secret_word_clue: "✨ Indice du puzzle"
+      magic_words_set: "✨ Mots magiques"
     };
 
     const WHEEL_PLAYERS = [
@@ -1009,9 +1048,9 @@
       wheelMode: 'marche',
       wheelDoneIds: [],
       queenDoneIds: [],
-      puzzlePiecesRevealed: 0,
+      revealedMagicWordsCount: 0,
+      lastAppearedWordIndex: -1,
       queenChallengeFinished: false,
-      secretWordUnlocked: false,
 
       currentSpinPlayer: null,
       currentSong: null,
@@ -1623,14 +1662,14 @@
         alt: 'La Roue à Défis de la Reine des Glaces',
         mapZoneId: 'embarcadere_gele',
         getText: () => {
-          if (gameState.secretWordUnlocked) {
-            return "Toutes les pièces du puzzle sont réunies ! Le mot secret de protection est désormais prêt à être utilisé lorsque le moment viendra.";
+          if (gameState.queenChallengeFinished) {
+            return "Les mots magiques sont révélés sur le côté droit de la roue ! Gardez-les en mémoire pour la suite du parcours.";
           }
-          return "Chaque joueur n'a qu'un seul tour de roue : le personnage désigné doit faire deviner sa carte mime au groupe. À chaque défi réussi, une pièce du puzzle mystère se dévoile.";
+          return "Chaque joueur n'a qu'un seul tour de roue : le personnage tiré au sort doit faire deviner sa carte mime au groupe. À chaque validation, un mot magique apparaît sur la droite de la roue.";
         },
         getButtons: () => [
           {
-            label: "🎲 Lancer la roue à défis (mime & puzzle)",
+            label: "🎲 Lancer la roue à défis (mime & mots magiques)",
             action: () => openWheelModal('queen')
           }
         ]
@@ -2094,7 +2133,7 @@
         const avatarDist = radius * 0.62;
         const ax = cx + Math.cos(midAngle) * avatarDist;
         const ay = cy + Math.sin(midAngle) * avatarDist;
-        const avatarR = 32;
+        const avatarR = 30;
 
         ctx.save();
         ctx.beginPath();
@@ -2126,14 +2165,14 @@
         ctx.translate(cx, cy);
         ctx.rotate(midAngle + Math.PI / 2);
         ctx.fillStyle = isDone ? '#94a3b8' : '#ffffff';
-        ctx.font = 'bold 12px Segoe UI, sans-serif';
+        ctx.font = 'bold 11px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(player.name.toUpperCase(), 0, -radius * 0.28);
         ctx.restore();
       });
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
       ctx.fillStyle = '#0b192c';
       ctx.fill();
       ctx.lineWidth = 3;
@@ -2141,29 +2180,37 @@
       ctx.stroke();
     }
 
-    function renderPuzzleGrid() {
-      const box = document.getElementById('queenPuzzleBox');
-      const grid = document.getElementById('puzzlePiecesGrid');
-      const label = document.getElementById('puzzleProgressLabel');
-      if (!box || !grid || !label) return;
+    function renderMagicWordsList() {
+      const panel = document.getElementById('magicWordsPanel');
+      const list = document.getElementById('magicWordsList');
+      const counter = document.getElementById('magicWordsCounter');
+      if (!panel || !list || !counter) return;
 
       if (gameState.wheelMode !== 'queen') {
-        box.style.display = 'none';
+        panel.style.display = 'none';
         return;
       }
 
-      box.style.display = 'block';
-      const total = WHEEL_PLAYERS.length;
-      label.textContent = `${gameState.puzzlePiecesRevealed} / ${total} pièces dévoilées`;
+      panel.style.display = 'flex';
+      counter.textContent = `${gameState.revealedMagicWordsCount} / ${MAGIC_WORDS.length}`;
 
-      grid.innerHTML = '';
-      for (let i = 0; i < total; i++) {
-        const revealed = i < gameState.puzzlePiecesRevealed;
-        const cell = document.createElement('div');
-        cell.className = 'puzzle-piece' + (revealed ? ' revealed' : '');
-        cell.textContent = revealed ? `🧩 Pièce ${i + 1} dévoilée` : `Pièce ${i + 1}`;
-        grid.appendChild(cell);
-      }
+      list.innerHTML = '';
+      MAGIC_WORDS.forEach((word, index) => {
+        const revealed = index < gameState.revealedMagicWordsCount;
+        const isJustAppeared = index === gameState.lastAppearedWordIndex;
+        const row = document.createElement('div');
+        row.className =
+          'magic-word-slot' +
+          (revealed ? ' revealed' : '') +
+          (isJustAppeared ? ' just-appeared' : '');
+
+        if (revealed) {
+          row.innerHTML = `<span>✨ ${word}</span><span style="color:#fde68a;font-size:0.8rem;">#${index + 1}</span>`;
+        } else {
+          row.innerHTML = `<span>•••</span><span style="font-size:0.78rem;">#${index + 1}</span>`;
+        }
+        list.appendChild(row);
+      });
     }
 
     function openWheelModal(mode = 'marche') {
@@ -2171,20 +2218,21 @@
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
       gameState.currentMimeCard = null;
+      gameState.lastAppearedWordIndex = -1;
       gameState.songAttemptCount = 0;
 
       const headerTitle = document.getElementById('wheelModalHeaderTitle');
       const instrText = document.getElementById('wheelInstructionText');
 
       if (mode === 'queen') {
-        headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE — MIME & PUZZLE (1 TOUR PAR JOUEUR)';
+        headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE — MIME (1 TOUR PAR JOUEUR)';
         instrText.textContent =
-          "Chaque joueur n'a droit qu'à un seul tour de roue. Le joueur tiré au sort doit faire deviner sa carte mime au groupe. À chaque défi réussi, un morceau du puzzle se dévoile.";
+          "Chaque joueur n'a droit qu'à un seul tour de roue. Le joueur désigné doit faire deviner sa carte mime : dès que la validation est effective, un mot magique apparaît à droite.";
         document.getElementById('wheelPickedName').textContent = gameState.queenChallengeFinished
           ? 'Tous les tours de roue sont terminés !'
           : 'En attente du tirage';
         document.getElementById('wheelSongPrompt').textContent = gameState.queenChallengeFinished
-          ? "Le puzzle est complet et l'indice secret est prêt pour la suite du parcours."
+          ? "Les mots magiques sont apparus sur le côté droit de la roue."
           : "Cliquez sur Lancer la roue pour désigner un joueur et découvrir sa carte mime.";
       } else {
         headerTitle.textContent = '🎡 ROUE DES DÉFIS — CHANSON À FAIRE DEVINER';
@@ -2196,7 +2244,7 @@
       }
 
       renderWheelRoster();
-      renderPuzzleGrid();
+      renderMagicWordsList();
       updateWheelButtons();
       drawChallengeWheel();
       openModal('wheelModal');
@@ -2254,7 +2302,9 @@
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
       gameState.currentMimeCard = null;
+      gameState.lastAppearedWordIndex = -1;
       gameState.songAttemptCount = 0;
+      renderMagicWordsList();
       updateWheelButtons();
 
       const chosen = remaining[Math.floor(Math.random() * remaining.length)];
@@ -2306,20 +2356,27 @@
       if (gameState.wheelMode === 'queen') {
         if (!gameState.queenDoneIds.includes(pid)) {
           gameState.queenDoneIds.push(pid);
-          gameState.puzzlePiecesRevealed = Math.min(WHEEL_PLAYERS.length, gameState.queenDoneIds.length);
+          const nextCount = Math.min(
+            MAGIC_WORDS.length,
+            Math.round((gameState.queenDoneIds.length / WHEEL_PLAYERS.length) * MAGIC_WORDS.length)
+          );
+          if (nextCount > gameState.revealedMagicWordsCount) {
+            gameState.lastAppearedWordIndex = nextCount - 1;
+            gameState.revealedMagicWordsCount = nextCount;
+          }
         }
         if (gameState.queenDoneIds.length >= WHEEL_PLAYERS.length) {
+          gameState.revealedMagicWordsCount = MAGIC_WORDS.length;
           gameState.queenChallengeFinished = true;
-          gameState.secretWordUnlocked = true;
-          addInventoryItem('secret_word_clue');
+          addInventoryItem('magic_words_set');
         }
         gameState.currentSpinPlayer = null;
         gameState.currentMimeCard = null;
         document.getElementById('wheelPickedName').textContent = 'Mime validé !';
         document.getElementById('wheelSongPrompt').textContent = gameState.queenChallengeFinished
-          ? "Tous les tours de roue sont accomplis et le puzzle est complet !"
-          : "Un morceau du puzzle est dévoilé ! Lancez la roue pour le joueur suivant (1 seul tour par joueur).";
-        renderPuzzleGrid();
+          ? "Tous les tours de roue sont accomplis et les mots magiques sont révélés à droite !"
+          : "Validation effective : un mot magique vient d'apparaître à droite ! Lancez la roue pour le joueur suivant.";
+        renderMagicWordsList();
       } else {
         if (!gameState.wheelDoneIds.includes(pid)) {
           gameState.wheelDoneIds.push(pid);
@@ -2527,9 +2584,9 @@
       gameState.wheelMode = 'marche';
       gameState.wheelDoneIds = [];
       gameState.queenDoneIds = [];
-      gameState.puzzlePiecesRevealed = 0;
+      gameState.revealedMagicWordsCount = 0;
+      gameState.lastAppearedWordIndex = -1;
       gameState.queenChallengeFinished = false;
-      gameState.secretWordUnlocked = false;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
       gameState.currentMimeCard = null;
