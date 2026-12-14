@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 13</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 14</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -251,6 +251,12 @@
       padding: 16px 20px;
       border-left: 4px solid var(--accent-gold);
       border-radius: 8px;
+    }
+
+    .scene-subnote {
+      margin-top: 8px;
+      font-size: 1rem;
+      color: #fde68a;
     }
 
     .actions-grid {
@@ -723,14 +729,14 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 13)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 14)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
     <div class="media-wrapper" id="mediaWrapper"></div>
 
     <div class="scene-content">
-      <p class="scene-text" id="sceneText"></p>
+      <div class="scene-text" id="sceneText"></div>
       <div class="actions-grid" id="actionsGrid"></div>
     </div>
   </main>
@@ -910,7 +916,6 @@
       oarsLoupeClicked: false,
       oarsTaken: false,
       blanketPlaced: false,
-      sailedCurrent: false,
       teamSize: 3,
       inventory: [],
       wheelDoneIds: [],
@@ -1218,7 +1223,7 @@
         src: 'images/09_marche_noel_rouedefis.jpg',
         alt: 'Zoom sur la roue des défis du Marché de Noël',
         mapZoneId: 'marche_noel',
-        text: "Chaque personnage semble avoir son portrait identifié sur la roue, un peu comme si le jeu nous attendait.",
+        htmlText: "Chaque personnage semble avoir son portrait identifié sur la roue, un peu comme si le jeu nous attendait.<div class='scene-subnote'>🎁 Cette roue des défis permettra aux aventuriers de gagner un cadeau qui sera à retirer dans l'un des chalets du marché de Noël.</div>",
         getButtons: () => [
           {
             label: "🎲 Lancer la roue",
@@ -1384,9 +1389,6 @@
           ];
         },
         getText: () => {
-          if (gameState.sailedCurrent) {
-            return "Vous voilà embarqués sur les barques et entraînés par le courant glacé. Consultez la carte interactive pour poursuivre l'exploration.";
-          }
           if (gameState.oarsTaken) {
             return "Loeline pense utiliser les couvertures pour rendre les barques accessibles, et les rames trouvées par Claudine vont permettre de naviguer.";
           }
@@ -1394,14 +1396,13 @@
         },
         getButtons: () => {
           const btns = [];
-          if (gameState.oarsTaken && !gameState.sailedCurrent) {
+          if (gameState.oarsTaken) {
             btns.push({
               label: "🚣 Monter dans les barques et suivre le courant",
               action: () => {
                 removeInventoryItem('blanket');
                 gameState.blanketPlaced = true;
-                gameState.sailedCurrent = true;
-                renderScene();
+                goToScene('depart_en_barque');
               }
             });
           }
@@ -1419,6 +1420,34 @@
           });
           return btns;
         }
+      },
+
+      depart_en_barque: {
+        type: 'image',
+        src: 'images/depart_en_barque.jpg',
+        alt: 'Départ en barque au fil de l’eau',
+        mapZoneId: 'embarcadere_gele',
+        text: "Les aventuriers partent au fil de l'eau et écoutent progressivement une mélodie au loin qui devient de plus en plus forte.",
+        getButtons: () => [
+          {
+            label: "🛝 Continuer vers le toboggan magique",
+            action: () => goToScene('toboggan_magique')
+          }
+        ]
+      },
+
+      toboggan_magique: {
+        type: 'image',
+        src: 'images/depart_en_barque.jpg',
+        alt: 'Vers le toboggan magique',
+        mapZoneId: 'embarcadere_gele',
+        text: "La mélodie résonne désormais tout près alors que le courant mène le groupe vers le toboggan magique.",
+        getButtons: () => [
+          {
+            label: "🗺️ Ouvrir la carte interactive",
+            action: () => openMapModal()
+          }
+        ]
       },
 
       gare_telepherique: {
@@ -1716,7 +1745,11 @@
         mediaWrapper.appendChild(mapZoomBtn);
       }
 
-      sceneText.textContent = typeof scene.getText === 'function' ? scene.getText() : scene.text;
+      if (scene.htmlText) {
+        sceneText.innerHTML = scene.htmlText;
+      } else {
+        sceneText.textContent = typeof scene.getText === 'function' ? scene.getText() : scene.text;
+      }
 
       actionsGrid.innerHTML = '';
       const buttons = scene.getButtons();
@@ -2177,7 +2210,6 @@
       gameState.oarsLoupeClicked = false;
       gameState.oarsTaken = false;
       gameState.blanketPlaced = false;
-      gameState.sailedCurrent = false;
       gameState.teamSize = 3;
       gameState.inventory = [];
       gameState.wheelDoneIds = [];
