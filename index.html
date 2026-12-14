@@ -3,2878 +3,689 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mission Noël — L'Aventure Interactive</title>
+  <title>Mission Noël — Opération Val de Noël</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-dark: #0b192c;
+      --card-bg: #132743;
+      --accent-gold: #f5b041;
+      --accent-red: #c0392b;
+      --accent-green: #1e8449;
+      --text-light: #f4f6f7;
+      --text-muted: #d5dbdb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: #0b1320;
-      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #1b3b6f 0%, var(--bg-dark) 80%);
+      color: var(--text-light);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      overflow-x: hidden;
+      padding: 20px;
     }
 
-    #game-container {
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      max-width: 960px;
       width: 100%;
-      max-width: 1200px;
-      background: #131e32;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--accent-gold);
+      letter-spacing: 1px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .game-container {
+      background-color: var(--card-bg);
+      border: 2px solid rgba(245, 176, 65, 0.35);
       border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      max-width: 960px;
+      width: 100%;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Barre supérieure */
-    #top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 20px;
-      background: rgba(11, 19, 32, 0.9);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    #location-badge {
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: #fbbf24;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    #top-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .top-btn {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-    .top-btn:hover { background: #334155; border-color: #fbbf24; }
-    .top-btn.wheel-trigger {
-      background: linear-gradient(135deg, #991b1b, #dc2626);
-      border-color: #fbbf24;
-      color: #fef3c7;
-      display: none;
-    }
-    .top-btn.wheel-trigger:hover {
-      background: linear-gradient(135deg, #b91c1c, #ef4444);
-    }
-    .top-btn.queen-trigger {
-      background: linear-gradient(135deg, #0369a1, #0284c7);
-      border-color: #7dd3fc;
-      color: #e0f2fe;
-      display: none;
-    }
-    .top-btn.queen-trigger:hover {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #0b1320;
-    }
-
-    /* Bandeau contenu du sac cadeau */
-    #gift-bag-hud {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 7px 20px;
-      background: rgba(15, 23, 42, 0.95);
-      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
-      font-size: 0.85rem;
-      color: #fde68a;
-    }
-    #gift-bag-hud.active { display: flex; }
-    .bag-hud-chip {
-      background: #1e293b;
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      border-radius: 999px;
-      padding: 2px 10px;
-      font-weight: 600;
-      color: #fef3c7;
-    }
-    .bag-hud-chip.spent {
-      text-decoration: line-through;
-      opacity: 0.45;
-      color: #fca5a5;
-      border-color: #ef4444;
-    }
-    .bag-hud-chip.valid-item {
-      border-color: #22c55e;
-      color: #86efac;
-    }
-
-    /* Zone visuelle 16:9 */
-    #viewport {
+    .media-wrapper {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #050a14;
-      overflow: hidden;
+      background-color: #060e1a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
-    #scene-img,
-    #scene-video {
+
+    .media-wrapper img,
+    .media-wrapper video {
       width: 100%;
-      height: 100%;
+      max-height: 540px;
       object-fit: cover;
       display: block;
     }
-    #scene-video {
-      display: none;
-    }
 
-    #unmute-video-btn {
+    /* Loupe interactive sur la tablette dans l'avion */
+    .hotspot-loupe {
       position: absolute;
-      top: 16px;
-      right: 16px;
-      z-index: 20;
-      background: rgba(11, 19, 32, 0.9);
-      color: #fde68a;
-      border: 2px solid #fbbf24;
-      padding: 9px 15px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-    }
-    #unmute-video-btn:hover { background: #1e293b; }
-
-    /* Loupes interactives sur les scènes */
-    .scene-hotspot {
-      position: absolute;
+      left: 55.5%;
+      top: 81%;
       transform: translate(-50%, -50%);
-      width: 48px;
-      height: 48px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
-      background: rgba(251, 191, 36, 0.28);
-      border: 2px solid #fbbf24;
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.85);
-      cursor: pointer;
+      background: rgba(245, 176, 65, 0.92);
+      border: 3px solid #ffffff;
+      color: #0b192c;
+      font-size: 1.5rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.3rem;
-      animation: pulse 2s infinite;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(245, 176, 65, 0.9);
+      animation: pulseLoupe 1.8s infinite;
       z-index: 10;
     }
-    .scene-hotspot:hover {
-      transform: translate(-50%, -50%) scale(1.18);
-      background: rgba(251, 191, 36, 0.55);
-    }
-    .hotspot-tag {
-      position: absolute;
-      bottom: -22px;
-      background: rgba(11, 19, 32, 0.92);
-      color: #fde68a;
-      border: 1px solid rgba(251, 191, 36, 0.6);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 6px;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
-      50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+
+    .hotspot-loupe:hover {
+      transform: translate(-50%, -50%) scale(1.12);
+      background: #ffffff;
     }
 
-    /* Modal Zoom Indice / Rébus / Chalets / Rames */
-    #clue-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(5, 10, 20, 0.94);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 25;
-      padding: 14px;
-    }
-    #clue-overlay.active { display: flex; }
-    #clue-card {
-      max-width: 1040px;
-      width: 96%;
-      max-height: 95%;
-      background: #131e32;
-      border: 3px solid #fbbf24;
-      border-radius: 14px;
-      overflow-y: auto;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-      text-align: center;
-    }
-    #clue-img {
-      width: 100%;
-      max-height: 50vh;
-      object-fit: contain;
-      background: #050a14;
-      display: block;
-    }
-    #clue-body {
-      padding: 12px 18px;
-      color: #fde68a;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: left;
-    }
-    #clue-text {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #fbbf24;
-      line-height: 1.4;
-    }
-    #clue-extra {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-    #clue-extra.active { display: flex; }
-    .bag-items-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .bag-item-box {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #fbbf24;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.92rem;
-      color: #fef3c7;
-      font-weight: 600;
+    @keyframes pulseLoupe {
+      0% { box-shadow: 0 0 0 0 rgba(245, 176, 65, 0.85); }
+      70% { box-shadow: 0 0 0 16px rgba(245, 176, 65, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 176, 65, 0); }
     }
 
-    /* Cadenas rotatif à 4 molettes (0 à 9) */
-    .padlock-panel {
-      background: rgba(15, 23, 42, 0.95);
-      border: 2px solid #fbbf24;
-      border-radius: 12px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .padlock-body {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: linear-gradient(180deg, #b45309, #78350f);
-      border: 3px solid #fbbf24;
-      border-radius: 14px;
+    /* Zone zoom carte interactive dans le hall */
+    .hotspot-map-zoom {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      background: rgba(19, 39, 67, 0.92);
+      border: 2px solid var(--accent-gold);
+      color: var(--accent-gold);
       padding: 10px 16px;
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 6px 18px rgba(0, 0, 0, 0.7);
-    }
-    .padlock-wheel-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .wheel-arrow-btn {
-      width: 46px;
-      height: 26px;
-      background: #1e293b;
-      color: #fbbf24;
-      border: 1px solid #fbbf24;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      font-weight: 800;
+      border-radius: 30px;
+      font-weight: bold;
       cursor: pointer;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s, transform 0.1s;
-    }
-    .wheel-arrow-btn:hover { background: #334155; color: #fef3c7; }
-    .wheel-arrow-btn:active { transform: scale(0.94); }
-    .wheel-drum {
-      width: 46px;
-      height: 54px;
-      border-radius: 8px;
-      background: linear-gradient(180deg, #0b1320 0%, #1e293b 50%, #0b1320 100%);
-      border: 2px solid #fde68a;
-      color: #facc15;
-      font-size: 1.65rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.85);
-      user-select: none;
-    }
-    .padlock-actions-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-      min-width: 220px;
-    }
-    .clue-action-btn {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #0b1320;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      align-self: flex-start;
-    }
-    .clue-action-btn:hover { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
-    #padlock-status-msg {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #e2e8f0;
-      min-height: 22px;
-    }
-
-    #clue-footer {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease, background 0.2s ease;
     }
-    #clue-nav-buttons {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .chalet-switch-btn {
-      background: #1e293b;
-      color: #fde68a;
-      border: 1px solid #fbbf24;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    .chalet-switch-btn:hover { background: #334155; }
-    .chalet-switch-btn.active-chalet {
-      background: #b45309;
-      color: #ffffff;
-    }
-    #close-clue-btn {
-      background: #dc2626;
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    #close-clue-btn:hover { background: #b91c1c; }
 
-    /* === POP-UP ACCUEIL DE LA REINE DES GLACES === */
-    #queen-popup-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(5, 14, 28, 0.92);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 48;
-      padding: 18px;
+    .hotspot-map-zoom:hover {
+      transform: scale(1.05);
+      background: var(--accent-gold);
+      color: #0b192c;
     }
-    #queen-popup-overlay.active { display: flex; }
-    #queen-popup-card {
-      max-width: 680px;
-      width: 94%;
-      background: linear-gradient(165deg, #0f2744, #0a1628);
-      border: 3px solid #7dd3fc;
-      border-radius: 18px;
-      padding: 24px 28px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(125, 211, 252, 0.35);
-      text-align: center;
-      color: #f0f9ff;
+
+    .scene-content {
+      padding: 24px 28px 30px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-    }
-    #queen-popup-title {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: #7dd3fc;
-      letter-spacing: 0.4px;
-    }
-    #queen-popup-body {
-      font-size: 1.04rem;
-      line-height: 1.6;
-      color: #e0f2fe;
-      background: rgba(12, 74, 110, 0.35);
-      border: 1px solid rgba(125, 211, 252, 0.4);
-      border-radius: 12px;
-      padding: 14px 18px;
-    }
-    #queen-popup-close-btn {
-      align-self: center;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #082f49;
-      border: 2px solid #bae6fd;
-      padding: 11px 22px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45);
-      transition: transform 0.15s, filter 0.2s;
-    }
-    #queen-popup-close-btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-    }
-
-    /* Overlay Carte Interactive */
-    #map-overlay {
-      position: absolute;
-      inset: 0;
-      background: #050a14;
-      display: none;
-      z-index: 30;
-    }
-    #map-overlay.active { display: block; }
-    #map-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* Points sur la carte */
-    .map-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      cursor: pointer;
-      z-index: 35;
-      transition: transform 0.2s;
-      border: 3px solid #ffffff;
-    }
-    .map-pin:hover { transform: translate(-50%, -50%) scale(1.3); }
-
-    .map-pin.accessible {
-      background: #facc15;
-      box-shadow: 0 0 16px #facc15, 0 0 6px #000;
-      animation: pulse-yellow 1.8s infinite;
-    }
-    @keyframes pulse-yellow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85); }
-      50% { box-shadow: 0 0 0 11px rgba(250, 204, 21, 0); }
-    }
-    .map-pin.locked {
-      background: #ef4444;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.8), 0 0 5px #000;
-    }
-    .map-pin.current {
-      background: #22c55e;
-      box-shadow: 0 0 16px #22c55e, 0 0 6px #000;
-    }
-
-    /* Loupe circulaire dynamique */
-    #map-loupe {
-      position: absolute;
-      width: 230px;
-      height: 230px;
-      border-radius: 50%;
-      border: 4px solid #fbbf24;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), inset 0 0 20px rgba(0, 0, 0, 0.4);
-      pointer-events: none;
-      display: none;
-      z-index: 40;
-      background-image: url('images/07_carte_complete_noms.jpg');
-      background-repeat: no-repeat;
-      transform: translate(-50%, -50%);
-    }
-    #map-loupe.locked-border { border-color: #ef4444; }
-    #map-loupe.current-border { border-color: #22c55e; }
-
-    #map-banner {
-      position: absolute;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(11, 19, 32, 0.92);
-      border: 2px solid #fbbf24;
-      padding: 10px 26px;
-      border-radius: 999px;
-      text-align: center;
-      display: none;
-      z-index: 45;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-      pointer-events: none;
-    }
-    #map-banner-title {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      color: #facc15;
-    }
-    #map-banner-sub {
-      font-size: 0.9rem;
-      color: #e2e8f0;
-      margin-top: 2px;
-    }
-
-    #map-controls {
-      position: absolute;
-      bottom: 14px;
-      left: 16px;
-      right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 45;
-      pointer-events: none;
-    }
-    #map-legend {
-      background: rgba(11, 19, 32, 0.88);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      display: flex;
-      gap: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      pointer-events: auto;
-    }
-    .dot {
-      display: inline-block;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      margin-right: 5px;
-      vertical-align: middle;
-    }
-    #close-map-btn {
-      background: #dc2626;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      pointer-events: auto;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    }
-    #close-map-btn:hover { background: #b91c1c; }
-
-    /* === OVERLAY ROUE DES DÉFIS === */
-    #wheel-overlay {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, rgba(19, 30, 50, 0.96), rgba(5, 10, 20, 0.98));
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 14px;
-    }
-    #wheel-overlay.active { display: flex; }
-
-    #wheel-modal {
-      width: 100%;
-      max-width: 1140px;
-      height: 100%;
-      max-height: 615px;
-      display: grid;
-      grid-template-columns: 1fr 1.05fr;
       gap: 20px;
-      align-items: center;
-      background: rgba(15, 23, 42, 0.95);
-      border: 2px solid #fbbf24;
-      border-radius: 18px;
+    }
+
+    .scene-text {
+      font-size: 1.12rem;
+      line-height: 1.65;
+      color: var(--text-light);
+      background: rgba(11, 25, 44, 0.55);
       padding: 16px 20px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
-      position: relative;
-      overflow-y: auto;
-    }
-    #wheel-modal.queen-puzzle-layout {
-      grid-template-columns: 0.95fr 1fr 1.15fr;
-      gap: 14px;
-      border-color: #7dd3fc;
-    }
-
-    #close-wheel-btn {
-      position: absolute;
-      top: 10px;
-      right: 12px;
-      background: #334155;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      padding: 5px 11px;
+      border-left: 4px solid var(--accent-gold);
       border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      z-index: 15;
-    }
-    #close-wheel-btn:hover { background: #dc2626; border-color: #ef4444; }
-
-    #wheel-stage {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-    }
-    #wheel-canvas {
-      max-width: 100%;
-      max-height: 410px;
-      border-radius: 50%;
-      box-shadow: 0 0 35px rgba(251, 191, 36, 0.35), 0 12px 30px rgba(0, 0, 0, 0.8);
-    }
-    #wheel-pointer {
-      position: absolute;
-      top: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 16px solid transparent;
-      border-right: 16px solid transparent;
-      border-top: 30px solid #fbbf24;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));
-      z-index: 5;
     }
 
-    #wheel-side {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 8px;
-      height: 100%;
-      padding-right: 4px;
-    }
-    #wheel-heading {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #fbbf24;
-    }
-    #wheel-objective-banner {
-      background: rgba(185, 28, 28, 0.25);
-      border: 1px solid #fbbf24;
-      border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 0.85rem;
-      line-height: 1.35;
-      color: #fef3c7;
-      font-weight: 600;
-    }
-    #wheel-progress-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: #94a3b8;
-    }
-    #wheel-roster-chips {
+    .actions-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
-    }
-    .roster-pill {
-      font-size: 0.72rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #e2e8f0;
-    }
-    .roster-pill.validated {
-      background: rgba(21, 128, 61, 0.28);
-      border-color: #22c55e;
-      color: #86efac;
-      text-decoration: line-through;
-    }
-    .roster-pill.missed {
-      background: rgba(185, 28, 28, 0.25);
-      border-color: #ef4444;
-      color: #fca5a5;
-      text-decoration: line-through;
+      gap: 14px;
+      justify-content: center;
     }
 
-    #spin-btn {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #0b1320;
-      border: 2px solid #fef3c7;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 0.98rem;
-      font-weight: 800;
+    .action-btn {
+      background: linear-gradient(135deg, #1f4e78 0%, #163a5f 100%);
+      color: #ffffff;
+      border: 2px solid rgba(245, 176, 65, 0.6);
+      padding: 14px 22px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border-radius: 10px;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
-      transition: transform 0.15s, filter 0.2s;
-    }
-    #spin-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
-    #spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    #challenge-result-card {
-      display: none;
-      background: #1e293b;
-      border: 2px solid #fbbf24;
-      border-radius: 14px;
-      padding: 10px 12px;
-      animation: popIn 0.3s ease-out;
-    }
-    #challenge-result-card.active { display: block; }
-    @keyframes popIn {
-      0% { transform: scale(0.92); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    #winner-header {
-      display: flex;
+      transition: all 0.2s ease;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 8px;
-    }
-    #winner-avatar {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      object-fit: cover;
-      object-position: center 20%;
-      border: 3px solid #fbbf24;
-      background: #0f172a;
-    }
-    #winner-picker-label {
-      font-size: 0.7rem;
-      color: #94a3b8;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 3px;
-    }
-    #winner-select {
-      background: #0f172a;
-      color: #facc15;
-      border: 2px solid #fbbf24;
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    #challenge-text {
-      font-size: 0.9rem;
-      line-height: 1.38;
-      color: #f8fafc;
-      background: rgba(11, 19, 32, 0.65);
-      padding: 8px 10px;
-      border-radius: 10px;
-      border-left: 4px solid #ef4444;
-      margin-bottom: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
-    /* Boîte confidentielle PC des 9 partenaires pour la Reine des Glaces */
-    #queen-secret-word-box {
-      display: none;
-      background: rgba(8, 47, 73, 0.85);
-      border: 2px solid #38bdf8;
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      text-align: center;
-    }
-    #queen-secret-word-box.active { display: block; }
-    .secret-badge {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: #7dd3fc;
-      letter-spacing: 0.4px;
-      margin-bottom: 4px;
-    }
-    .secret-word-value {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #fef08a;
-      padding: 6px 10px;
-      background: rgba(15, 23, 42, 0.9);
-      border-radius: 8px;
-      border: 1px dashed #38bdf8;
+    .action-btn:hover {
+      background: linear-gradient(135deg, #f5b041 0%, #d68910 100%);
+      color: #0b192c;
+      border-color: #ffffff;
+      transform: translateY(-2px);
     }
 
-    #challenge-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    .action-btn.danger {
+      background: linear-gradient(135deg, #c0392b 0%, #922b21 100%);
+      border-color: #f1948a;
     }
-    .mini-btn {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-weight: 600;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .mini-btn:hover { border-color: #fbbf24; background: #1e293b; }
-    .mini-btn.validate {
-      background: #15803d;
-      border-color: #22c55e;
+
+    .action-btn.danger:hover {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
       color: #ffffff;
     }
-    .mini-btn.validate:hover { background: #16a34a; }
-    .mini-btn.fail-btn {
-      background: #991b1b;
-      border-color: #ef4444;
-      color: #fecaca;
-    }
-    .mini-btn.fail-btn:hover { background: #b91c1c; color: #ffffff; }
-    .mini-btn.second-chance {
-      background: #b45309;
-      border-color: #f59e0b;
-      color: #fef3c7;
-    }
-    .mini-btn.second-chance:hover { background: #d97706; }
 
-    /* === COLONNE DROITE : PUZZLE 12 PIÈCES (Puzzlefini.jpg) === */
-    #puzzle-panel {
+    /* Modales (Pop-up Mission & Pop-up Carte Interactive) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 12, 24, 0.88);
       display: none;
-      flex-direction: column;
-      gap: 8px;
-      background: rgba(11, 25, 48, 0.9);
-      border: 2px solid #38bdf8;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 2px solid var(--accent-gold);
       border-radius: 14px;
-      padding: 10px 12px;
-      height: 100%;
-      justify-content: center;
-    }
-    #puzzle-panel.active { display: flex; }
-    #puzzle-panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: #7dd3fc;
-    }
-    #puzzle-grid-wrapper {
-      position: relative;
+      max-width: 820px;
       width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 2px solid #7dd3fc;
-      background: #050a14;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
-    }
-    #puzzle-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      width: 100%;
-      height: 100%;
-    }
-    .puzzle-piece {
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
       position: relative;
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      background-color: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.35s ease, opacity 0.35s ease;
-      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
     }
-    .puzzle-piece.revealed {
-      background-image: url('images/Puzzlefini.jpg');
-      background-size: 400% 300%;
-      border-color: rgba(255, 255, 255, 0.15);
-    }
-    .puzzle-piece.locked-tile {
-      background: linear-gradient(145deg, #0c2442, #163761);
-      color: #7dd3fc;
-      font-weight: 800;
-      font-size: 0.85rem;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .puzzle-piece-badge {
-      position: absolute;
-      top: 3px;
-      right: 4px;
-      background: rgba(2, 132, 199, 0.85);
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: var(--accent-red);
       color: #ffffff;
-      font-size: 0.62rem;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-    #puzzle-secret-input-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    #puzzle-secret-input {
-      flex: 1;
-      background: #0f172a;
-      border: 1px solid #38bdf8;
+      border: none;
       border-radius: 8px;
-      padding: 6px 10px;
-      color: #f8fafc;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    #puzzle-secret-feedback {
-      font-size: 0.78rem;
-      color: #bae6fd;
-      min-height: 18px;
-      font-weight: 600;
+      padding: 8px 14px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 10;
     }
 
-    /* Panneau narratif & choix multiples en bas */
-    #bottom-panel {
-      padding: 20px 24px;
-      background: #131e32;
-    }
-    #narrative-text {
-      font-size: 1.05rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-      margin-bottom: 14px;
-      min-height: 44px;
-    }
-    #loupe-detail-box {
-      display: none;
-      background: rgba(15, 23, 42, 0.92);
-      border-left: 4px solid #fbbf24;
+    .modal-box img {
+      width: 100%;
+      height: auto;
       border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      color: #fde68a;
-      font-size: 0.96rem;
-      line-height: 1.45;
-      font-weight: 600;
+      margin-top: 10px;
     }
-    #loupe-detail-box.active { display: block; }
 
-    #choices-grid {
+    .map-interactive-nav {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
+      justify-content: center;
+      margin-top: 18px;
     }
-    .choice-btn {
-      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 0.98rem;
-      font-weight: 600;
+
+    footer {
+      margin-top: 18px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .reset-link {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+      font-size: 0.85rem;
     }
-    .choice-btn:hover {
-      transform: translateY(-2px);
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
-    }
-    .choice-btn.secondary {
-      background: #1e293b;
-      border-color: #475569;
-    }
-    .choice-btn.secondary:hover { background: #334155; }
-    .choice-btn.door-btn {
-      background: linear-gradient(135deg, #b45309, #d97706);
-      border-color: #fbbf24;
-    }
-    .choice-btn.door-btn:hover {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-    }
-    .choice-btn.ice-btn {
-      background: linear-gradient(135deg, #0369a1, #0284c7);
-      border-color: #7dd3fc;
-      color: #f0f9ff;
-    }
-    .choice-btn.ice-btn:hover {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #082f49;
-    }
-    .choice-btn.urgent-blue-btn {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
-      border: 2px solid #93c5fd;
+
+    .reset-link:hover {
       color: #ffffff;
-      font-size: 1.12rem;
-      font-weight: 800;
-      padding: 15px 24px;
-      letter-spacing: 0.4px;
-      box-shadow: 0 0 24px rgba(37, 99, 235, 0.75);
-    }
-    .choice-btn.urgent-blue-btn:hover {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      box-shadow: 0 0 30px rgba(59, 130, 246, 0.95);
+      border-color: #ffffff;
     }
   </style>
 </head>
 <body>
 
-<div id="game-container">
-  <!-- Barre supérieure -->
-  <div id="top-bar">
-    <div id="location-badge">🎄 <span id="scene-title">1/ Quartier Général — Briefing dans les bureaux</span></div>
-    <div id="top-actions">
-      <button class="top-btn queen-trigger" id="open-queen-popup-header-btn" onclick="openQueenWelcomePopup()">👑 Message de la Reine des Glaces</button>
-      <button class="top-btn wheel-trigger" id="open-wheel-header-btn" onclick="openChallengeWheel()">🎡 Roue des défis</button>
-      <button class="top-btn" id="open-map-header-btn" onclick="openInteractiveMap()" style="display:none;">🗺️ Consulter la carte</button>
+  <header>
+    <h1>🎄 MISSION NOËL — OPÉRATION VAL DE NOËL</h1>
+  </header>
+
+  <main class="game-container" id="gameContainer">
+    <div class="media-wrapper" id="mediaWrapper">
+      <!-- Image ou vidéo injectée dynamiquement -->
+    </div>
+
+    <div class="scene-content">
+      <p class="scene-text" id="sceneText"></p>
+      <div class="actions-grid" id="actionsGrid"></div>
+    </div>
+  </main>
+
+  <footer>
+    <span>Équipe active : <strong id="teamCount">3 agents (Claudine, Léa, Christopher)</strong></span>
+    <button class="reset-link" onclick="resetGame()">Recommencer l'aventure</button>
+  </footer>
+
+  <!-- Pop-up Dossier de Mission (tablette avion) -->
+  <div class="modal-overlay" id="missionModal" onclick="closeModalOnBg(event, 'missionModal')">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('missionModal')">✕ Fermer le dossier</button>
+      <img src="images/mission.jpg" alt="Dossier classifié Mission Noël" />
     </div>
   </div>
 
-  <!-- Bandeau contenu du sac cadeau (visible dès que le sac est gagné au chalet Jouets) -->
-  <div id="gift-bag-hud">
-    <span>🎒 Sac cadeau :</span>
-    <span class="bag-hud-chip" id="hud-money-chip">💶 De l'argent</span>
-    <span class="bag-hud-chip">🔭 Une paire de jumelles</span>
-    <span class="bag-hud-chip">🧣 Des couvertures</span>
-    <span class="bag-hud-chip">🔑 Une clé</span>
-    <span class="bag-hud-chip valid-item" id="hud-oars-chip" style="display:none;">🚣 Jeux de rames</span>
-  </div>
-
-  <!-- Fenêtre principale 16:9 -->
-  <div id="viewport">
-    <img
-      id="scene-img"
-      src="images/01_bureau_mission.jpg"
-      alt="Scène du jeu"
-      onerror="console.error('Image introuvable :', this.src);"
-    />
-    <video
-      id="scene-video"
-      autoplay
-      playsinline
-      preload="auto"
-      onerror="console.error('Vidéo introuvable ou illisible :', this.src);"
-    ></video>
-    <button id="unmute-video-btn" onclick="enableSceneVideoSound()">🔊 Activer le son</button>
-    <div id="hotspots-layer"></div>
-
-    <!-- Modal Zoom Indice / Rébus / Chalets / Rames -->
-    <div id="clue-overlay" onclick="closeClueModal()">
-      <div id="clue-card" onclick="event.stopPropagation()">
-        <img id="clue-img" src="" alt="Détail zoomé" />
-        <div id="clue-body">
-          <div id="clue-text"></div>
-          <div id="clue-extra"></div>
-          <div id="clue-footer">
-            <div id="clue-nav-buttons"></div>
-            <button id="close-clue-btn" onclick="closeClueModal()">✕ Fermer</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Pop-up Accueil Chaleureux de la Reine des Glaces -->
-    <div id="queen-popup-overlay" onclick="closeQueenWelcomePopup()">
-      <div id="queen-popup-card" onclick="event.stopPropagation()">
-        <div id="queen-popup-title">👑 La Reine des Glaces vous accueille</div>
-        <div id="queen-popup-body">
-          « Bienvenue dans mon palais de glace, chers aventuriers ! Pour traverser la grotte de glace — aussi appelée la grotte des yétis — sans danger, vous aurez besoin d'un mot secret indispensable. C'est la Roue à Défis qui va vous aider à le découvrir : chaque aventurier devra relever et gagner son défi pour assembler les pièces du puzzle et révéler enfin le mot secret ! »
-        </div>
-        <button id="queen-popup-close-btn" onclick="closeQueenWelcomePopup()">🎡 Compris ! Lancer la Roue à Défis</button>
-      </div>
-    </div>
-
-    <!-- Roue des défis (+ Puzzle 12 pièces chez la Reine des Glaces) -->
-    <div id="wheel-overlay">
-      <div id="wheel-modal">
-        <button id="close-wheel-btn" onclick="closeChallengeWheel()">✕ Fermer</button>
-
-        <div id="wheel-stage">
-          <div id="wheel-pointer"></div>
-          <canvas id="wheel-canvas" width="430" height="430"></canvas>
-        </div>
-
-        <div id="wheel-side">
-          <div id="wheel-heading">🎡 La Roue des Défis</div>
-          <div id="wheel-objective-banner">Objectif : lancer un défi à chaque personnage jusqu'à validation.</div>
-          <div id="wheel-progress-row">
-            <span id="wheel-place-label">Lieu : —</span>
-            <span id="wheel-validated-count"></span>
-          </div>
-          <div id="wheel-roster-chips"></div>
-
-          <button id="spin-btn" onclick="spinChallengeWheel()">🎲 Lancer la roue (plusieurs tours)</button>
-
-          <div id="challenge-result-card">
-            <div id="winner-header">
-              <img id="winner-avatar" src="" alt="Personnage choisi" />
-              <div>
-                <div id="winner-picker-label">PERSONNAGE SUR LEQUEL LA ROUE S'EST ARRÊTÉE</div>
-                <select id="winner-select" onchange="onManualCharacterChange(this.value)"></select>
-              </div>
-            </div>
-            <div id="challenge-text">Défi</div>
-
-            <!-- Zone confidentielle PC des 9 partenaires (Reine des Glaces) -->
-            <div id="queen-secret-word-box">
-              <div class="secret-badge" id="queen-secret-attempt-badge">💻 Écran PC des 9 partenaires — Essai 1 / 2</div>
-              <div class="secret-word-value" id="queen-secret-word-display">Sapin de Noël</div>
-            </div>
-
-            <div id="challenge-actions">
-              <button class="mini-btn" id="other-challenge-btn" onclick="pickAnotherChallenge()">🔄 Autre défi</button>
-              <button class="mini-btn second-chance" id="second-chance-btn" style="display:none;" onclick="triggerQueenSecondChance()">🎲 2e chance (mot bonus)</button>
-              <button class="mini-btn validate" id="validate-challenge-btn" onclick="validateCurrentCharacterChallenge()">✅ Défi validé</button>
-              <button class="mini-btn fail-btn" id="fail-challenge-btn" style="display:none;" onclick="failCurrentQueenChallenge()">❌ Défi loupé</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Colonne Puzzle 12 pièces (affichée uniquement sur la Roue à Défis de la Reine des Glaces) -->
-        <div id="puzzle-panel">
-          <div id="puzzle-panel-header">
-            <span>🧩 Puzzle du Mot Secret</span>
-            <span id="puzzle-pieces-counter">2 / 12 pièces</span>
-          </div>
-          <div id="puzzle-grid-wrapper">
-            <div id="puzzle-grid"></div>
-          </div>
-          <div id="puzzle-secret-input-row">
-            <input type="text" id="puzzle-secret-input" placeholder="Entrez le mot secret trouvé sur le puzzle..." />
-            <button type="button" class="mini-btn validate" onclick="verifyQueenSecretWord()">🔓 Valider</button>
-          </div>
-          <div id="puzzle-secret-feedback">Les pièces 4 et 6 sont offertes. Chaque défi réussi révèle une pièce !</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Carte interactive avec loupe circulaire -->
-    <div id="map-overlay">
-      <img id="map-img" src="images/07_carte_complete_noms.jpg" alt="Carte du village de Noël" />
-      <div id="map-pins-layer"></div>
-
-      <div id="map-banner">
-        <div id="map-banner-title">LIEU</div>
-        <div id="map-banner-sub">Statut</div>
-      </div>
-
-      <div id="map-loupe"></div>
-
-      <div id="map-controls">
-        <div id="map-legend">
-          <span><i class="dot" style="background:#22c55e;"></i>Position actuelle / Validé</span>
-          <span><i class="dot" style="background:#facc15;"></i>Accessible</span>
-          <span><i class="dot" style="background:#ef4444;"></i>Verrouillé / Trop loin</span>
-        </div>
-        <button id="close-map-btn" onclick="closeInteractiveMap()">✕ Fermer la carte</button>
-      </div>
+  <!-- Pop-up Carte Interactive du Village -->
+  <div class="modal-overlay" id="mapModal" onclick="closeModalOnBg(event, 'mapModal')">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('mapModal')">✕ Fermer la carte</button>
+      <h2 style="color: var(--accent-gold); margin-bottom: 8px;">🗺️ Carte du Village de Noël</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">Sélectionnez votre prochaine destination selon l'avancement de la mission :</p>
+      <img src="images/05_place_centrale_panneau.jpg" alt="Carte d'orientation du village" />
+      <div class="map-interactive-nav" id="mapDestinations"></div>
     </div>
   </div>
 
-  <!-- Zone narrative et boutons de choix -->
-  <div id="bottom-panel">
-    <p id="narrative-text"></p>
-    <div id="loupe-detail-box"></div>
-    <div id="choices-grid"></div>
-  </div>
-</div>
+  <script>
+    // État d'avancement du joueur
+    const gameState = {
+      currentScene: 'bureau',
+      aubergeCompleted: false,
+      grandePlaceLocked: false,
+      teamSize: 3
+    };
 
-<script>
-  // === CONFIGURATION DES 10 PERSONNAGES (Claudine, Lison, Loeline, Céline, Loïc, Xavier, Jessica, Léa, Christopher, Clara) ===
-  const SIX_CHARACTERS = [
-    { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
-    { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
-    { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
-    { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
-    { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
-    { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' }
-  ];
-
-  const TEN_CHARACTERS = [
-    { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
-    { id: 'lison', name: 'Lison', img: 'images/lison.jpg', color: '#0369a1' },
-    { id: 'loeline', name: 'Loeline', img: 'images/visage10.jpg', color: '#a16207' },
-    { id: 'celine', name: 'Céline', img: 'images/celine.jpeg', color: '#6d28d9' },
-    { id: 'loic', name: 'Loïc', img: 'images/loic.jpg', color: '#be123c' },
-    { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' },
-    { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
-    { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
-    { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
-    { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' }
-  ];
-
-  const CORRECT_COMBINATION = '5121';
-
-  const WHEEL_6_SCENES = new Set(['marche_noel', 'rebrousser_marche_chalets']);
-  const WHEEL_QUEEN_10_SCENES = new Set(['reine_roue_defis']);
-
-  // Défis musicaux du Marché de Noël (le maître du jeu gère le morceau sans l'afficher)
-  const MUSICAL_CHALLENGES = [
-    "🍬🎶 Défi musical : avec des bonbons dans la bouche, fredonne l'air que le maître du jeu te fait écouter pour faire deviner le titre de la chanson ou le nom du chanteur !",
-    "🍬🎤 Défi musical : garde les bonbons dans la bouche et chante la mélodie donnée par le maître du jeu jusqu'à ce que l'équipe trouve le titre ou l'artiste !",
-    "🍬🎵 Défi musical : sans avaler tes bonbons, reproduis le refrain confié par le maître du jeu pour faire deviner le chanteur ou la chanson !"
-  ];
-
-  // === BANQUE DE 13 MOTS POUR LA ROUE À DÉFIS DE LA REINE DES GLACES ===
-  const QUEEN_MAIN_WORDS = [
-    'Sapin de Noël',
-    'Emballer un cadeau',
-    'Les rennes du Père Noël',
-    'La galette des rois',
-    'La bûche de Noël',
-    'Le chocolat chaud',
-    'Une bataille de boules de neige',
-    'Les chaussettes de Noël',
-    'Une guirlande lumineuse',
-    'Un cadeau de rêve'
-  ];
-
-  const QUEEN_BONUS_WORDS = [
-    'Le gros lot du Père Noël',
-    'La hotte du Père Noël',
-    "Le calendrier de l'Avent"
-  ];
-
-  const MAP_ZONES = [
-    { id: 'place_centrale', name: 'Grande Place / Place Centrale', x: 27.5, y: 81.5, sceneId: 'place_centrale', neighbors: ['auberge_sapin', 'vieux_pont'] },
-    { id: 'auberge_sapin', name: "L'Auberge", x: 18.5, y: 69.0, sceneId: 'auberge_sapin', neighbors: ['place_centrale', 'vieux_pont'] },
-    { id: 'marche_noel', name: 'Marché de Noël', x: 41.5, y: 76.5, sceneId: 'marche_noel', neighbors: ['place_centrale', 'vieux_pont'] },
-    { id: 'vieux_pont', name: 'Le Pont', x: 35.5, y: 62.5, sceneId: 'pont_scrooge', neighbors: ['place_centrale', 'auberge_sapin', 'marche_noel'] },
-    { id: 'gare_telepherique', name: 'Gare du Téléphérique', x: 22.5, y: 47.0, sceneId: 'gare_telepherique', neighbors: ['apres_pont_orientation', 'chalet_bucherons', 'embarcadere_gele'] },
-    { id: 'chalet_bucherons', name: 'Chalet des Bûcherons', x: 44.5, y: 51.5, sceneId: 'chalet_bucherons', neighbors: ['apres_pont_orientation', 'gare_telepherique', 'embarcadere_gele'] },
-    { id: 'embarcadere_gele', name: 'Embarcadère Gelé', x: 64.5, y: 52.5, sceneId: 'embarcadere_gele', neighbors: ['apres_pont_orientation', 'gare_telepherique', 'chalet_bucherons'] },
-    { id: 'atelier_forgeron', name: 'Atelier des Forgerons', x: 78.5, y: 69.5, sceneId: null, neighbors: [] },
-    { id: 'clairiere_rennes', name: 'Clairière aux Rennes', x: 83.5, y: 49.0, sceneId: null, neighbors: [] },
-    { id: 'refuge_altitude', name: "Refuge d'Altitude", x: 36.5, y: 23.5, sceneId: null, neighbors: [] },
-    { id: 'heliport_glaces', name: 'Héliport des Glaces', x: 54.5, y: 21.5, sceneId: null, neighbors: [] },
-    { id: 'chalet_pere_noel', name: 'Chalet du Père Noël', x: 74.5, y: 23.5, sceneId: null, neighbors: [] }
-  ];
-
-  // === ÉTAT GLOBAL DU JEU ===
-  let aubergeValidated = false;
-  let marcheUnlocked = false;
-  let marcheChallengesDone = false;
-  let giftBagCollected = false;
-  let jouetsOfferClaimed = false;
-  let chaletLockedUnlocked = false;
-  let tenCharactersFree = false;
-  let moneySpent = false;
-  let bridgePassed = false;
-  let oarsLoupeInspected = false;
-  let oarsCollected = false;
-  let gareActionStarted = false;
-  let barqueActionStarted = false;
-  let queenWelcomeShown = false;
-  let queenWheelCompleted = false;
-  let queenSecretWordSolved = false;
-  const completedZones = new Set();
-
-  // Puzzle 12 pièces de la Reine des Glaces (pièces 4 et 6 offertes dès le départ)
-  const revealedPuzzlePieces = new Set([4, 6]);
-  const PUZZLE_REVEAL_ORDER = [1, 2, 3, 5, 7, 8, 9, 10, 11, 12];
-  let queenFailedCharacters = new Set();
-  let queenUsedMainWordIndices = [];
-  let queenUsedBonusWordIndices = [];
-  let queenCurrentAttempt = 1;
-  let queenCurrentWord = '';
-
-  function showLoupeDetail(text) {
-    const box = document.getElementById('loupe-detail-box');
-    if (!box) return;
-    if (!text) {
-      box.textContent = '';
-      box.classList.remove('active');
-      return;
-    }
-    box.textContent = text;
-    box.classList.add('active');
-  }
-
-  function refreshGiftBagHud() {
-    const hudEl = document.getElementById('gift-bag-hud');
-    const moneyChip = document.getElementById('hud-money-chip');
-    const oarsChip = document.getElementById('hud-oars-chip');
-    if (!hudEl) return;
-    if (giftBagCollected || oarsCollected) {
-      hudEl.classList.add('active');
-    } else {
-      hudEl.classList.remove('active');
-    }
-    if (moneyChip) {
-      if (moneySpent) moneyChip.classList.add('spent');
-      else moneyChip.classList.remove('spent');
-    }
-    if (oarsChip) {
-      oarsChip.style.display = oarsCollected ? 'inline-block' : 'none';
-    }
-  }
-
-  function claimJouetsGiftBag() {
-    giftBagCollected = true;
-    jouetsOfferClaimed = true;
-    refreshGiftBagHud();
-    openJouetsModal();
-  }
-
-  function collectOarsFromChalet() {
-    oarsCollected = true;
-    completedZones.add('chalet_bucherons');
-    refreshGiftBagHud();
-    renderScene('chalet_bucherons');
-  }
-
-  function triggerGareAction() {
-    gareActionStarted = true;
-    renderScene('gare_telepherique');
-  }
-
-  function triggerBarqueAction() {
-    barqueActionStarted = true;
-    renderScene('embarcadere_gele');
-  }
-
-  function payLutinOnBridgeWithTen() {
-    if (!giftBagCollected || moneySpent) return;
-    moneySpent = true;
-    bridgePassed = true;
-    refreshGiftBagHud();
-    renderScene('apres_pont_orientation');
-  }
-
-  // === POP-UP & PUZZLE DE LA REINE DES GLACES ===
-  function openQueenWelcomePopup() {
-    const el = document.getElementById('queen-popup-overlay');
-    if (el) el.classList.add('active');
-  }
-
-  function closeQueenWelcomePopup() {
-    const el = document.getElementById('queen-popup-overlay');
-    if (el) el.classList.remove('active');
-  }
-
-  function renderPuzzleGrid() {
-    const grid = document.getElementById('puzzle-grid');
-    const counter = document.getElementById('puzzle-pieces-counter');
-    if (!grid) return;
-
-    grid.innerHTML = '';
-    for (let pieceNum = 1; pieceNum <= 12; pieceNum++) {
-      const idx = pieceNum - 1;
-      const col = idx % 4;
-      const row = Math.floor(idx / 4);
-      const isRevealed = revealedPuzzlePieces.has(pieceNum);
-
-      const cell = document.createElement('div');
-      cell.className = 'puzzle-piece ' + (isRevealed ? 'revealed' : 'locked-tile');
-
-      if (isRevealed) {
-        const posX = (col / 3) * 100;
-        const posY = (row / 2) * 100;
-        cell.style.backgroundPosition = `${posX}% ${posY}%`;
-        if (pieceNum === 4 || pieceNum === 6) {
-          cell.innerHTML = `<span class="puzzle-piece-badge">Offerte #${pieceNum}</span>`;
-        }
-      } else {
-        cell.innerHTML = `<span>❄️</span><span>#${pieceNum}</span>`;
-      }
-      grid.appendChild(cell);
-    }
-
-    if (counter) {
-      counter.textContent = `${revealedPuzzlePieces.size} / 12 pièces`;
-    }
-  }
-
-  function revealNextPuzzlePiece() {
-    const nextPiece = PUZZLE_REVEAL_ORDER.find(n => !revealedPuzzlePieces.has(n));
-    if (nextPiece !== undefined) {
-      revealedPuzzlePieces.add(nextPiece);
-    }
-    renderPuzzleGrid();
-  }
-
-  function verifyQueenSecretWord() {
-    const input = document.getElementById('puzzle-secret-input');
-    const feedback = document.getElementById('puzzle-secret-feedback');
-    if (!input || !feedback) return;
-
-    const val = input.value.trim();
-    if (!val) {
-      feedback.style.color = '#fca5a5';
-      feedback.textContent = 'Saisissez le mot secret en commun trouvé grâce aux images du puzzle.';
-      return;
-    }
-
-    for (let i = 1; i <= 12; i++) revealedPuzzlePieces.add(i);
-    renderPuzzleGrid();
-    queenSecretWordSolved = true;
-    queenWheelCompleted = true;
-    feedback.style.color = '#4ade80';
-    feedback.textContent = `🔓 Mot secret « ${val.toUpperCase()} » validé ! Le puzzle est complet pour traverser la grotte des yétis en sécurité.`;
-    playVictoryChime();
-  }
-
-  function pickQueenMainWord() {
-    if (queenUsedMainWordIndices.length >= QUEEN_MAIN_WORDS.length) queenUsedMainWordIndices = [];
-    const available = QUEEN_MAIN_WORDS.map((_, i) => i).filter(i => !queenUsedMainWordIndices.includes(i));
-    const chosenIdx = available[Math.floor(Math.random() * available.length)];
-    queenUsedMainWordIndices.push(chosenIdx);
-    return QUEEN_MAIN_WORDS[chosenIdx];
-  }
-
-  function pickQueenBonusWord() {
-    if (queenUsedBonusWordIndices.length >= QUEEN_BONUS_WORDS.length) queenUsedBonusWordIndices = [];
-    const available = QUEEN_BONUS_WORDS.map((_, i) => i).filter(i => !queenUsedBonusWordIndices.includes(i));
-    const chosenIdx = available[Math.floor(Math.random() * available.length)];
-    queenUsedBonusWordIndices.push(chosenIdx);
-    return QUEEN_BONUS_WORDS[chosenIdx];
-  }
-
-  function updateQueenSecretBoxDisplay() {
-    const box = document.getElementById('queen-secret-word-box');
-    const badge = document.getElementById('queen-secret-attempt-badge');
-    const wordDisplay = document.getElementById('queen-secret-word-display');
-    const secondBtn = document.getElementById('second-chance-btn');
-    const failBtn = document.getElementById('fail-challenge-btn');
-    const otherBtn = document.getElementById('other-challenge-btn');
-
-    if (!WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
-      if (box) box.classList.remove('active');
-      if (secondBtn) secondBtn.style.display = 'none';
-      if (failBtn) failBtn.style.display = 'none';
-      if (otherBtn) otherBtn.style.display = 'inline-block';
-      return;
-    }
-
-    if (box) box.classList.add('active');
-    if (otherBtn) otherBtn.style.display = 'none';
-    if (badge) badge.textContent = `💻 Écran PC des 9 partenaires — Essai ${queenCurrentAttempt} / 2`;
-    if (wordDisplay) wordDisplay.textContent = queenCurrentWord;
-    if (secondBtn) secondBtn.style.display = queenCurrentAttempt === 1 ? 'inline-block' : 'none';
-    if (failBtn) failBtn.style.display = 'inline-block';
-  }
-
-  function triggerQueenSecondChance() {
-    if (!WHEEL_QUEEN_10_SCENES.has(currentSceneId) || queenCurrentAttempt >= 2) return;
-    queenCurrentAttempt = 2;
-    queenCurrentWord = pickQueenBonusWord();
-    updateQueenSecretBoxDisplay();
-    playWheelTick(580, 0.05);
-  }
-
-  function failCurrentQueenChallenge() {
-    if (!WHEEL_QUEEN_10_SCENES.has(currentSceneId)) return;
-    const select = document.getElementById('winner-select');
-    const charId = (select && select.value) || currentDrawnCharacterId;
-    if (!charId) return;
-
-    queenFailedCharacters.add(charId);
-    document.getElementById('challenge-result-card').classList.remove('active');
-    populateWinnerSelect();
-    setSelectedCharacterById(null);
-    drawChallengeWheel();
-    updateWheelHeaderAndRoster();
-
-    const doneSet = getValidatedSet();
-    if (doneSet.size + queenFailedCharacters.size >= TEN_CHARACTERS.length) {
-      queenWheelCompleted = true;
-    }
-  }
-
-  // === DÉFINITION DES SCÈNES DU DÉBUT JUSQU'À LA ROUE DE LA REINE DES GLACES ===
-  const SCENES = {
-    /* 1/ BRIEFING DANS LES BUREAUX */
-    intro_bureau: {
-      title: '1/ Quartier Général — Briefing dans les bureaux',
-      image: 'images/01_bureau_mission.jpg',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "1/ Briefing dans les bureaux : l'équipe reçoit la présentation officielle de Mission Noël et ses objectifs pour retrouver les aventuriers dispersés dans la vallée.",
-      hotspots: [],
-      choices: [
-        { label: "✈️ Passer à 2/ Prise d'information dans l'avion", next: 'avion_briefing' }
-      ]
-    },
-
-    /* 2/ PRISE D'INFORMATION DANS L'AVION */
-    avion_briefing: {
-      title: "2/ En vol — Prise d'information dans l'avion",
-      image: 'images/02_avion_briefing.jpg',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "2/ Prise d'information dans l'avion : Claudine, Léa et Christopher étudient les cartes, les indices et les consignes pendant le vol vers la zone hivernale.",
-      hotspots: [],
-      choices: [
-        { label: "🛷 Passer à 3/ Départ en motos-neiges (Claudine, Léa, Christopher)", next: 'sortie_avion' }
-      ]
-    },
-
-    /* 3/ DÉPART EN MOTONEIGE / SCOOTER DES NEIGES POUR LES 3 PERSONNAGES */
-    sortie_avion: {
-      title: "3/ Piste enneigée — Départ en motos-neiges",
-      image: 'images/03_sortie_avion_motosneiges.jpg',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "3/ Départ en motos-neiges : Claudine, Léa et Christopher enfourchent leurs trois engins et s'élancent sur la neige à travers la forêt.",
-      hotspots: [],
-      choices: [
-        { label: "🌲 Traverser la forêt vers le village", next: 'approche_village' }
-      ]
-    },
-
-    approche_village: {
-      title: 'Sentier de la Forêt Enneigée — Approche du Village',
-      image: 'images/04_foret_approche_village.jpg',
-      mapZoneId: null,
-      showHeaderMap: false,
-      text: "Les lumières du grand sapin brillent au loin ! L'entrée du village et de la Grande Place est juste devant vous.",
-      hotspots: [],
-      choices: [
-        { label: "🎄 Arriver à 4/ Grande Place (1er carrefour)", next: 'place_centrale' }
-      ]
-    },
-
-    /* 4/ ARRIVÉE À LA GRANDE PLACE (1ER CARREFOUR : SEULS LE PONT 🟡 ET L'AUBERGE 🟡 SONT ACTIFS) */
-    place_centrale: {
-      title: '4/ Grande Place / Place Centrale (1er Carrefour)',
-      image: 'images/05_place_centrale_panneau.jpg',
-      mapZoneId: 'place_centrale',
-      showHeaderMap: true,
-      getText: () => aubergeValidated
-        ? "Vous êtes sur la Grande Place avec les 6 personnages. L'Auberge est validée (🟢) et le Marché de Noël est désormais ouvert en jaune (🟡), tout comme le Pont (🟡)."
-        : "4/ Arrivée à la Grande Place (1er carrefour) : Claudine, Léa et Christopher font face au panneau d'orientation. Seuls 2 points jaunes (🟡) sont actifs au départ : Le Pont et L'Auberge (le reste du plan est verrouillé en 🔴).",
-      hotspots: [
-        { x: 73, y: 66, tag: 'Carte', title: "Consulter le panneau de la carte", action: () => openInteractiveMap() }
-      ],
-      getChoices: () => {
-        const list = [
-          { label: "🗺️ Observer le panneau carte", style: 'secondary', action: () => openInteractiveMap() }
-        ];
-        if (!aubergeValidated) {
-          list.push({ label: "🏠 Direction : L'Auberge (🟡)", style: 'door-btn', next: 'auberge_sapin' });
-        } else if (!completedZones.has('marche_noel')) {
-          list.push({ label: "🎁 Direction : Marché de Noël (🟡)", style: 'door-btn', next: 'marche_noel' });
-        }
-        list.push({ label: "🌉 Direction : Le Pont (🟡)", style: 'door-btn', next: 'pont_scrooge' });
-        return list;
-      }
-    },
-
-    /* === LE PONT (GARDIEN LUTIN GRINCHEUX / SCROOGE) === */
-    pont_scrooge: {
-      title: 'Le Pont — Rencontre Menacée avec le Lutin Grincheux / Scrooge',
-      getImage: () => {
-        if (tenCharactersFree) return 'images/10.groupefaceaulutin.jpeg';
-        if (aubergeValidated) return 'images/06_pont_rencontre_menacee_groupe.jpg';
-        return 'images/06_pont_rencontre_menacee.jpg';
+    // Définition des scènes validées (sans numéro devant le texte, sans point de couleur, boutons d'action)
+    const scenes = {
+      bureau: {
+        type: 'image',
+        src: 'images/01_bureau_mission.jpg',
+        alt: 'Briefing dans les bureaux de Mission Noël',
+        text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Une mission réussie, mais l’agence les recontacte pour mener à bien une nouvelle mission : Noël est encore en danger !",
+        getButtons: () => [
+          {
+            label: "✈️ Prendre l’avion, direction le village du Père Noël !",
+            action: () => goToScene('avion')
+          }
+        ]
       },
-      mapZoneId: 'vieux_pont',
-      showHeaderMap: false,
-      getText: () => {
-        if (tenCharactersFree) {
-          return "Les 10 aventuriers se retrouvent face au lutin malveillant et grincheux sur le pont. Grâce à l'argent du sac cadeau, vous pouvez le payer pour franchir le passage.";
-        }
-        if (aubergeValidated) {
-          return "Le groupe de 6 personnages (Claudine, Léa, Christopher, Clara, Jessica et Xavier) fait face au lutin malveillant et grincheux sur le pont, qui exige d'être payé pour laisser passer.";
-        }
-        return "Claudine, Léa et Christopher tombent nez à nez sur le pont avec un lutin malveillant et grincheux (façon Scrooge) qui exige un moyen de paiement situé dans le Marché de Noël.";
+
+      avion: {
+        type: 'image',
+        src: 'images/02_avion_briefing.jpg',
+        alt: 'Briefing dans l’avion vers le Val de Noël',
+        hasMissionLoupe: true,
+        text: "Claudine, Léa et Christopher étudient les cartes, les indices et les consignes pendant le vol vers la zone hivernale.",
+        getButtons: () => [
+          {
+            label: "🛷 Atterrir et monter sur les motoneiges !",
+            action: () => goToScene('motoneiges')
+          }
+        ]
       },
-      hotspots: [],
-      getChoices: () => {
-        if (tenCharactersFree) {
-          return [
+
+      motoneiges: {
+        type: 'image',
+        src: 'images/03_sortie_avion_motosneiges.jpg',
+        alt: 'Départ en motoneiges dans la forêt',
+        text: "Départ en motos-neiges : Claudine, Léa et Christopher enfourchent leurs trois engins et s'élancent sur la neige à travers la forêt.",
+        getButtons: () => [
+          {
+            label: "🌲 Traverser la forêt vers le village",
+            action: () => goToScene('approche')
+          }
+        ]
+      },
+
+      approche: {
+        type: 'image',
+        src: 'images/04_foret_approche_village.jpg',
+        alt: 'Approche du village illuminé',
+        text: "Les lumières du grand sapin brillent au loin ! L'entrée du village et de la Grande Place est juste devant vous.",
+        getButtons: () => [
+          {
+            label: "🎄 Poursuivre vers la Grande Place",
+            action: () => goToScene('grande_place')
+          }
+        ]
+      },
+
+      grande_place: {
+        type: 'image',
+        src: 'images/05_place_centrale_panneau.jpg',
+        alt: 'Panneau d’orientation sur la Grande Place',
+        text: "Claudine, Léa et Christopher font face au panneau d'orientation, ce panneau permet de prendre connaissance de l’étendue du village.",
+        getButtons: () => {
+          const btns = [
             {
-              label: "💶 Payer le lutin avec l'argent du sac cadeau",
-              style: 'door-btn',
-              action: () => payLutinOnBridgeWithTen()
+              label: "🗺️ Observer la carte",
+              action: () => openMapModal()
             }
           ];
-        }
-        if (aubergeValidated) {
-          return [
-            { label: "↩️ Rebrousser chemin vers le Marché de Noël", style: 'secondary', next: 'marche_noel' },
-            { label: "💥 Forcer le passage", style: 'door-btn', next: 'forcer_passage_pont_6' }
-          ];
-        }
-        return [
-          { label: "↩️ Rebrousser chemin vers la Grande Place", style: 'secondary', next: 'place_centrale' },
-          { label: "💥 Forcer le passage", style: 'door-btn', next: 'forcer_passage_pont_3' }
-        ];
-      }
-    },
 
-    forcer_passage_pont_3: {
-      title: 'Le Pont — Colère du Lutin (3 personnages)',
-      video: 'videos/pontpeur3.mp4',
-      mapZoneId: 'vieux_pont',
-      showHeaderMap: false,
-      text: "Le lutin grincheux entre dans une colère noire et repousse Claudine, Léa et Christopher ! Sans moyen de paiement, le passage est bloqué.",
-      hotspots: [],
-      choices: [
-        { label: "🎄 Retour à la Grande Place", style: 'secondary', next: 'place_centrale' },
-        { label: "🏠 Aller à L'Auberge (🟡)", style: 'door-btn', next: 'auberge_sapin' }
-      ]
-    },
-
-    forcer_passage_pont_6: {
-      title: 'Le Pont — Colère du Lutin (Groupe de 6 personnages)',
-      video: 'videos/pontpeur6.mp4',
-      mapZoneId: 'vieux_pont',
-      showHeaderMap: false,
-      text: "Le lutin grincheux repousse le groupe des 6 aventuriers ! Il faut aller chercher un moyen de paiement au Marché de Noël.",
-      hotspots: [],
-      choices: [
-        { label: "🎁 Direction : Marché de Noël (🟡)", style: 'door-btn', next: 'marche_noel' }
-      ]
-    },
-
-    /* === L'AUBERGE + 4 LOUPES RÉBUS + 2 PORTES === */
-    auberge_sapin: {
-      title: "L'Auberge — Hall & 4 Indices Rébus",
-      image: 'images/08_entree_auberge-sapin.jpg',
-      mapZoneId: 'auberge_sapin',
-      showHeaderMap: false,
-      text: "Vous entrez dans le hall de l'Auberge avec Claudine, Léa et Christopher. Deux portes se dressent derrière vous (« BATAILLE DE BOULES DE NEIGE » à gauche et « AVALANCHE DU GRAND SAPIN » à droite) et 4 indices rébus sont disposés dans la pièce.",
-      hotspots: [
-        { x: 13.5, y: 54.5, tag: 'Loupe 1', title: "🔍 Indice Rébus 1", action: () => openClueModal('images/rebus3.jpg', '') },
-        { x: 29.0, y: 45.0, tag: 'Loupe 2', title: "🔍 Indice Rébus 2", action: () => openClueModal('images/rebus1.jpg', '') },
-        { x: 35.0, y: 76.5, tag: 'Loupe 3', title: "🔍 Indice Rébus 3", action: () => openClueModal('images/rebus2.jpg', '') },
-        { x: 75.0, y: 76.0, tag: 'Loupe 4', title: "🔍 Indice Rébus 4", action: () => openClueModal('images/rebus4.jpg', '') }
-      ],
-      choices: [
-        { label: "🚪 Ouvrir la porte de gauche (« BATAILLE DE BOULES DE NEIGE »)", style: 'door-btn', next: 'auberge_bonne_porte' },
-        { label: "🚪 Ouvrir la deuxième porte à droite (« AVALANCHE DU GRAND SAPIN »)", style: 'door-btn', next: 'auberge_mauvaise_porte' },
-        { label: "🎄 Retourner sur la Grande Place", style: 'secondary', next: 'place_centrale' }
-      ]
-    },
-
-    auberge_bonne_porte: {
-      title: "L'Auberge — Retrouvailles (6 personnages réunis)",
-      image: 'images/09_auberge_sapin_bonneporte.jpg',
-      mapZoneId: 'auberge_sapin',
-      showHeaderMap: false,
-      text: "La porte de gauche s'ouvre sur Clara, Jessica et Xavier qui rejoignent Claudine, Léa et Christopher ! L'équipe compte désormais 6 personnages. Vous pouvez aussi ouvrir la deuxième porte (celle du Yéti) ou revenir dans le hall.",
-      hotspots: [],
-      choices: [
-        { label: "🚪 Ouvrir la deuxième porte (Porte du Yéti)", style: 'door-btn', next: 'auberge_mauvaise_porte' },
-        { label: "🚪 Revenir dans le hall avec les 6 personnages", style: 'secondary', next: 'retour_dans_le_hall' }
-      ]
-    },
-
-    auberge_mauvaise_porte: {
-      title: "L'Auberge — Deuxième Porte : Alerte au Yéti !",
-      video: 'videos/yeti.mp4',
-      mapZoneId: 'auberge_sapin',
-      showHeaderMap: false,
-      text: "La deuxième porte (« AVALANCHE DU GRAND SAPIN ») s'ouvre sur un gigantesque Yéti qui approche dans la neige !",
-      hotspots: [],
-      choices: [
-        { label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !", style: 'urgent-blue-btn', next: 'retour_dans_le_hall' }
-      ]
-    },
-
-    retour_dans_le_hall: {
-      title: "L'Auberge — Hall avec les 6 Personnages",
-      image: 'images/retour_dans_le_hall_6_personnages.jpg',
-      mapZoneId: 'auberge_sapin',
-      showHeaderMap: true,
-      text: "Les 6 personnages (Claudine, Léa, Christopher, Clara, Jessica et Xavier) sont réunis dans le hall. L'Auberge est validée (🟢) et le Marché de Noël est désormais ouvert en jaune (🟡) !",
-      hotspots: [
-        { x: 87, y: 67, tag: 'Carte', title: "Consulter la carte interactive", action: () => openInteractiveMap() }
-      ],
-      choices: [
-        { label: "🎁 Le Marché de Noël (🟡)", style: 'door-btn', next: 'marche_noel' },
-        { label: "🌉 Le Pont (🟡)", style: 'door-btn', next: 'pont_scrooge' },
-        { label: "🎄 La Place (🟡)", style: 'secondary', next: 'place_centrale' }
-      ]
-    },
-
-    /* === MARCHÉ DE NOËL (ROUE MUSICALE + 4 CHALETS + CODE 5121 -> 10 PERSONNAGES) === */
-    marche_noel: {
-      title: 'Marché de Noël — La Roue Musicale (6 personnages)',
-      image: 'images/09_marche_noel.jpg',
-      mapZoneId: 'marche_noel',
-      showHeaderMap: true,
-      getText: () => marcheChallengesDone
-        ? "Les 6 défis musicaux sont validés ! Avancez dans le Marché de Noël pour explorer les 4 chalets et chercher un cadeau."
-        : "Bienvenue au Marché de Noël ! Faites tourner la roue des 6 personnages (aucun double passage) : chaque joueur tiré doit faire deviner avec des bonbons dans la bouche le titre d'une chanson ou le nom du chanteur donné par le maître du jeu.",
-      hotspots: [
-        { x: 28, y: 69, tag: 'Carte', title: "Consulter la carte", action: () => openInteractiveMap() },
-        { x: 50, y: 47, tag: 'Roue Musicale', title: "Lancer la roue des 6 personnages", action: () => openChallengeWheel() }
-      ],
-      getChoices: () => {
-        const list = [
-          { label: "🎡 Lancer la roue musicale (6 personnages)", style: 'door-btn', action: () => openChallengeWheel() }
-        ];
-        if (marcheChallengesDone) {
-          list.push({ label: "🏘️ Avancer vers les 4 chalets du Marché de Noël", style: 'door-btn', next: 'marche_chalets_liberes' });
-        }
-        list.push(
-          { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() },
-          { label: "🚪 Quitter le Marché de Noël (vers le Pont)", style: 'secondary', next: 'pont_scrooge' }
-        );
-        return list;
-      }
-    },
-
-    rebrousser_marche_chalets: {
-      title: 'Marché de Noël — Plan de Retour (6 personnages)',
-      image: 'images/09_marche_noel_retour.jpg',
-      mapZoneId: 'marche_noel',
-      showHeaderMap: true,
-      text: "Les 6 personnages se retrouvent devant le panneau central du Marché de Noël. Vous pouvez inspecter la carte (accès vers le Pont et la Place Centrale, Auberge validée 🟢) ou retourner vers les chalets et la roue.",
-      hotspots: [
-        { x: 50, y: 52, tag: 'Carte', title: "Consulter la carte interactive", action: () => openInteractiveMap() }
-      ],
-      choices: [
-        { label: "🏘️ Retourner aux 4 chalets", style: 'door-btn', next: 'marche_chalets_liberes' },
-        { label: "🎡 Revenir à la roue musicale", style: 'secondary', next: 'marche_noel' },
-        { label: "🌉 Aller vers le Pont", style: 'secondary', next: 'pont_scrooge' },
-        { label: "🎄 Aller sur la Place Centrale", style: 'secondary', next: 'place_centrale' }
-      ]
-    },
-
-    marche_chalets_liberes: {
-      title: 'Marché de Noël — Les 4 Chalets',
-      image: 'images/09_marche_noel_chalets.jpg',
-      mapZoneId: 'marche_noel',
-      showHeaderMap: true,
-      text: "Explorez les 4 chalets à l'aide des loupes d'aperçu : Jouets (colis cadeau), Marionnette, Lutin et le Chalet fermé avec son cadenas à 4 chiffres.",
-      hotspots: [
-        { x: 20, y: 58, tag: 'Jouets', title: "🔍 Aperçu Chalet Jouets", action: () => openJouetsModal() },
-        { x: 42, y: 58, tag: 'Marionnette', title: "🔍 Aperçu Chalet Marionnette", action: () => openMarionnetteModal() },
-        { x: 62, y: 58, tag: 'Lutin', title: "🔍 Aperçu Chalet Lutin", action: () => openLutinModal() },
-        { x: 82, y: 58, tag: 'Cadenas', title: "🔍 Inspecter le cadenas du chalet fermé", action: () => openChaletsFermesModal() }
-      ],
-      choices: [
-        { label: "🎁 Jouets", style: 'door-btn', action: () => openJouetsModal() },
-        { label: "🎭 Marionnette", style: 'secondary', action: () => openMarionnetteModal() },
-        { label: "🧝 Lutin", style: 'secondary', action: () => openLutinModal() },
-        { label: "🔒 Cadenas (Chalet fermé)", style: 'door-btn', action: () => openChaletsFermesModal() },
-        { label: "🎡 Revenir à la roue", style: 'secondary', next: 'marche_noel' },
-        { label: "🚪 Quitter le Marché de Noël", style: 'secondary', next: 'rebrousser_marche_chalets' }
-      ]
-    },
-
-    /* VIDÉO DE LIBÉRATION DES 4 NOUVEAUX PERSONNAGES (10 PERSONNAGES AU TOTAL AVEC LOELINE) */
-    liberation_10_personnages_video: {
-      title: 'Marché de Noël — Les 10 Aventuriers Réunis !',
-      video: 'videos/marchenoel.mp4',
-      mapZoneId: 'marche_noel',
-      showHeaderMap: false,
-      text: "Le cadenas s'ouvre ! Céline, Loïc, Lison et Loeline sont libérés et rejoignent le groupe : les 10 aventuriers sont désormais réunis avec l'argent du sac cadeau en poche !",
-      hotspots: [],
-      choices: [
-        { label: "🌉 Aller au Pont", style: 'door-btn', next: 'pont_scrooge' }
-      ]
-    },
-
-    /* === APRÈS LE PASSAGE DU PONT (NAVIGATION LIBRE PAR CARTE OU BOUTONS) === */
-    apres_pont_orientation: {
-      title: 'Au-delà du Pont — Les 10 Aventuriers & Nouvelle Carte',
-      image: 'images/10.groupepasselepont.jpeg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: true,
-      text: "Le lutin a été payé (l'argent est rayé du sac) et les 10 aventuriers ont franchi le pont ! Choisissez votre destination librement via la carte interactive ou les boutons ci-dessous : Gare du Téléphérique, Chalet des Bûcherons ou Embarcadère Gelé.",
-      hotspots: [
-        { x: 56, y: 67, tag: 'Carte', title: "Consulter la carte interactive", action: () => openInteractiveMap() }
-      ],
-      choices: [
-        { label: "🚡 Gare du Téléphérique", style: 'door-btn', next: 'gare_telepherique' },
-        { label: "🪵 Chalet des Bûcherons", style: 'door-btn', next: 'chalet_bucherons' },
-        { label: "⛵ Embarcadère Gelé", style: 'door-btn', next: 'embarcadere_gele' },
-        { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-      ]
-    },
-
-    /* === GARE DU TÉLÉPHÉRIQUE : gare1.jpg (IMPASSE) / gare2.jpg (ACTION) === */
-    gare_telepherique: {
-      title: 'Gare du Téléphérique',
-      getImage: () => gareActionStarted ? 'images/gare2.jpg' : 'images/gare1.jpg',
-      mapZoneId: 'gare_telepherique',
-      showHeaderMap: true,
-      getText: () => gareActionStarted
-        ? "Action en cours dans la gare (gare2.jpg) : l'équipe inspecte les installations de la gare et vérifie la situation avant de poursuivre."
-        : "Gare du Téléphérique (gare1.jpg) : impasse sur place en l'absence d'alimentation opérationnelle. Observez les 5 loupes ou poursuivez via la carte et les boutons ci-dessous.",
-      hotspots: [
-        {
-          x: 56, y: 84,
-          tag: '1. Coffret',
-          title: "🔍 Coffret électrique",
-          action: () => showLoupeDetail("🔋 Coffret électrique : le logement principal n'a pas de batterie active pour lancer le téléphérique (impasse sur place).")
-        },
-        {
-          x: 22, y: 44,
-          tag: '2. Cabine',
-          title: "🔍 Cabine rouge",
-          action: () => showLoupeDetail("🔦 Cabine rouge : une aventurière vérifie l'intérieur de la cabine avec sa lampe torche.")
-        },
-        {
-          x: 38, y: 56,
-          tag: '3. Pupitre',
-          title: "🔍 Pupitre de commande",
-          action: () => showLoupeDetail("📒 Pupitre de commande : les leviers et le carnet de bord sont restés près des commandes.")
-        },
-        {
-          x: 68, y: 52,
-          tag: '4. Établi',
-          title: "🔍 Établi et outils",
-          action: () => showLoupeDetail("🛠️ Établi et outils : clés, pinces et pièces sont rangées sur l'établi de la gare.")
-        },
-        {
-          x: 88, y: 52,
-          tag: '5. Guichet',
-          title: "🔍 Guichet BILLETS",
-          action: () => showLoupeDetail("🎟️ Guichet BILLETS : un bloc-notes et un plan des environs sont posés au guichet.")
-        }
-      ],
-      getChoices: () => {
-        const list = [];
-        if (!gareActionStarted) {
-          list.push({ label: "⚙️ Lancer l'action dans la gare (gare2.jpg)", style: 'ice-btn', action: () => triggerGareAction() });
-        }
-        list.push(
-          { label: "🪵 Chalet des Bûcherons", style: 'door-btn', next: 'chalet_bucherons' },
-          { label: "⛵ Embarcadère Gelé", style: 'door-btn', next: 'embarcadere_gele' },
-          { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-        );
-        return list;
-      }
-    },
-
-    /* === CHALET DES BÛCHERONS (5 LOUPES + ZOOM rames.jpg + PRISE DES JEUX DE RAMES) === */
-    chalet_bucherons: {
-      title: 'Chalet des Bûcherons — Fouille de l’Atelier',
-      image: 'images/bucherons.jpg',
-      mapZoneId: 'chalet_bucherons',
-      showHeaderMap: true,
-      getText: () => oarsCollected
-        ? "Les jeux de rames sont rangés dans votre sac en haut de l'écran ! Vous pouvez rejoindre l'Embarcadère Gelé via la carte ou les boutons."
-        : "Les 10 aventuriers fouillent l'atelier du Chalet des Bûcherons à la recherche d'équipement utile pour l'Embarcadère Gelé.",
-      hotspots: [
-        {
-          x: 16, y: 52,
-          tag: '1. Rames',
-          title: "🔍 Inspecter les rames et le canoë",
-          action: () => {
-            oarsLoupeInspected = true;
-            openClueModal('images/rames.jpg', "🚣 Des rames et pagaies en bois sont posées sur le canoë.");
-            renderScene('chalet_bucherons');
+          if (!gameState.aubergeCompleted) {
+            btns.push({
+              label: "🏠 Entrer dans l’Auberge",
+              action: () => goToScene('auberge_hall')
+            });
+          } else {
+            btns.push({
+              label: "🎁 Se rendre au marché de Noël",
+              action: () => goToScene('marche_noel')
+            });
           }
-        },
-        { x: 54, y: 58, tag: '2. Coffre', title: "🔍 Le coffre ouvert sur la table", action: () => showLoupeDetail("📦 Le coffre ouvert sur la table contient divers objets laissés par les bûcherons.") },
-        { x: 78, y: 72, tag: '3. Outils', title: "🔍 La caisse d'outils sur le banc", action: () => showLoupeDetail("🧰 La caisse d'outils sur le banc rassemble marteaux, pinces et pièces.") },
-        { x: 92, y: 36, tag: '4. Raquettes', title: "🔍 Les raquettes et cordages", action: () => showLoupeDetail("🎿 Des raquettes à neige et des cordages sont accrochés près de la fenêtre.") },
-        { x: 58, y: 26, tag: '5. Sculptures', title: "🔍 Les sculptures en bois", action: () => showLoupeDetail("🦉 Des sculptures en bois sont posées sur l'étagère du chalet.") }
-      ],
-      getChoices: () => {
-        const list = [];
-        if (oarsLoupeInspected && !oarsCollected) {
-          list.push({
-            label: "🚣 Prendre les jeux de rames",
-            style: 'door-btn',
-            action: () => collectOarsFromChalet()
-          });
-        }
-        list.push(
-          { label: "⛵ Embarcadère Gelé", style: 'door-btn', next: 'embarcadere_gele' },
-          { label: "🚡 Gare du Téléphérique", style: 'secondary', next: 'gare_telepherique' },
-          { label: "🗺️ Carte interactive", style: 'secondary', action: () => openInteractiveMap() }
-        );
-        return list;
-      }
-    },
 
-    /* === EMBARCADÈRE GELÉ : barque1.jpg (IMPASSE) / barque2.jpg (ACTION) === */
-    embarcadere_gele: {
-      title: 'Embarcadère Gelé',
-      getImage: () => barqueActionStarted ? 'images/barque2.jpg' : 'images/barque1.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: true,
-      getText: () => barqueActionStarted
-        ? "Action en cours à l'Embarcadère Gelé (barque2.jpg) : le groupe prépare l'embarquement sur les barques et peut poursuivre vers le tunnel magique ou naviguer via la carte et les boutons."
-        : "Embarcadère Gelé (barque1.jpg) : impasse à quai tant que l'action d'embarquement n'est pas lancée. Vous pouvez lancer l'action sur place ou naviguer vers le Chalet des Bûcherons, la Gare du Téléphérique ou la carte.",
-      getHotspots: () => {
-        return [
+          btns.push({
+            label: "🌉 Aller sur le pont",
+            action: () => goToScene('pont')
+          });
+
+          return btns;
+        }
+      },
+
+      auberge_hall: {
+        type: 'image',
+        src: 'images/08_entree_auberge-sapin.jpg',
+        alt: 'Hall d’entrée de l’Auberge',
+        text: "Bienvenue dans l’Auberge ! D'ordinaire, ce lieu chaleureux accueille les visiteurs venus découvrir le village de Noël. Pourtant, le hall est étrangement désert, comme quitté précipitamment il y a quelques minutes : un feu de cheminée crépite encore, une tasse de thé fume toujours et un grand sapin illumine la pièce avec des cadeaux déposés à son pied. Deux portes aux inscriptions mystérieuses s'offrent à vous.",
+        getButtons: () => {
+          const btns = [
+            {
+              label: "🚪 Ouvrir la porte de gauche (« BATAILLE DE BOULES DE NEIGE »)",
+              action: () => {
+                gameState.aubergeCompleted = true;
+                gameState.teamSize = 6;
+                updateTeamDisplay();
+                goToScene('auberge_bonne_porte');
+              }
+            },
+            {
+              label: "🚪 Ouvrir la deuxième porte à droite (« AVALANCHE DU GRAND SAPIN »)",
+              action: () => goToScene('auberge_mauvaise_porte')
+            }
+          ];
+
+          if (!gameState.grandePlaceLocked) {
+            btns.push({
+              label: "🎄 Retourner sur la Grande Place",
+              action: () => goToScene('grande_place')
+            });
+          }
+
+          return btns;
+        }
+      },
+
+      auberge_bonne_porte: {
+        type: 'image',
+        src: 'images/09_auberge_sapin_bonneporte.jpg',
+        alt: 'Libération de Clara, Jessica et Xavier',
+        text: "Félicitations, vous venez de libérer Clara, Jessica et Xavier… ils vont pouvoir vous accompagner dans votre mission.",
+        getButtons: () => [
           {
-            x: 15, y: 74,
-            tag: 'Carte',
-            title: "🔍 Consulter la carte interactive",
-            action: () => openInteractiveMap()
+            label: "🚪 Ouvrir la deuxième porte",
+            action: () => goToScene('auberge_mauvaise_porte')
           },
           {
-            x: 78, y: 74,
-            tag: 'Barques',
-            title: "🔍 Inspecter les barques",
-            action: () => showLoupeDetail("🛶 Barques de l'Embarcadère Gelé : vérifiez l'équipement et lancez l'action sur place ou poursuivez vers le tunnel magique.")
+            label: "🚪 Revenir dans le hall de l’Auberge",
+            action: () => {
+              gameState.grandePlaceLocked = true;
+              goToScene('auberge_retour_hall');
+            }
           }
-        ];
+        ]
       },
-      getChoices: () => {
-        const list = [];
-        if (!barqueActionStarted) {
-          list.push({ label: "🛶 Lancer l'action à l'Embarcadère Gelé (barque2.jpg)", style: 'ice-btn', action: () => triggerBarqueAction() });
-        }
-        list.push(
-          { label: "🎶 Avancer vers le Tunnel Magique", style: 'door-btn', next: 'tunnel_magique' },
-          { label: "🪵 Chalet des Bûcherons", style: 'secondary', next: 'chalet_bucherons' },
-          { label: "🚡 Gare du Téléphérique", style: 'secondary', next: 'gare_telepherique' },
-          { label: "🗺️ Consulter la carte", style: 'secondary', action: () => openInteractiveMap() }
-        );
-        return list;
-      }
-    },
 
-    /* === TUNNEL MAGIQUE -> VIDÉO -> TABLEAU 1 BANQUISE -> TABLEAU 2 SKI DE NOËL -> REINE DES GLACES === */
-    tunnel_magique: {
-      title: 'Entrée du Tunnel Magique',
-      image: 'images/tunel.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: false,
-      text: "Les barques glissent jusqu'à une arche glacée gravée de runes lumineuses : le « TUNNEL MAGIQUE » ! La musique féerique résonne dans le tunnel.",
-      hotspots: [],
-      choices: [
-        { label: "➡️ Avancer dans le tunnel", style: 'door-btn', next: 'tunnel_video' }
-      ]
-    },
-
-    tunnel_video: {
-      title: 'Traversée du Tunnel Magique',
-      video: 'videos/tunnel.mp4',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: false,
-      text: "Les barques s'engagent sous les voûtes scintillantes du tunnel au rythme de la musique féerique...",
-      hotspots: [],
-      choices: [
-        { label: "➡️ Avancer dans le tunnel", style: 'door-btn', next: 'banquise_noel' }
-      ]
-    },
-
-    /* TABLEAU 1 - BANQUISE DE NOËL (banquise.jpg — 5 LOUPES) */
-    banquise_noel: {
-      title: 'Tunnel Féerique — Tableau 1 : Banquise de Noël',
-      image: 'images/banquise.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: false,
-      text: "Vous traversez le « TABLEAU 1 - BANQUISE DE NOËL » ! Observez les 5 loupes avant de poursuivre dans le tunnel.",
-      hotspots: [
-        { x: 24, y: 74, tag: '1. Ours pêcheur', title: "🔍 L'ours polaire automate qui pêche", action: () => showLoupeDetail("🐻‍❄️ L'ours polaire automate qui pêche au bord de l'eau glacée.") },
-        { x: 18, y: 36, tag: '2. Lutins', title: "🔍 Le théâtre de lutins mécaniques", action: () => showLoupeDetail("🧝 Le théâtre de lutins mécaniques (« TABLEAU 1 - BANQUISE DE NOËL »).") },
-        { x: 45, y: 34, tag: '3. Manège & Igloo', title: "🔍 Le manège féerique et l'igloo", action: () => showLoupeDetail("🎪 Le manège féerique et l'igloo au fond du tunnel.") },
-        { x: 86, y: 42, tag: '4. Macareux', title: "🔍 Les macareux et l'automate", action: () => showLoupeDetail("🐧 Les macareux suspendus et l'automate aux marionnettes.") },
-        { x: 78, y: 66, tag: '5. Renne & Morse', title: "🔍 Le renne articulé et le morse", action: () => showLoupeDetail("🦌 Le renne articulé et le morse sur la banquise.") }
-      ],
-      choices: [
-        { label: "➡️ Avancer dans le tunnel", style: 'door-btn', next: 'ski_de_noel' }
-      ]
-    },
-
-    /* TABLEAU 2 - SKI DE NOËL (skidenoel.jpg — 5 LOUPES) */
-    ski_de_noel: {
-      title: 'Tunnel Féerique — Tableau 2 : Ski de Noël',
-      image: 'images/skidenoel.jpg',
-      mapZoneId: 'embarcadere_gele',
-      showHeaderMap: false,
-      text: "Vous longez maintenant le « TABLEAU 2 - SKI DE NOËL » ! Inspectez les 5 loupes avant de poursuivre vers le bout du tunnel.",
-      hotspots: [
-        { x: 20, y: 88, tag: '1. Engrenages', title: "🔍 Les engrenages dans la neige", action: () => showLoupeDetail("⚙️ Les engrenages dans la neige près du panneau « TABLEAU 2 - SKI DE NOËL ».") },
-        { x: 17, y: 66, tag: '2. Père Noël', title: "🔍 Le Père Noël et les lutins à ski", action: () => showLoupeDetail("🎅 Le Père Noël et les lutins à ski sur la piste de gauche.") },
-        { x: 78, y: 34, tag: '3. Pingouins', title: "🔍 Les pingouins sur le télésiège", action: () => showLoupeDetail("🐧 Les pingouins installés sur le télésiège à droite.") },
-        { x: 84, y: 64, tag: '4. Chalet & Luge', title: "🔍 Le chalet illuminé et la luge", action: () => showLoupeDetail("🏠 Le chalet illuminé et la luge sur la rive droite.") },
-        { x: 27, y: 41, tag: '5. Ours snowboard', title: "🔍 L'ours qui fait du snowboard", action: () => showLoupeDetail("🐻 L'ours qui fait du snowboard sur la rampe à gauche.") }
-      ],
-      choices: [
-        { label: "➡️ Avancer dans le tunnel", style: 'door-btn', next: 'arrivee_reine_des_glaces' }
-      ]
-    },
-
-    /* === ARRIVÉE FACE À LA REINE DES GLACES === */
-    arrivee_reine_des_glaces: {
-      title: 'Palais de Glace — Arrivée face à la Reine des Glaces',
-      image: 'images/arrivee-reine-des-glaces.jpg',
-      mapZoneId: 'clairiere_rennes',
-      showHeaderMap: false,
-      text: "Au bout du tunnel glacé, les 10 aventuriers débarquent sur le ponton en bois et découvrent la Reine des Glaces entourée de deux bonshommes de neige devant son château étincelant.",
-      hotspots: [],
-      choices: [
-        { label: "👑 Rencontrer la Reine des Glaces", style: 'ice-btn', next: 'reine_roue_defis' }
-      ]
-    },
-
-    /* === LA ROUE À DÉFIS DE LA REINE DES GLACES & SON PUZZLE DE 12 PIÈCES === */
-    reine_roue_defis: {
-      title: 'Palais de Glace — La Roue à Défis de la Reine des Glaces',
-      image: 'images/reineroue_defis.jpg',
-      mapZoneId: 'clairiere_rennes',
-      showHeaderMap: false,
-      text: "« Bienvenue dans mon palais de glace, chers aventuriers ! Votre courage et vos rames vous ont menés jusqu'à la Roue à Défis : à vous de jouer ensemble ! »",
-      hotspots: [
-        { x: 42, y: 46, tag: 'Roue à Défis', title: "Lancer la Roue à Défis & Puzzle", action: () => openChallengeWheel() },
-        { x: 61, y: 56, tag: 'Reine des Glaces', title: "Écouter le message de la Reine des Glaces", action: () => openQueenWelcomePopup() }
-      ],
-      choices: [
-        { label: "👑 Écouter le message de la Reine des Glaces", style: 'secondary', action: () => openQueenWelcomePopup() },
-        { label: "🎡 Lancer la Roue à Défis & Puzzle (10 aventuriers)", style: 'ice-btn', action: () => openChallengeWheel() }
-      ]
-    }
-  };
-
-  let currentSceneId = 'intro_bureau';
-
-  // === LOGIQUE DES ROUES & VALIDATION ===
-  const loadedAvatars = {};
-  let wheelRotation = 0;
-  let isSpinning = false;
-  let lastTickSlice = -1;
-  let usedMusicalIndices = [];
-  let validatedByScene = {};
-  let currentDrawnCharacterId = null;
-  let audioCtx = null;
-
-  // État des 4 molettes rotatives du cadenas du chalet fermé (0 à 9)
-  let padlockDigits = [0, 0, 0, 0];
-
-  function getValidatedSet(sceneId = currentSceneId) {
-    if (!validatedByScene[sceneId]) validatedByScene[sceneId] = new Set();
-    return validatedByScene[sceneId];
-  }
-
-  function getActiveWheelRoster() {
-    if (WHEEL_6_SCENES.has(currentSceneId)) return SIX_CHARACTERS;
-    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) return TEN_CHARACTERS;
-    return null;
-  }
-
-  function getRemainingRoster() {
-    const roster = getActiveWheelRoster();
-    if (!roster) return [];
-    const done = getValidatedSet();
-    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
-      return roster.filter(c => !done.has(c.id) && !queenFailedCharacters.has(c.id));
-    }
-    return roster.filter(c => !done.has(c.id));
-  }
-
-  function populateWinnerSelect() {
-    const remaining = getRemainingRoster();
-    const select = document.getElementById('winner-select');
-    if (!select) return;
-    select.innerHTML = '';
-    remaining.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c.id;
-      opt.textContent = c.name;
-      select.appendChild(opt);
-    });
-  }
-
-  function setSelectedCharacterById(charId) {
-    const remaining = getRemainingRoster();
-    const found = remaining.find(c => c.id === charId) || remaining[0];
-    const select = document.getElementById('winner-select');
-    const avatar = document.getElementById('winner-avatar');
-    if (!found) {
-      currentDrawnCharacterId = null;
-      return;
-    }
-    currentDrawnCharacterId = found.id;
-    if (select) select.value = found.id;
-    if (avatar) avatar.src = found.img;
-  }
-
-  function onManualCharacterChange(charId) {
-    setSelectedCharacterById(charId);
-  }
-
-  function updateWheelHeaderAndRoster() {
-    const roster = getActiveWheelRoster();
-    if (!roster) return;
-    const scene = SCENES[currentSceneId];
-    const doneSet = getValidatedSet();
-    const remaining = getRemainingRoster();
-    const isQueenWheel = WHEEL_QUEEN_10_SCENES.has(currentSceneId);
-
-    const modal = document.getElementById('wheel-modal');
-    const puzzlePanel = document.getElementById('puzzle-panel');
-    if (modal && puzzlePanel) {
-      if (isQueenWheel) {
-        modal.classList.add('queen-puzzle-layout');
-        puzzlePanel.classList.add('active');
-        renderPuzzleGrid();
-      } else {
-        modal.classList.remove('queen-puzzle-layout');
-        puzzlePanel.classList.remove('active');
-      }
-    }
-
-    if (WHEEL_6_SCENES.has(currentSceneId)) {
-      document.getElementById('wheel-heading').textContent = '🎡 Roue Musicale — Marché de Noël (6 joueurs)';
-      document.getElementById('wheel-objective-banner').textContent =
-        "🎯 Défi musical : faire deviner avec des bonbons dans la bouche le titre ou le chanteur du morceau donné par le maître du jeu (1 seul passage par joueur).";
-    } else if (isQueenWheel) {
-      document.getElementById('wheel-heading').textContent = '👑🎡 Roue à Défis de la Reine des Glaces';
-      document.getElementById('wheel-objective-banner').textContent =
-        '🎯 Les 9 partenaires font deviner le mot affiché sur le PC au joueur tiré (2 chances max). Chaque réussite révèle 1 pièce du puzzle !';
-    }
-
-    document.getElementById('wheel-place-label').textContent = 'Lieu : ' + (scene ? scene.title : currentSceneId);
-    const totalFinished = isQueenWheel ? (doneSet.size + queenFailedCharacters.size) : doneSet.size;
-    document.getElementById('wheel-validated-count').textContent =
-      isQueenWheel
-        ? `Réussis : ${doneSet.size} | Joués : ${totalFinished} / ${roster.length}`
-        : `Validés : ${doneSet.size} / ${roster.length}`;
-
-    const chipsEl = document.getElementById('wheel-roster-chips');
-    chipsEl.innerHTML = '';
-    roster.forEach(c => {
-      const isDone = doneSet.has(c.id);
-      const isMissed = isQueenWheel && queenFailedCharacters.has(c.id);
-      const chip = document.createElement('span');
-      chip.className = 'roster-pill' + (isDone ? ' validated' : (isMissed ? ' missed' : ''));
-      chip.textContent = (isDone ? '✓ ' : (isMissed ? '✕ ' : '')) + c.name;
-      chipsEl.appendChild(chip);
-    });
-
-    const spinBtn = document.getElementById('spin-btn');
-    const limitReached = totalFinished >= roster.length || remaining.length === 0;
-    spinBtn.disabled = limitReached || isSpinning;
-    spinBtn.textContent = limitReached
-      ? '🎉 Tous les aventuriers ont joué leur tour !'
-      : `🎲 Lancer la roue (${totalFinished}/${roster.length} passés)`;
-  }
-
-  function preloadAllCharacterImages() {
-    const allItems = [...SIX_CHARACTERS, ...TEN_CHARACTERS];
-    const seen = new Set();
-    allItems.forEach(char => {
-      if (seen.has(char.id) || char.id in loadedAvatars) return;
-      seen.add(char.id);
-      const img = new Image();
-      img.onload = () => { loadedAvatars[char.id] = img; drawChallengeWheel(); };
-      img.onerror = () => { loadedAvatars[char.id] = null; drawChallengeWheel(); };
-      img.src = char.img;
-    });
-  }
-
-  function playWheelTick(freq = 520, duration = 0.03) {
-    try {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (!audioCtx) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    } catch (e) {}
-  }
-
-  function playVictoryChime() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-      setTimeout(() => playWheelTick(f, 0.18), idx * 90);
-    });
-  }
-
-  function drawChallengeWheel() {
-    const roster = getActiveWheelRoster();
-    if (!roster) return;
-
-    const doneSet = getValidatedSet();
-    const isQueenWheel = WHEEL_QUEEN_10_SCENES.has(currentSceneId);
-    const canvas = document.getElementById('wheel-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const size = canvas.width;
-    const cx = size / 2;
-    const cy = size / 2;
-    const radius = size / 2 - 14;
-    const sliceCount = roster.length;
-    const sliceAngle = (Math.PI * 2) / sliceCount;
-
-    const isTen = sliceCount === 10;
-    const avatarRadius = isTen ? 26 : 38;
-    const labelFontSize = isTen ? 10.5 : 13.5;
-
-    ctx.clearRect(0, 0, size, size);
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius + 10, 0, Math.PI * 2);
-    ctx.fillStyle = isQueenWheel ? '#7dd3fc' : '#fbbf24';
-    ctx.fill();
-
-    roster.forEach((char, i) => {
-      const isDone = doneSet.has(char.id);
-      const isMissed = isQueenWheel && queenFailedCharacters.has(char.id);
-      const isGrayed = isDone || isMissed;
-      const startAngle = wheelRotation + i * sliceAngle;
-      const endAngle = startAngle + sliceAngle;
-      const midAngle = startAngle + sliceAngle / 2;
-
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, radius, startAngle, endAngle);
-      ctx.closePath();
-      ctx.fillStyle = isGrayed ? '#334155' : char.color;
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = isGrayed ? '#64748b' : '#fde68a';
-      ctx.stroke();
-
-      const avatarDist = radius * (isTen ? 0.68 : 0.62);
-      const ax = cx + Math.cos(midAngle) * avatarDist;
-      const ay = cy + Math.sin(midAngle) * avatarDist;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(ax, ay, avatarRadius, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.fillStyle = '#0f172a';
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = isDone ? '#22c55e' : (isMissed ? '#ef4444' : '#ffffff');
-      ctx.stroke();
-      ctx.clip();
-
-      if (isGrayed) ctx.globalAlpha = 0.4;
-
-      const img = loadedAvatars[char.id];
-      if (img && img.complete && img.naturalWidth > 0) {
-        const srcSize = Math.min(img.naturalWidth, img.naturalHeight) * 0.68;
-        const sx = (img.naturalWidth - srcSize) / 2;
-        const sy = Math.max(0, img.naturalHeight * 0.05);
-        ctx.drawImage(
-          img,
-          sx, sy, srcSize, srcSize,
-          ax - avatarRadius, ay - avatarRadius, avatarRadius * 2, avatarRadius * 2
-        );
-      } else {
-        ctx.fillStyle = '#fef3c7';
-        ctx.font = `bold ${isTen ? 14 : 22}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(isTen ? String(i + 1) : char.name.charAt(0), ax, ay);
-      }
-      ctx.restore();
-
-      if (isGrayed) {
-        ctx.save();
-        ctx.fillStyle = isDone ? '#4ade80' : '#f87171';
-        ctx.font = `bold ${isTen ? 14 : 18}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(isDone ? '✓' : '✕', ax, ay);
-        ctx.restore();
-      }
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(midAngle + Math.PI / 2);
-      ctx.fillStyle = isGrayed ? '#94a3b8' : '#ffffff';
-      ctx.font = `bold ${labelFontSize}px Segoe UI, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.shadowColor = 'rgba(0,0,0,0.85)';
-      ctx.shadowBlur = 4;
-      ctx.fillText(char.name.toUpperCase(), 0, -radius * (isTen ? 0.41 : 0.30));
-      ctx.restore();
-    });
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, 25, 0, Math.PI * 2);
-    ctx.fillStyle = '#0f172a';
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = isQueenWheel ? '#7dd3fc' : '#fbbf24';
-    ctx.stroke();
-
-    ctx.fillStyle = isQueenWheel ? '#7dd3fc' : '#fbbf24';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(isQueenWheel ? '❄️' : '🎄', cx, cy + 1);
-  }
-
-  function getSelectedSliceIndex(rotation) {
-    const roster = getActiveWheelRoster() || SIX_CHARACTERS;
-    const sliceCount = roster.length;
-    const sliceAngle = (Math.PI * 2) / sliceCount;
-    const pointerAngle = -Math.PI / 2;
-    let relative = (pointerAngle - rotation) % (Math.PI * 2);
-    if (relative < 0) relative += Math.PI * 2;
-    return Math.floor(relative / sliceAngle) % sliceCount;
-  }
-
-  function pickRandomChallenge() {
-    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
-      queenCurrentAttempt = 1;
-      queenCurrentWord = pickQueenMainWord();
-      updateQueenSecretBoxDisplay();
-      return "❄️ Le joueur tiré se place face à l'écran : les 9 autres partenaires lui font deviner le mot affiché sur le PC !";
-    }
-
-    updateQueenSecretBoxDisplay();
-
-    if (usedMusicalIndices.length >= MUSICAL_CHALLENGES.length) usedMusicalIndices = [];
-    const available = MUSICAL_CHALLENGES.map((_, idx) => idx).filter(idx => !usedMusicalIndices.includes(idx));
-    const chosenIdx = available[Math.floor(Math.random() * available.length)];
-    usedMusicalIndices.push(chosenIdx);
-    const msg = MUSICAL_CHALLENGES[chosenIdx];
-    showLoupeDetail(msg);
-    return msg;
-  }
-
-  function pickAnotherChallenge() {
-    document.getElementById('challenge-text').textContent = pickRandomChallenge();
-  }
-
-  function spinChallengeWheel() {
-    const roster = getActiveWheelRoster();
-    const doneSet = getValidatedSet();
-    const remaining = getRemainingRoster();
-    const isQueenWheel = WHEEL_QUEEN_10_SCENES.has(currentSceneId);
-    const totalFinished = isQueenWheel ? (doneSet.size + queenFailedCharacters.size) : doneSet.size;
-    if (isSpinning || !roster || totalFinished >= roster.length || remaining.length === 0) return;
-
-    isSpinning = true;
-    const spinBtn = document.getElementById('spin-btn');
-    const resultCard = document.getElementById('challenge-result-card');
-    spinBtn.disabled = true;
-    resultCard.classList.remove('active');
-
-    const chosenRemaining = remaining[Math.floor(Math.random() * remaining.length)];
-    const targetIdx = roster.findIndex(c => c.id === chosenRemaining.id);
-
-    const sliceCount = roster.length;
-    const sliceAngle = (Math.PI * 2) / sliceCount;
-    const startRotation = wheelRotation;
-    const fullSpins = (7 + Math.floor(Math.random() * 4)) * Math.PI * 2;
-
-    const targetSliceCenter = targetIdx * sliceAngle + sliceAngle / 2;
-    const desiredFinalMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
-    let delta = (desiredFinalMod - (startRotation % (Math.PI * 2))) % (Math.PI * 2);
-    if (delta < 0) delta += Math.PI * 2;
-    const totalDelta = fullSpins + delta;
-
-    const duration = 5200;
-    const startTime = performance.now();
-
-    function animate(now) {
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
-      const easeOut = 1 - Math.pow(1 - t, 3.4);
-      wheelRotation = startRotation + totalDelta * easeOut;
-
-      const currentSlice = getSelectedSliceIndex(wheelRotation);
-      if (currentSlice !== lastTickSlice) {
-        lastTickSlice = currentSlice;
-        playWheelTick(440 + currentSlice * 28, 0.025);
-      }
-
-      drawChallengeWheel();
-
-      if (t < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        wheelRotation = startRotation + totalDelta;
-        drawChallengeWheel();
-        isSpinning = false;
-        populateWinnerSelect();
-        setSelectedCharacterById(chosenRemaining.id);
-        document.getElementById('challenge-text').textContent = pickRandomChallenge();
-        resultCard.classList.add('active');
-        updateWheelHeaderAndRoster();
-        playVictoryChime();
-      }
-    }
-
-    requestAnimationFrame(animate);
-  }
-
-  function validateCurrentCharacterChallenge() {
-    const roster = getActiveWheelRoster();
-    const select = document.getElementById('winner-select');
-    const charId = (select && select.value) || currentDrawnCharacterId;
-    if (!charId || !roster) return;
-
-    const doneSet = getValidatedSet();
-    if (doneSet.size >= roster.length) return;
-    doneSet.add(charId);
-
-    document.getElementById('challenge-result-card').classList.remove('active');
-    populateWinnerSelect();
-    setSelectedCharacterById(null);
-    drawChallengeWheel();
-
-    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
-      revealNextPuzzlePiece();
-      if (doneSet.size + queenFailedCharacters.size >= roster.length) {
-        queenWheelCompleted = true;
-      }
-      updateWheelHeaderAndRoster();
-      playVictoryChime();
-      return;
-    }
-
-    updateWheelHeaderAndRoster();
-
-    if (WHEEL_6_SCENES.has(currentSceneId) && doneSet.size >= 6) {
-      marcheChallengesDone = true;
-      closeChallengeWheel();
-      renderScene('marche_chalets_liberes');
-    }
-  }
-
-  function openChallengeWheel() {
-    const roster = getActiveWheelRoster();
-    if (!roster) return;
-    populateWinnerSelect();
-    document.getElementById('challenge-result-card').classList.remove('active');
-    updateWheelHeaderAndRoster();
-    drawChallengeWheel();
-    document.getElementById('wheel-overlay').classList.add('active');
-  }
-
-  function closeChallengeWheel() {
-    if (isSpinning) return;
-    document.getElementById('wheel-overlay').classList.remove('active');
-    if (WHEEL_QUEEN_10_SCENES.has(currentSceneId)) {
-      renderScene('reine_roue_defis');
-    }
-  }
-
-  // === NAVIGATION ENTRE LES 4 CHALETS DU MARCHÉ DE NOËL ===
-  function renderChaletNavButtons(activeKey) {
-    const navEl = document.getElementById('clue-nav-buttons');
-    if (!navEl) return;
-    const buttons = [
-      { key: 'jouets', label: '🎁 Jouets', fn: () => openJouetsModal() },
-      { key: 'marionnette', label: '🎭 Marionnette', fn: () => openMarionnetteModal() },
-      { key: 'lutin', label: '🧝 Lutin', fn: () => openLutinModal() },
-      { key: 'fermes', label: '🔒 Cadenas (Chalet fermé)', fn: () => openChaletsFermesModal() }
-    ];
-    navEl.innerHTML = '';
-    buttons.forEach(b => {
-      const btn = document.createElement('button');
-      btn.className = 'chalet-switch-btn' + (b.key === activeKey ? ' active-chalet' : '');
-      btn.textContent = b.label;
-      btn.onclick = b.fn;
-      navEl.appendChild(btn);
-    });
-  }
-
-  function openLutinModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = '';
-    extraEl.classList.remove('active');
-    renderChaletNavButtons('lutin');
-    openClueModal('images/chalet_lutins.jpg', '🧝 Aperçu du Chalet Lutin');
-  }
-
-  function openMarionnetteModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = '';
-    extraEl.classList.remove('active');
-    renderChaletNavButtons('marionnette');
-    openClueModal('images/chalet_marionnettes.jpg', '🎭 Aperçu du Chalet Marionnette');
-  }
-
-  function openJouetsModal() {
-    const extraEl = document.getElementById('clue-extra');
-    if (!jouetsOfferClaimed) {
-      extraEl.innerHTML = `
-        <div class="bag-items-grid">
-          <div class="bag-item-box">💶 De l'argent</div>
-          <div class="bag-item-box">🔭 Une paire de jumelles</div>
-          <div class="bag-item-box">🧣 Des couvertures</div>
-          <div class="bag-item-box">🔑 Une clé</div>
-        </div>
-        <button type="button" class="clue-action-btn" onclick="claimJouetsGiftBag()">🎁 Prendre le colis offert dans le sac</button>
-      `;
-      extraEl.classList.add('active');
-      renderChaletNavButtons('jouets');
-      openClueModal('images/image_chalet_1.jpg', '🎁 Chalet Jouets — Un colis vous est offert ! Prenez-le pour ajouter son contenu dans votre sac.');
-    } else {
-      extraEl.innerHTML = '';
-      extraEl.classList.remove('active');
-      renderChaletNavButtons('jouets');
-      openClueModal('images/image_chalet_1.jpg', '🎁 Chalet Jouets');
-    }
-  }
-
-  function openChaletsFermesModal() {
-    const extraEl = document.getElementById('clue-extra');
-    extraEl.innerHTML = `
-      <div class="padlock-panel">
-        <div class="padlock-body" id="padlock-wheels-container"></div>
-        <div class="padlock-actions-col">
-          <button class="clue-action-btn" onclick="checkPadlockWheels()">🔓 Tester le cadenas</button>
-          <div id="padlock-status-msg">Utilisez les flèches ▲ et ▼ pour aligner les 4 chiffres observés sur les chalets.</div>
-        </div>
-      </div>
-    `;
-    extraEl.classList.add('active');
-    renderPadlockWheels();
-    renderChaletNavButtons('fermes');
-    openClueModal('images/chalet_2.jpg', '🔒 Chalet fermé — Loupe sur le cadenas à 4 chiffres');
-  }
-
-  function stepPadlockWheel(wheelIndex, delta) {
-    padlockDigits[wheelIndex] = (padlockDigits[wheelIndex] + delta + 10) % 10;
-    playWheelTick(620, 0.02);
-    renderPadlockWheels();
-  }
-
-  function renderPadlockWheels() {
-    const container = document.getElementById('padlock-wheels-container');
-    if (!container) return;
-    container.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      const col = document.createElement('div');
-      col.className = 'padlock-wheel-col';
-
-      const upBtn = document.createElement('button');
-      upBtn.type = 'button';
-      upBtn.className = 'wheel-arrow-btn';
-      upBtn.textContent = '▲';
-      upBtn.onclick = () => stepPadlockWheel(i, 1);
-
-      const drum = document.createElement('div');
-      drum.className = 'wheel-drum';
-      drum.textContent = String(padlockDigits[i]);
-
-      const downBtn = document.createElement('button');
-      downBtn.type = 'button';
-      downBtn.className = 'wheel-arrow-btn';
-      downBtn.textContent = '▼';
-      downBtn.onclick = () => stepPadlockWheel(i, -1);
-
-      col.appendChild(upBtn);
-      col.appendChild(drum);
-      col.appendChild(downBtn);
-      container.appendChild(col);
-    }
-  }
-
-  function checkPadlockWheels() {
-    const statusEl = document.getElementById('padlock-status-msg');
-    if (!statusEl) return;
-    const currentCode = padlockDigits.join('');
-    if (currentCode === CORRECT_COMBINATION) {
-      chaletLockedUnlocked = true;
-      tenCharactersFree = true;
-      completedZones.add('auberge_sapin');
-      completedZones.add('marche_noel');
-      statusEl.style.color = '#4ade80';
-      statusEl.textContent = '🔓 Le cadenas s’ouvre ! Les 4 nouveaux personnages (Céline, Loïc, Lison, Loeline) sont libérés !';
-      playVictoryChime();
-      setTimeout(() => {
-        closeClueModal();
-        renderScene('liberation_10_personnages_video');
-      }, 900);
-    } else {
-      statusEl.style.color = '#fca5a5';
-      statusEl.textContent = '🔒 Le cadenas reste fermé. Continuez de tourner les molettes.';
-    }
-  }
-
-  // === VIDÉO & GESTION DES SCÈNES ===
-  function enableSceneVideoSound() {
-    const videoEl = document.getElementById('scene-video');
-    const unmuteBtn = document.getElementById('unmute-video-btn');
-    videoEl.muted = false;
-    videoEl.volume = 1;
-    unmuteBtn.style.display = 'none';
-    const p = videoEl.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
-  }
-
-  function startSceneVideo(videoEl, src) {
-    const unmuteBtn = document.getElementById('unmute-video-btn');
-    videoEl.pause();
-    videoEl.loop = false;
-    videoEl.muted = false;
-    videoEl.volume = 1;
-    videoEl.innerHTML = '';
-
-    const source = document.createElement('source');
-    source.src = src;
-    source.type = 'video/mp4';
-    videoEl.appendChild(source);
-    videoEl.load();
-
-    unmuteBtn.style.display = 'none';
-
-    const tryPlayWithSound = () => {
-      const p = videoEl.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          videoEl.muted = true;
-          unmuteBtn.style.display = 'block';
-          const pMuted = videoEl.play();
-          if (pMuted && typeof pMuted.catch === 'function') pMuted.catch(() => {});
-        });
+      auberge_mauvaise_porte: {
+        type: 'video',
+        src: 'videos/yeti.mp4',
+        text: "La deuxième porte (« AVALANCHE DU GRAND SAPIN ») s'ouvre sur un gigantesque Yéti qui approche dans la neige !",
+        getButtons: () => [
+          {
+            label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !",
+            danger: true,
+            action: () => {
+              if (gameState.aubergeCompleted) {
+                gameState.grandePlaceLocked = true;
+                goToScene('auberge_retour_hall');
+              } else {
+                goToScene('auberge_hall');
+              }
+            }
+          }
+        ]
+      },
+
+      auberge_retour_hall: {
+        type: 'image',
+        src: 'images/retour_dans_le_hall_6_personnages.jpg',
+        alt: 'Les 6 aventuriers réunis dans le hall de l’Auberge',
+        hasMapZoom: true,
+        text: "Le village est vraiment dangereux ! Il va falloir être vigilant, regardons la carte pour continuer la mission.",
+        getButtons: () => [
+          {
+            label: "🎁 Se rendre au marché de Noël",
+            action: () => goToScene('marche_noel')
+          },
+          {
+            label: "🌉 Aller sur le pont",
+            action: () => goToScene('pont')
+          }
+          // Bouton Grande Place volontairement retiré à partir de cette étape
+        ]
+      },
+
+      // Scènes suivantes en attente de validation détaillée
+      marche_noel: {
+        type: 'image',
+        src: 'images/05_place_centrale_panneau.jpg',
+        alt: 'Direction le Marché de Noël',
+        text: "En route vers le Marché de Noël avec toute l'équipe ! (Scène en cours de configuration)",
+        getButtons: () => [
+          {
+            label: "🗺️ Observer la carte",
+            action: () => openMapModal()
+          },
+          {
+            label: "🌉 Aller sur le pont",
+            action: () => goToScene('pont')
+          }
+        ]
+      },
+
+      pont: {
+        type: 'image',
+        src: 'images/05_place_centrale_panneau.jpg',
+        alt: 'Direction le Pont',
+        text: "En route vers le Vieux Pont ! (Scène en cours de configuration)",
+        getButtons: () => [
+          {
+            label: "🗺️ Observer la carte",
+            action: () => openMapModal()
+          },
+          {
+            label: "🎁 Se rendre au marché de Noël",
+            action: () => goToScene('marche_noel')
+          }
+        ]
       }
     };
 
-    videoEl.addEventListener('loadeddata', tryPlayWithSound, { once: true });
-    tryPlayWithSound();
-  }
-
-  function updateCompletionStateOnTransition(previousSceneId, nextSceneId) {
-    if (nextSceneId === 'retour_dans_le_hall') {
-      aubergeValidated = true;
-      completedZones.add('auberge_sapin');
-      marcheUnlocked = true;
+    function goToScene(sceneKey) {
+      gameState.currentScene = sceneKey;
+      renderScene();
     }
 
-    if (nextSceneId === 'apres_pont_orientation') {
-      bridgePassed = true;
-    }
-  }
+    function renderScene() {
+      const scene = scenes[gameState.currentScene];
+      const mediaWrapper = document.getElementById('mediaWrapper');
+      const sceneText = document.getElementById('sceneText');
+      const actionsGrid = document.getElementById('actionsGrid');
 
-  function renderScene(sceneId) {
-    const scene = SCENES[sceneId];
-    if (!scene) return;
+      mediaWrapper.innerHTML = '';
 
-    const previousSceneId = currentSceneId;
-    updateCompletionStateOnTransition(previousSceneId, sceneId);
-    currentSceneId = sceneId;
+      if (scene.type === 'video') {
+        const video = document.createElement('video');
+        video.src = scene.src;
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = false;
+        video.controls = true;
+        video.playsInline = true;
+        mediaWrapper.appendChild(video);
+      } else {
+        const img = document.createElement('img');
+        img.src = scene.src;
+        img.alt = scene.alt || 'Visuel Mission Noël';
+        mediaWrapper.appendChild(img);
+      }
 
-    showLoupeDetail('');
-    refreshGiftBagHud();
-    closeInteractiveMap();
-    closeClueModal();
-    closeQueenWelcomePopup();
+      // Ajout de la loupe interactive sur la tablette dans l'avion
+      if (scene.hasMissionLoupe) {
+        const loupeBtn = document.createElement('button');
+        loupeBtn.className = 'hotspot-loupe';
+        loupeBtn.title = 'Consulter le dossier de mission sur la tablette';
+        loupeBtn.innerHTML = '🔍';
+        loupeBtn.onclick = () => openModal('missionModal');
+        mediaWrapper.appendChild(loupeBtn);
+      }
 
-    if (document.getElementById('wheel-overlay').classList.contains('active') && sceneId !== 'reine_roue_defis') {
-      document.getElementById('wheel-overlay').classList.remove('active');
-    }
+      // Ajout du zoom actif sur la carte dans le hall avec les 6 personnages
+      if (scene.hasMapZoom) {
+        const mapZoomBtn = document.createElement('button');
+        mapZoomBtn.className = 'hotspot-map-zoom';
+        mapZoomBtn.innerHTML = '🔍 Zoomer sur la carte';
+        mapZoomBtn.onclick = () => openMapModal();
+        mediaWrapper.appendChild(mapZoomBtn);
+      }
 
-    document.getElementById('scene-title').textContent = scene.title;
-    const narrativeContent = typeof scene.getText === 'function' ? scene.getText() : scene.text;
-    document.getElementById('narrative-text').textContent = narrativeContent;
+      sceneText.textContent = scene.text;
 
-    const queenHeaderBtn = document.getElementById('open-queen-popup-header-btn');
-    if (queenHeaderBtn) {
-      queenHeaderBtn.style.display = sceneId === 'reine_roue_defis' ? 'inline-block' : 'none';
-    }
-
-    const wheelHeaderBtn = document.getElementById('open-wheel-header-btn');
-    const activeRoster = getActiveWheelRoster();
-    if (activeRoster) {
-      wheelHeaderBtn.style.display = 'inline-block';
-      wheelHeaderBtn.textContent = sceneId === 'reine_roue_defis'
-        ? '🎡 Roue à Défis & Puzzle'
-        : '🎡 Roue Musicale (6 joueurs)';
-    } else {
-      wheelHeaderBtn.style.display = 'none';
-    }
-
-    const sceneImg = document.getElementById('scene-img');
-    const sceneVideo = document.getElementById('scene-video');
-    const unmuteBtn = document.getElementById('unmute-video-btn');
-
-    if (scene.video) {
-      sceneImg.style.display = 'none';
-      sceneImg.removeAttribute('src');
-      sceneVideo.style.display = 'block';
-      startSceneVideo(sceneVideo, scene.video);
-    } else {
-      sceneVideo.pause();
-      sceneVideo.style.display = 'none';
-      sceneVideo.innerHTML = '';
-      sceneVideo.removeAttribute('src');
-      unmuteBtn.style.display = 'none';
-      sceneImg.style.display = 'block';
-      sceneImg.src = typeof scene.getImage === 'function' ? scene.getImage() : scene.image;
+      actionsGrid.innerHTML = '';
+      const buttons = scene.getButtons();
+      buttons.forEach((btnConfig) => {
+        const button = document.createElement('button');
+        button.className = 'action-btn' + (btnConfig.danger ? ' danger' : '');
+        button.textContent = btnConfig.label;
+        button.onclick = btnConfig.action;
+        actionsGrid.appendChild(button);
+      });
     }
 
-    const headerMapBtn = document.getElementById('open-map-header-btn');
-    headerMapBtn.style.display = scene.showHeaderMap ? 'inline-block' : 'none';
+    function openMapModal() {
+      const container = document.getElementById('mapDestinations');
+      container.innerHTML = '';
 
-    const hotspotsLayer = document.getElementById('hotspots-layer');
-    hotspotsLayer.innerHTML = '';
-    const sceneHotspots = typeof scene.getHotspots === 'function' ? scene.getHotspots() : (scene.hotspots || []);
-    sceneHotspots.forEach(hs => {
-      const btn = document.createElement('div');
-      btn.className = 'scene-hotspot';
-      btn.style.left = hs.x + '%';
-      btn.style.top = hs.y + '%';
-      btn.title = hs.title;
-      btn.innerHTML = `🔍${hs.tag ? `<span class="hotspot-tag">${hs.tag}</span>` : ''}`;
-      btn.onclick = hs.action;
-      hotspotsLayer.appendChild(btn);
-    });
+      // Grande Place : affichée uniquement tant qu'elle n'est pas verrouillée/validée
+      if (!gameState.grandePlaceLocked) {
+        const btnPlace = document.createElement('button');
+        btnPlace.className = 'action-btn';
+        btnPlace.textContent = '🎄 Aller sur la Grande Place';
+        btnPlace.onclick = () => {
+          closeModal('mapModal');
+          goToScene('grande_place');
+        };
+        container.appendChild(btnPlace);
+      }
 
-    const choicesGrid = document.getElementById('choices-grid');
-    choicesGrid.innerHTML = '';
-    const sceneChoices = typeof scene.getChoices === 'function' ? scene.getChoices() : scene.choices;
-    sceneChoices.forEach(choice => {
-      const btn = document.createElement('button');
-      btn.className = 'choice-btn' + (choice.style ? ' ' + choice.style : '');
-      btn.textContent = choice.label;
-      btn.onclick = () => {
-        if (choice.action) choice.action();
-        else if (choice.next) renderScene(choice.next);
+      // Auberge ou Marché de Noël selon l'avancement
+      if (!gameState.aubergeCompleted) {
+        const btnAuberge = document.createElement('button');
+        btnAuberge.className = 'action-btn';
+        btnAuberge.textContent = '🏠 Entrer dans l’Auberge';
+        btnAuberge.onclick = () => {
+          closeModal('mapModal');
+          goToScene('auberge_hall');
+        };
+        container.appendChild(btnAuberge);
+      } else {
+        const btnMarche = document.createElement('button');
+        btnMarche.className = 'action-btn';
+        btnMarche.textContent = '🎁 Se rendre au marché de Noël';
+        btnMarche.onclick = () => {
+          closeModal('mapModal');
+          goToScene('marche_noel');
+        };
+        container.appendChild(btnMarche);
+      }
+
+      // Pont
+      const btnPont = document.createElement('button');
+      btnPont.className = 'action-btn';
+      btnPont.textContent = '🌉 Aller sur le pont';
+      btnPont.onclick = () => {
+        closeModal('mapModal');
+        goToScene('pont');
       };
-      choicesGrid.appendChild(btn);
-    });
+      container.appendChild(btnPont);
 
-    if (sceneId === 'reine_roue_defis' && !queenWelcomeShown) {
-      queenWelcomeShown = true;
-      openQueenWelcomePopup();
+      openModal('mapModal');
     }
-  }
 
-  function openClueModal(imgSrc, captionText) {
-    document.getElementById('clue-img').src = imgSrc;
-    const captionEl = document.getElementById('clue-text');
-    captionEl.textContent = captionText || '';
-    captionEl.style.display = captionText ? 'block' : 'none';
-    document.getElementById('clue-overlay').classList.add('active');
-  }
-
-  function closeClueModal() {
-    const extraEl = document.getElementById('clue-extra');
-    if (extraEl) {
-      extraEl.innerHTML = '';
-      extraEl.classList.remove('active');
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
     }
-    const navEl = document.getElementById('clue-nav-buttons');
-    if (navEl) navEl.innerHTML = '';
-    document.getElementById('clue-overlay').classList.remove('active');
-  }
 
-  // === CARTE INTERACTIVE ===
-  function getAccessibleZoneIds(currentZone) {
-    if (!currentZone) return [];
-    if (bridgePassed) {
-      return ['gare_telepherique', 'chalet_bucherons', 'embarcadere_gele'].filter(id => !completedZones.has(id));
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
     }
-    if (currentSceneId === 'rebrousser_marche_chalets') {
-      return ['place_centrale', 'vieux_pont'];
+
+    function closeModalOnBg(event, modalId) {
+      if (event.target.id === modalId) {
+        closeModal(modalId);
+      }
     }
-    const list = ['vieux_pont'];
-    if (!aubergeValidated) {
-      list.push('auberge_sapin');
-    } else if (!completedZones.has('marche_noel')) {
-      list.push('marche_noel');
+
+    function updateTeamDisplay() {
+      const el = document.getElementById('teamCount');
+      if (gameState.teamSize === 6) {
+        el.textContent = '6 agents (Claudine, Léa, Christopher, Clara, Jessica, Xavier)';
+      } else {
+        el.textContent = '3 agents (Claudine, Léa, Christopher)';
+      }
     }
-    return list.filter(id => !completedZones.has(id));
-  }
 
-  function openInteractiveMap() {
-    const currentScene = SCENES[currentSceneId];
-    const currentZone = MAP_ZONES.find(z => z.id === currentScene.mapZoneId);
-    const accessibleIds = getAccessibleZoneIds(currentZone);
+    function resetGame() {
+      gameState.currentScene = 'bureau';
+      gameState.aubergeCompleted = false;
+      gameState.grandePlaceLocked = false;
+      gameState.teamSize = 3;
+      updateTeamDisplay();
+      renderScene();
+    }
 
-    const overlay = document.getElementById('map-overlay');
-    const pinsLayer = document.getElementById('map-pins-layer');
-    const loupe = document.getElementById('map-loupe');
-    const banner = document.getElementById('map-banner');
-    const bannerTitle = document.getElementById('map-banner-title');
-    const bannerSub = document.getElementById('map-banner-sub');
-
-    pinsLayer.innerHTML = '';
-    loupe.style.display = 'none';
-    banner.style.display = 'none';
-
-    MAP_ZONES.forEach(zone => {
-      const isCompleted = completedZones.has(zone.id) || (bridgePassed && zone.id === 'vieux_pont');
-      const isCurrent = !isCompleted && currentZone && zone.id === currentZone.id;
-      const isAccessible = !isCompleted && accessibleIds.includes(zone.id);
-
-      const pin = document.createElement('div');
-      pin.className = 'map-pin ' + ((isCurrent || isCompleted) ? 'current' : (isAccessible ? 'accessible' : 'locked'));
-      pin.style.left = zone.x + '%';
-      pin.style.top = zone.y + '%';
-
-      pin.addEventListener('mouseenter', () => {
-        const viewport = document.getElementById('viewport');
-        const rect = viewport.getBoundingClientRect();
-        const zoomFactor = 2.3;
-
-        loupe.style.display = 'block';
-        loupe.style.left = zone.x + '%';
-        loupe.style.top = zone.y + '%';
-        loupe.style.backgroundSize = (rect.width * zoomFactor) + 'px ' + (rect.height * zoomFactor) + 'px';
-
-        const bgX = -((zone.x / 100) * rect.width * zoomFactor - 115);
-        const bgY = -((zone.y / 100) * rect.height * zoomFactor - 115);
-        loupe.style.backgroundPosition = `${bgX}px ${bgY}px`;
-
-        loupe.classList.remove('locked-border', 'current-border');
-        banner.style.display = 'block';
-        bannerTitle.textContent = zone.name;
-
-        if (isCompleted) {
-          loupe.classList.add('current-border');
-          bannerTitle.style.color = '#4ade80';
-          banner.style.borderColor = '#22c55e';
-          bannerSub.textContent = '🟢 Lieu validé / passé';
-        } else if (isCurrent) {
-          loupe.classList.add('current-border');
-          bannerTitle.style.color = '#4ade80';
-          banner.style.borderColor = '#22c55e';
-          bannerSub.textContent = '🟢 Vous êtes actuellement ici';
-        } else if (isAccessible && zone.sceneId) {
-          bannerTitle.style.color = '#facc15';
-          banner.style.borderColor = '#facc15';
-          bannerSub.textContent = '🟡 Lieu accessible — Cliquer pour vous y rendre';
-        } else {
-          loupe.classList.add('locked-border');
-          bannerTitle.style.color = '#f87171';
-          banner.style.borderColor = '#ef4444';
-          bannerSub.textContent = '🔴 Lieu verrouillé / inaccessible à cette étape';
-        }
-      });
-
-      pin.addEventListener('mouseleave', () => {
-        loupe.style.display = 'none';
-        banner.style.display = 'none';
-      });
-
-      pin.addEventListener('click', () => {
-        if (isCompleted) return;
-        if (isAccessible && zone.sceneId) {
-          renderScene(zone.sceneId);
-        } else if (isCurrent) {
-          closeInteractiveMap();
-        }
-      });
-
-      pinsLayer.appendChild(pin);
-    });
-
-    overlay.classList.add('active');
-  }
-
-  function closeInteractiveMap() {
-    document.getElementById('map-overlay').classList.remove('active');
-  }
-
-  preloadAllCharacterImages();
-  refreshGiftBagHud();
-  renderScene('intro_bureau');
-</script>
+    // Initialisation au chargement
+    renderScene();
+  </script>
 </body>
 </html>
