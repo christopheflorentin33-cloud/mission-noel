@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 4</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 6</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -300,7 +300,7 @@
     .mission-img {
       width: 100%;
       height: auto;
-      max-height: 62vh;
+      max-height: 52vh;
       object-fit: contain;
       background: #060e1a;
       border-radius: 8px;
@@ -308,7 +308,102 @@
       display: block;
     }
 
-    /* Roue visuelle sur canvas */
+    .chalet-switch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .chalet-tab-btn {
+      background: rgba(11, 25, 44, 0.85);
+      color: #f4f6f7;
+      border: 1px solid rgba(245, 176, 65, 0.5);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chalet-tab-btn:hover,
+    .chalet-tab-btn.active {
+      background: var(--accent-gold);
+      color: #0b192c;
+      border-color: #ffffff;
+    }
+
+    .bag-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .bag-preview-item {
+      background: rgba(11, 25, 44, 0.85);
+      border: 1px solid rgba(245, 176, 65, 0.55);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      color: #fde68a;
+      text-align: center;
+    }
+
+    .padlock-wheels-box {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 16px 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(11, 25, 44, 0.85);
+      border: 2px solid rgba(245, 176, 65, 0.5);
+    }
+
+    .wheel-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wheel-step-btn {
+      width: 52px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-gold);
+      background: #1b3b6f;
+      color: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wheel-step-btn:hover {
+      background: var(--accent-gold);
+      color: #0b192c;
+    }
+
+    .wheel-digit-drum {
+      width: 52px;
+      height: 62px;
+      border-radius: 8px;
+      background: #060e1a;
+      border: 2px solid #fde68a;
+      color: #facc15;
+      font-size: 2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
     .wheel-layout {
       display: grid;
       grid-template-columns: 1fr 1.05fr;
@@ -416,25 +511,6 @@
       font-size: 1rem;
       line-height: 1.45;
       color: #f8fafc;
-    }
-
-    .padlock-row {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin: 16px 0;
-    }
-
-    .padlock-digit {
-      width: 58px;
-      height: 68px;
-      font-size: 2rem;
-      font-weight: 800;
-      text-align: center;
-      border-radius: 10px;
-      border: 2px solid var(--accent-gold);
-      background: #0b192c;
-      color: #facc15;
     }
 
     #map-modal-stage {
@@ -593,7 +669,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 4)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 6)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -621,7 +697,21 @@
     </div>
   </div>
 
-  <!-- Modale Roue Visuelle des Défis (1 passage par personnage, chanson à faire deviner au groupe avec plusieurs chances) -->
+  <!-- Modale Chalets du Marché de Noël -->
+  <div class="modal-overlay" id="chaletModal" onclick="closeModalOnBg(event, 'chaletModal')">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="chaletModalTitle" style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🏠 CHALET DU MARCHÉ DE NOËL</span>
+        <button class="modal-close" onclick="closeModal('chaletModal')">✕ Fermer</button>
+      </div>
+      <img id="chaletModalImg" class="mission-img" src="" alt="Visuel du chalet" />
+      <p class="scene-text" id="chaletModalDesc" style="margin-top:12px;"></p>
+      <div id="chaletModalDynamicArea"></div>
+      <div class="chalet-switch-bar" id="chaletSwitchBar"></div>
+    </div>
+  </div>
+
+  <!-- Modale Roue Visuelle des Défis -->
   <div class="modal-overlay" id="wheelModal" onclick="closeModalOnBg(event, 'wheelModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -662,43 +752,6 @@
             <button class="action-btn" id="goChaletsBtn" onclick="goToChaletsFromWheel()" style="display:none;">🏠 Accéder aux chalets</button>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale Panier Chalet des Jouets -->
-  <div class="modal-overlay" id="basketModal" onclick="closeModalOnBg(event, 'basketModal')">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🧺 CHALET DES JOUETS — PANIER D'OBJETS</span>
-        <button class="modal-close" onclick="closeModal('basketModal')">✕ Fermer</button>
-      </div>
-      <p class="scene-text" style="margin-bottom:16px;">
-        Le panier contient 4 éléments : de l'argent, des couvertures, une clé et une paire de jumelles. Prenez-les pour les garder en haut de l'écran et les utiliser au bon moment.
-      </p>
-      <div class="actions-grid">
-        <button class="action-btn" onclick="takeBasketItems()">🎁 Prendre les 4 objets</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale Cadenas 4 chiffres (Code : 5121 -> marchenoel.mp4) -->
-  <div class="modal-overlay" id="padlockModal" onclick="closeModalOnBg(event, 'padlockModal')">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🔒 CHALET VERROUILLÉ — CADENAS</span>
-        <button class="modal-close" onclick="closeModal('padlockModal')">✕ Fermer</button>
-      </div>
-      <p class="scene-text">Entrez le code à 4 chiffres pour déverrouiller le cadenas et lancer la vidéo de libération.</p>
-      <div class="padlock-row">
-        <input type="text" maxlength="1" class="padlock-digit" id="code-d0" value="0" />
-        <input type="text" maxlength="1" class="padlock-digit" id="code-d1" value="0" />
-        <input type="text" maxlength="1" class="padlock-digit" id="code-d2" value="0" />
-        <input type="text" maxlength="1" class="padlock-digit" id="code-d3" value="0" />
-      </div>
-      <div id="padlockFeedback" style="text-align:center; min-height:24px; margin-bottom:12px; color:#facc15; font-weight:700;"></div>
-      <div class="actions-grid">
-        <button class="action-btn" onclick="validatePadlock5121()">🔓 Déverrouiller le cadenas</button>
       </div>
     </div>
   </div>
@@ -760,6 +813,37 @@
       "Let It Snow! Let It Snow! Let It Snow!"
     ];
 
+    const CHALET_STATIONS = [
+      {
+        key: 'lutins',
+        tabLabel: '🧝 Chalet des lutins',
+        title: '🧝 Le chalet des lutins',
+        img: 'images/chalet_lutins.jpg',
+        desc: "Le chalet des lutins regorge de décorations et de surprises préparées par les lutins du village."
+      },
+      {
+        key: 'marionnettes',
+        tabLabel: '🎭 Chalet des marionnettes',
+        title: '🎭 Le chalet des marionnettes',
+        img: 'images/chalet_marionnettes.jpg',
+        desc: "Le chalet des marionnettes présente des figurines et décors de théâtre de Noël."
+      },
+      {
+        key: 'jouets',
+        tabLabel: '🎁 Chalet des jouets',
+        title: '🎁 Le chalet des jouets — Sac d’équipements',
+        img: 'images/image_chalet_1.jpg',
+        desc: "Dans le chalet des jouets, un sac contient les 4 éléments utiles pour la suite de l'aventure : de l'argent, une couverture, une clé et des jumelles."
+      },
+      {
+        key: 'ferme',
+        tabLabel: '🔒 Le chalet qui était fermé',
+        title: '🔒 Le chalet qui était fermé — Cadenas à 4 molettes',
+        img: 'images/chalet_2.jpg',
+        desc: "Le chalet qui était fermé est verrouillé par un cadenas à 4 chiffres (de 0 à 9 sur chaque molette). Trouvez le code 5121 pour déverrouiller la mission."
+      }
+    ];
+
     const gameState = {
       currentScene: 'bureau',
       aubergeCompleted: false,
@@ -773,7 +857,10 @@
       currentSong: null,
       songAttemptCount: 0,
       isSpinning: false,
-      wheelRotation: 0
+      wheelRotation: 0,
+      activeChaletKey: 'lutins',
+      padlockDigits: [0, 0, 0, 0],
+      padlockMessage: "Tournez les 4 molettes de 0 à 9 puis validez le code."
     };
 
     const avatarImages = {};
@@ -891,14 +978,14 @@
         .join('');
     }
 
-    function takeBasketItems() {
+    function takeBagItems() {
       ['money', 'blanket', 'key', 'binoculars'].forEach((item) => {
         if (!gameState.inventory.includes(item)) {
           gameState.inventory.push(item);
         }
       });
       renderInventoryBar();
-      closeModal('basketModal');
+      renderChaletModal(gameState.activeChaletKey);
     }
 
     function removeInventoryItem(itemKey) {
@@ -1152,18 +1239,20 @@
       marche_noel_chalets: {
         type: 'image',
         src: 'images/09_marche_noel_chalets.jpg',
-        alt: 'Les chalets du Marché de Noël',
+        alt: 'Les 4 chalets du Marché de Noël',
         mapZoneId: 'marche_noel',
-        text: "Les défis de la roue sont relevés ! Fouillez le panier du chalet des jouets pour récupérer le sac et ses 4 objets, puis déverrouillez le chalet fermé.",
+        chaletLoupes: [
+          { left: '14%', top: '46%', title: 'Loupe — Le chalet des lutins', chaletKey: 'lutins' },
+          { left: '34%', top: '43%', title: 'Loupe — Le chalet des marionnettes', chaletKey: 'marionnettes' },
+          { left: '54%', top: '46%', title: 'Loupe — Le chalet des jouets', chaletKey: 'jouets' },
+          { left: '78%', top: '48%', title: 'Loupe — Le chalet qui était fermé', chaletKey: 'ferme' }
+        ],
+        text: "Les défis de la roue sont relevés ! Utilisez les loupes sur les 4 chalets (ou les boutons ci-dessous) pour inspecter le chalet des lutins, le chalet des marionnettes, le chalet des jouets et le chalet qui était fermé.",
         getButtons: () => [
-          {
-            label: "🧺 Chalet des jouets (Panier)",
-            action: () => openModal('basketModal')
-          },
-          {
-            label: "🔒 Chalet verrouillé (Cadenas)",
-            action: () => openModal('padlockModal')
-          }
+          { label: "🧝 Le chalet des lutins", action: () => openChaletModal('lutins') },
+          { label: "🎭 Le chalet des marionnettes", action: () => openChaletModal('marionnettes') },
+          { label: "🎁 Le chalet des jouets", action: () => openChaletModal('jouets') },
+          { label: "🔒 Le chalet qui était fermé", action: () => openChaletModal('ferme') }
         ]
       },
 
@@ -1361,6 +1450,19 @@
         });
       }
 
+      if (Array.isArray(scene.chaletLoupes)) {
+        scene.chaletLoupes.forEach((loupeCfg) => {
+          const loupeBtn = document.createElement('button');
+          loupeBtn.className = 'hotspot-loupe';
+          loupeBtn.style.left = loupeCfg.left;
+          loupeBtn.style.top = loupeCfg.top;
+          loupeBtn.title = loupeCfg.title;
+          loupeBtn.innerHTML = '🔍';
+          loupeBtn.onclick = () => openChaletModal(loupeCfg.chaletKey);
+          mediaWrapper.appendChild(loupeBtn);
+        });
+      }
+
       if (scene.hasMapZoom) {
         const mapZoomBtn = document.createElement('button');
         mapZoomBtn.className = 'hotspot-map-zoom';
@@ -1388,7 +1490,94 @@
       openModal('missionModal');
     }
 
-    // Roue visuelle à 6 personnages : sélection unique sans répétition, chanson à faire deviner avec plusieurs chances
+    function openChaletModal(chaletKey) {
+      gameState.activeChaletKey = chaletKey;
+      renderChaletModal(chaletKey);
+      openModal('chaletModal');
+    }
+
+    function renderChaletModal(chaletKey) {
+      const station = CHALET_STATIONS.find((c) => c.key === chaletKey) || CHALET_STATIONS[0];
+      document.getElementById('chaletModalTitle').textContent = station.title;
+      document.getElementById('chaletModalImg').src = station.img;
+      document.getElementById('chaletModalDesc').textContent = station.desc;
+
+      const dynamicArea = document.getElementById('chaletModalDynamicArea');
+      dynamicArea.innerHTML = '';
+
+      if (station.key === 'jouets') {
+        const allTaken = ['money', 'blanket', 'key', 'binoculars'].every((k) => gameState.inventory.includes(k));
+        dynamicArea.innerHTML = `
+          <div class="bag-preview-grid">
+            <div class="bag-preview-item">💶 Argent</div>
+            <div class="bag-preview-item">🧣 Couverture</div>
+            <div class="bag-preview-item">🔑 Clé</div>
+            <div class="bag-preview-item">🔭 Jumelles</div>
+          </div>
+          <div class="actions-grid">
+            <button class="action-btn" onclick="takeBagItems()" ${allTaken ? 'disabled' : ''}>
+              ${allTaken ? '✓ Les 4 objets sont dans votre inventaire' : '🎒 Récupérer les 4 objets du sac'}
+            </button>
+          </div>
+        `;
+      } else if (station.key === 'ferme') {
+        const drumsHtml = gameState.padlockDigits
+          .map((digit, idx) => `
+            <div class="wheel-col">
+              <button type="button" class="wheel-step-btn" onclick="rotatePadlockDigit(${idx}, 1)">▲</button>
+              <div class="wheel-digit-drum">${digit}</div>
+              <button type="button" class="wheel-step-btn" onclick="rotatePadlockDigit(${idx}, -1)">▼</button>
+            </div>
+          `)
+          .join('');
+
+        dynamicArea.innerHTML = `
+          <div class="padlock-wheels-box">${drumsHtml}</div>
+          <div id="chaletPadlockStatus" style="text-align:center; font-weight:700; color:#facc15; margin-bottom:12px;">
+            ${gameState.padlockMessage}
+          </div>
+          <div class="actions-grid">
+            <button class="action-btn" onclick="submitChaletPadlock5121()">🔓 Valider le code du cadenas</button>
+          </div>
+        `;
+      }
+
+      const switchBar = document.getElementById('chaletSwitchBar');
+      switchBar.innerHTML = '';
+      CHALET_STATIONS.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chalet-tab-btn' + (item.key === station.key ? ' active' : '');
+        btn.textContent = item.tabLabel;
+        btn.onclick = () => {
+          gameState.activeChaletKey = item.key;
+          renderChaletModal(item.key);
+        };
+        switchBar.appendChild(btn);
+      });
+    }
+
+    function rotatePadlockDigit(index, delta) {
+      gameState.padlockDigits[index] = (gameState.padlockDigits[index] + delta + 10) % 10;
+      gameState.padlockMessage = "Tournez les 4 molettes de 0 à 9 puis validez le code.";
+      renderChaletModal('ferme');
+    }
+
+    function submitChaletPadlock5121() {
+      const entered = gameState.padlockDigits.join('');
+      if (entered === '5121') {
+        gameState.padlockMessage = "Code 5121 validé ! Ouverture du chalet...";
+        renderChaletModal('ferme');
+        setTimeout(() => {
+          closeModal('chaletModal');
+          goToScene('video_liberation_marche');
+        }, 450);
+      } else {
+        gameState.padlockMessage = "Code incorrect. Continuez de faire tourner les molettes de 0 à 9.";
+        renderChaletModal('ferme');
+      }
+    }
+
     function drawChallengeWheel() {
       const canvas = document.getElementById('wheelCanvas');
       if (!canvas) return;
@@ -1597,23 +1786,6 @@
       goToScene('marche_noel_chalets');
     }
 
-    function validatePadlock5121() {
-      const d0 = document.getElementById('code-d0').value.trim();
-      const d1 = document.getElementById('code-d1').value.trim();
-      const d2 = document.getElementById('code-d2').value.trim();
-      const d3 = document.getElementById('code-d3').value.trim();
-      const code = `${d0}${d1}${d2}${d3}`;
-      const feedback = document.getElementById('padlockFeedback');
-
-      if (code === '5121') {
-        feedback.textContent = "Code 5121 validé ! Lancement de la vidéo...";
-        closeModal('padlockModal');
-        goToScene('video_liberation_marche');
-      } else {
-        feedback.textContent = "Code incorrect. Réessayez.";
-      }
-    }
-
     function getZoneStatus(zoneId) {
       const currentScene = scenes[gameState.currentScene];
       const currentZoneId = currentScene ? currentScene.mapZoneId : null;
@@ -1750,6 +1922,9 @@
       gameState.songAttemptCount = 0;
       gameState.isSpinning = false;
       gameState.wheelRotation = 0;
+      gameState.activeChaletKey = 'lutins';
+      gameState.padlockDigits = [0, 0, 0, 0];
+      gameState.padlockMessage = "Tournez les 4 molettes de 0 à 9 puis validez le code.";
       updateTeamDisplay();
       renderInventoryBar();
       drawChallengeWheel();
