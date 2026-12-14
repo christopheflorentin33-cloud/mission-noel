@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mission Noël — Opération Val de Noël</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -40,7 +40,7 @@
     }
 
     header h1 {
-      font-size: 2rem;
+      font-size: 1.85rem;
       color: var(--accent-gold);
       letter-spacing: 1px;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
@@ -75,11 +75,9 @@
       display: block;
     }
 
-    /* Loupe interactive sur la tablette dans l'avion */
+    /* Loupes interactives (tablette avion & panneau d'orientation) */
     .hotspot-loupe {
       position: absolute;
-      left: 55.5%;
-      top: 81%;
       transform: translate(-50%, -50%);
       width: 54px;
       height: 54px;
@@ -100,6 +98,18 @@
     .hotspot-loupe:hover {
       transform: translate(-50%, -50%) scale(1.12);
       background: #ffffff;
+    }
+
+    /* Position sur la tablette dans l'avion */
+    .loupe-avion {
+      left: 55.5%;
+      top: 81%;
+    }
+
+    /* Position sur le panneau d'orientation sur la Grande Place */
+    .loupe-panneau {
+      left: 50%;
+      top: 48%;
     }
 
     @keyframes pulseLoupe {
@@ -125,6 +135,7 @@
       gap: 8px;
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
       transition: transform 0.2s ease, background 0.2s ease;
+      z-index: 10;
     }
 
     .hotspot-map-zoom:hover {
@@ -210,7 +221,7 @@
       background: var(--card-bg);
       border: 2px solid var(--accent-gold);
       border-radius: 14px;
-      max-width: 820px;
+      max-width: 880px;
       width: 100%;
       max-height: 92vh;
       overflow-y: auto;
@@ -231,7 +242,7 @@
       padding: 8px 14px;
       font-weight: bold;
       cursor: pointer;
-      z-index: 10;
+      z-index: 20;
     }
 
     .modal-box img {
@@ -239,6 +250,47 @@
       height: auto;
       border-radius: 8px;
       margin-top: 10px;
+      display: block;
+    }
+
+    /* Conteneur de la carte interactive avec zones cliquables */
+    .map-container {
+      position: relative;
+      width: 100%;
+      margin-top: 12px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid rgba(245, 176, 65, 0.5);
+    }
+
+    .map-container img {
+      margin-top: 0;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .map-hotspot-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(19, 39, 67, 0.92);
+      color: #ffffff;
+      border: 2px solid var(--accent-gold);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      transition: transform 0.2s ease, background 0.2s ease;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    .map-hotspot-btn:hover {
+      background: var(--accent-gold);
+      color: #0b192c;
+      transform: translate(-50%, -50%) scale(1.08);
     }
 
     .map-interactive-nav {
@@ -277,7 +329,7 @@
 <body>
 
   <header>
-    <h1>🎄 MISSION NOËL — OPÉRATION VAL DE NOËL</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -300,17 +352,22 @@
   <div class="modal-overlay" id="missionModal" onclick="closeModalOnBg(event, 'missionModal')">
     <div class="modal-box">
       <button class="modal-close" onclick="closeModal('missionModal')">✕ Fermer le dossier</button>
-      <img src="images/mission.jpg" alt="Dossier classifié Mission Noël" />
+      <img src="images/missionnoel.jpg" alt="Dossier classifié Mission Noël — Destination le village pas si enchanté" />
     </div>
   </div>
 
-  <!-- Pop-up Carte Interactive du Village -->
+  <!-- Pop-up Carte Interactive du Village (07_carte_complete_noms.jpg) -->
   <div class="modal-overlay" id="mapModal" onclick="closeModalOnBg(event, 'mapModal')">
     <div class="modal-box">
       <button class="modal-close" onclick="closeModal('mapModal')">✕ Fermer la carte</button>
-      <h2 style="color: var(--accent-gold); margin-bottom: 8px;">🗺️ Carte du Village de Noël</h2>
-      <p style="color: var(--text-muted); font-size: 0.95rem;">Sélectionnez votre prochaine destination selon l'avancement de la mission :</p>
-      <img src="images/05_place_centrale_panneau.jpg" alt="Carte d'orientation du village" />
+      <h2 style="color: var(--accent-gold); margin-bottom: 6px;">🗺️ Carte du Village</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">Cliquez sur une destination accessible sur la carte ou via les boutons ci-dessous :</p>
+      
+      <div class="map-container" id="mapContainer">
+        <img src="images/07_carte_complete_noms.jpg" alt="Carte complète du village avec les noms des lieux" />
+        <div id="mapHotspotsLayer"></div>
+      </div>
+
       <div class="map-interactive-nav" id="mapDestinations"></div>
     </div>
   </div>
@@ -342,7 +399,7 @@
       avion: {
         type: 'image',
         src: 'images/02_avion_briefing.jpg',
-        alt: 'Briefing dans l’avion vers le Val de Noël',
+        alt: 'Briefing dans l’avion vers le village',
         hasMissionLoupe: true,
         text: "Claudine, Léa et Christopher étudient les cartes, les indices et les consignes pendant le vol vers la zone hivernale.",
         getButtons: () => [
@@ -383,6 +440,7 @@
         type: 'image',
         src: 'images/05_place_centrale_panneau.jpg',
         alt: 'Panneau d’orientation sur la Grande Place',
+        hasPanneauLoupe: true,
         text: "Claudine, Léa et Christopher font face au panneau d'orientation, ce panneau permet de prendre connaissance de l’étendue du village.",
         getButtons: () => {
           const btns = [
@@ -573,11 +631,21 @@
       // Ajout de la loupe interactive sur la tablette dans l'avion
       if (scene.hasMissionLoupe) {
         const loupeBtn = document.createElement('button');
-        loupeBtn.className = 'hotspot-loupe';
+        loupeBtn.className = 'hotspot-loupe loupe-avion';
         loupeBtn.title = 'Consulter le dossier de mission sur la tablette';
         loupeBtn.innerHTML = '🔍';
         loupeBtn.onclick = () => openModal('missionModal');
         mediaWrapper.appendChild(loupeBtn);
+      }
+
+      // Ajout de la loupe interactive sur le panneau d'orientation
+      if (scene.hasPanneauLoupe) {
+        const loupePanneauBtn = document.createElement('button');
+        loupePanneauBtn.className = 'hotspot-loupe loupe-panneau';
+        loupePanneauBtn.title = 'Observer la carte du village';
+        loupePanneauBtn.innerHTML = '🔍';
+        loupePanneauBtn.onclick = () => openMapModal();
+        mediaWrapper.appendChild(loupePanneauBtn);
       }
 
       // Ajout du zoom actif sur la carte dans le hall avec les 6 personnages
@@ -604,9 +672,11 @@
 
     function openMapModal() {
       const container = document.getElementById('mapDestinations');
+      const hotspotsLayer = document.getElementById('mapHotspotsLayer');
       container.innerHTML = '';
+      hotspotsLayer.innerHTML = '';
 
-      // Grande Place : affichée uniquement tant qu'elle n'est pas verrouillée/validée
+      // 1. Grande Place : affichée uniquement tant qu'elle n'est pas verrouillée/validée
       if (!gameState.grandePlaceLocked) {
         const btnPlace = document.createElement('button');
         btnPlace.className = 'action-btn';
@@ -616,9 +686,20 @@
           goToScene('grande_place');
         };
         container.appendChild(btnPlace);
+
+        const hotspotPlace = document.createElement('button');
+        hotspotPlace.className = 'map-hotspot-btn';
+        hotspotPlace.style.left = '50%';
+        hotspotPlace.style.top = '55%';
+        hotspotPlace.textContent = '🎄 Grande Place';
+        hotspotPlace.onclick = () => {
+          closeModal('mapModal');
+          goToScene('grande_place');
+        };
+        hotspotsLayer.appendChild(hotspotPlace);
       }
 
-      // Auberge ou Marché de Noël selon l'avancement
+      // 2. Auberge ou Marché de Noël selon l'avancement
       if (!gameState.aubergeCompleted) {
         const btnAuberge = document.createElement('button');
         btnAuberge.className = 'action-btn';
@@ -628,6 +709,17 @@
           goToScene('auberge_hall');
         };
         container.appendChild(btnAuberge);
+
+        const hotspotAuberge = document.createElement('button');
+        hotspotAuberge.className = 'map-hotspot-btn';
+        hotspotAuberge.style.left = '30%';
+        hotspotAuberge.style.top = '48%';
+        hotspotAuberge.textContent = '🏠 L’Auberge';
+        hotspotAuberge.onclick = () => {
+          closeModal('mapModal');
+          goToScene('auberge_hall');
+        };
+        hotspotsLayer.appendChild(hotspotAuberge);
       } else {
         const btnMarche = document.createElement('button');
         btnMarche.className = 'action-btn';
@@ -637,9 +729,20 @@
           goToScene('marche_noel');
         };
         container.appendChild(btnMarche);
+
+        const hotspotMarche = document.createElement('button');
+        hotspotMarche.className = 'map-hotspot-btn';
+        hotspotMarche.style.left = '68%';
+        hotspotMarche.style.top = '45%';
+        hotspotMarche.textContent = '🎁 Marché de Noël';
+        hotspotMarche.onclick = () => {
+          closeModal('mapModal');
+          goToScene('marche_noel');
+        };
+        hotspotsLayer.appendChild(hotspotMarche);
       }
 
-      // Pont
+      // 3. Le Pont
       const btnPont = document.createElement('button');
       btnPont.className = 'action-btn';
       btnPont.textContent = '🌉 Aller sur le pont';
@@ -648,6 +751,17 @@
         goToScene('pont');
       };
       container.appendChild(btnPont);
+
+      const hotspotPont = document.createElement('button');
+      hotspotPont.className = 'map-hotspot-btn';
+      hotspotPont.style.left = '52%';
+      hotspotPont.style.top = '72%';
+      hotspotPont.textContent = '🌉 Le Pont';
+      hotspotPont.onclick = () => {
+        closeModal('mapModal');
+        goToScene('pont');
+      };
+      hotspotsLayer.appendChild(hotspotPont);
 
       openModal('mapModal');
     }
