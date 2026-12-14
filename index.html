@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 1</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 2</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -121,7 +121,6 @@
       display: block;
     }
 
-    /* Loupes interactives animées en surcouche UI */
     .hotspot-loupe {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -256,7 +255,6 @@
       color: #ffffff;
     }
 
-    /* Modales */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -310,7 +308,6 @@
       display: block;
     }
 
-    /* Carte interactive complète avec loupe circulaire au survol */
     #map-modal-stage {
       position: relative;
       width: 100%;
@@ -432,7 +429,6 @@
       vertical-align: middle;
     }
 
-    /* Roue & Cadenas */
     .wheel-players-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -519,7 +515,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 1)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 2)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -656,7 +652,6 @@
       aubergeCompleted: false,
       grandePlaceLocked: false,
       returnToPlace6Ready: false,
-      marcheUnlocked: false,
       marcheCompleted: false,
       teamSize: 3,
       inventory: [],
@@ -670,7 +665,7 @@
         name: 'Place Centrale',
         x: 27.5, y: 81.5,
         sceneId: 'grande_place',
-        neighbors: ['auberge_sapin', 'vieux_pont']
+        neighbors: ['auberge_sapin', 'vieux_pont', 'marche_noel']
       },
       {
         id: 'auberge_sapin',
@@ -861,9 +856,9 @@
               label: "🏠 Entrer dans l’Auberge",
               action: () => goToScene('auberge_hall')
             });
-          } else if (gameState.marcheUnlocked && !gameState.marcheCompleted) {
+          } else if (!gameState.marcheCompleted) {
             btns.push({
-              label: "🎁 Se rendre au marché de Noël",
+              label: "🎁 Aller sur le marché de Noël",
               action: () => goToScene('marche_noel')
             });
           }
@@ -978,9 +973,9 @@
               }
             }
           ];
-          if (gameState.marcheUnlocked && !gameState.marcheCompleted) {
+          if (!gameState.marcheCompleted) {
             list.push({
-              label: "🎁 Se rendre au marché de Noël",
+              label: "🎁 Aller sur le marché de Noël",
               action: () => goToScene('marche_noel')
             });
           }
@@ -1057,14 +1052,21 @@
 
       pont: {
         type: 'image',
-        src: 'images/pont_scrooge.jpg',
-        alt: 'Le Pont avec les lutins',
+        getSrc: () => (
+          gameState.aubergeCompleted
+            ? 'images/06_pont_rencontre_menacee_groupe.jpg'
+            : 'images/06_pont_rencontre_menacee.jpg'
+        ),
+        alt: 'Le Pont',
         mapZoneId: 'vieux_pont',
         getText: () => {
           if (gameState.marcheCompleted) {
             return "Avec l'ensemble des personnages retrouvés, vous arrivez sur le pont devant les lutins. Donnons-leur l'argent pour pouvoir passer.";
           }
-          return "Les lutins gardent le passage du pont. Revenons lorsque nous aurons de quoi les payer.";
+          if (gameState.aubergeCompleted) {
+            return "Le groupe réuni s'approche du pont et fait face au passage gardé.";
+          }
+          return "Claudine, Léa et Christopher arrivent au pont et font face au passage gardé.";
         },
         getButtons: () => {
           if (gameState.marcheCompleted) {
@@ -1078,12 +1080,28 @@
               }
             ];
           }
-          return [
+
+          const backScene = gameState.aubergeCompleted ? 'auberge_retour_hall' : 'grande_place';
+          const btns = [
             {
-              label: "🗺️ Observer la carte",
-              action: () => openMapModal()
+              label: "↩️ Rebrousser chemin",
+              action: () => goToScene(backScene)
+            },
+            {
+              label: "💥 Forcer le passage",
+              danger: true,
+              action: () => goToScene(backScene)
             }
           ];
+
+          if (gameState.aubergeCompleted) {
+            btns.push({
+              label: "🎁 Aller sur le marché de Noël",
+              action: () => goToScene('marche_noel')
+            });
+          }
+
+          return btns;
         }
       },
 
@@ -1201,7 +1219,6 @@
       openModal('missionModal');
     }
 
-    // Roue des défis (sélection unique sans répétition)
     function openWheelModal() {
       renderWheelPlayers();
       updateWheelControls();
@@ -1273,7 +1290,6 @@
       }
     }
 
-    // Carte interactive avec loupe circulaire au survol
     function getZoneStatus(zoneId) {
       const currentScene = scenes[gameState.currentScene];
       const currentZoneId = currentScene ? currentScene.mapZoneId : null;
@@ -1290,8 +1306,7 @@
         return 'accessible';
       }
       if (zoneId === 'marche_noel') {
-        if (gameState.marcheCompleted) return 'locked';
-        return gameState.marcheUnlocked ? 'accessible' : 'locked';
+        return gameState.marcheCompleted ? 'locked' : 'accessible';
       }
       if (zoneId === 'embarcadere_gele') {
         return gameState.marcheCompleted ? 'accessible' : 'locked';
@@ -1401,7 +1416,6 @@
       gameState.aubergeCompleted = false;
       gameState.grandePlaceLocked = false;
       gameState.returnToPlace6Ready = false;
-      gameState.marcheUnlocked = false;
       gameState.marcheCompleted = false;
       gameState.teamSize = 3;
       gameState.inventory = [];
