@@ -1279,7 +1279,7 @@
       showHeaderMap: true,
       text: "Claudine, Léa et Christopher font face au panneau d'orientation, ce panneau permet de prendre connaissance de l’étendue du village.",
       hotspots: [
-        { x: 49, y: 52, tag: 'Carte', title: "Observer la carte", action: () => openInteractiveMap() }
+        { x: 73, y: 66, tag: 'Carte', title: "Observer la carte", action: () => openInteractiveMap() }
       ],
       getChoices: () => {
         const list = [
@@ -1395,7 +1395,32 @@
       mapZoneId: 'auberge_sapin',
       showHeaderMap: false,
       text: "Bienvenue dans l’Auberge ! D'ordinaire, ce lieu chaleureux accueille les visiteurs venus découvrir le village de Noël. Pourtant, le hall est étrangement désert, comme quitté précipitamment il y a quelques minutes : un feu de cheminée crépite encore, une tasse de thé fume toujours et un grand sapin illumine la pièce avec des cadeaux déposés à son pied. Deux portes aux inscriptions mystérieuses s'offrent à vous.",
-      hotspots: [],
+      hotspots: [
+        {
+          x: 13.5, y: 54.5,
+          tag: 'Loupe 1',
+          title: "🔍 Indice 1",
+          action: () => openClueModal('images/rebus3.jpg', '')
+        },
+        {
+          x: 29.0, y: 45.0,
+          tag: 'Loupe 2',
+          title: "🔍 Indice 2",
+          action: () => openClueModal('images/rebus1.jpg', '')
+        },
+        {
+          x: 35.0, y: 76.5,
+          tag: 'Loupe 3',
+          title: "🔍 Indice 3",
+          action: () => openClueModal('images/rebus2.jpg', '')
+        },
+        {
+          x: 75.0, y: 76.0,
+          tag: 'Loupe 4',
+          title: "🔍 Indice 4",
+          action: () => openClueModal('images/rebus4.jpg', '')
+        }
+      ],
       choices: [
         { label: "🚪 Ouvrir la porte de gauche (« BATAILLE DE BOULES DE NEIGE »)", style: 'door-btn', next: 'auberge_bonne_porte' },
         { label: "🚪 Ouvrir la deuxième porte à droite (« AVALANCHE DU GRAND SAPIN »)", style: 'door-btn', next: 'auberge_mauvaise_porte' },
