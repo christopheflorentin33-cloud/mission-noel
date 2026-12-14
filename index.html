@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Village de Noël — Aventure Interactive (Point d'étape)</title>
+  <title>Village de Noël — Aventure Interactive Complète</title>
   <style>
     :root {
       --bg: #0c1626;
@@ -28,7 +28,7 @@
       min-height: 100vh;
     }
 
-    /* Barre supérieure : Inventaire persistant */
+    /* Barre supérieure persistante : Inventaire */
     #top-inventory-bar {
       position: sticky;
       top: 0;
@@ -75,7 +75,7 @@
       font-style: italic;
     }
 
-    /* Conteneur principal de scène */
+    /* Conteneur principal */
     .game-container {
       max-width: 1040px;
       margin: 20px auto 48px;
@@ -104,7 +104,7 @@
       font-size: 1.05rem;
     }
 
-    .stage-stage-wrap {
+    .stage-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
@@ -112,14 +112,14 @@
       overflow: hidden;
     }
 
-    .stage-stage-wrap img {
+    .stage-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    /* Loupes animées en surcouche UI (jamais dessinées dans l'image) */
+    /* Loupes animées en surcouche UI (jamais gravées dans l'image) */
     .loupe-hotspot {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -205,7 +205,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -324,7 +324,7 @@
         <h2 id="scene-title" class="scene-title"></h2>
         <button id="header-map-btn" class="btn btn-secondary" onclick="openInteractiveMap()">Carte</button>
       </div>
-      <div class="stage-stage-wrap">
+      <div class="stage-wrap">
         <img id="scene-image" src="" alt="" />
         <div id="scene-hotspots"></div>
       </div>
@@ -433,9 +433,9 @@
     ];
 
     const state = {
-      currentScene: "rebrousser_chemin_pont_6",
+      currentScene: "intro_village",
       inventory: [],
-      completedZones: new Set(["auberge_sapin"]),
+      completedZones: new Set(),
       usedPlayers: new Set(),
       currentSpinPlayer: null,
       chaletUnlocked: false,
@@ -443,19 +443,96 @@
     };
 
     const SCENES = {
+      /* =========================================================
+         CHAPITRE 1 : ARRIVÉE AU VILLAGE & AUBERGE DU SAPIN
+         ========================================================= */
+      intro_village: {
+        title: "Entrée du Village de Noël",
+        image: "images/01_intro_village.jpg",
+        mapZoneId: "place_centrale",
+        showHeaderMap: false,
+        text: "La neige tombe doucement sur le Village de Noël. Plusieurs habitants semblent avoir disparu et des lieux sont verrouillés. Commençons l'exploration par la Grande Place.",
+        hotspots: [],
+        choices: [
+          { label: "Entrer sur la Grande Place", style: "btn-primary", next: "place_centrale_debut" }
+        ]
+      },
+
+      place_centrale_debut: {
+        title: "La Grande Place du Village",
+        image: "images/02_place_centrale.jpg",
+        mapZoneId: "place_centrale",
+        showHeaderMap: true,
+        text: "Vous arrivez sur la Grande Place illuminée. L'Auberge du Sapin brille de mille feux juste en face, tandis que les chemins vers le Pont et le Marché de Noël s'étendent plus loin.",
+        hotspots: [
+          { x: 73, y: 66, tag: "Carte", title: "Consulter le panneau de la carte", action: () => openInteractiveMap() }
+        ],
+        choices: [
+          { label: "Entrer dans l'Auberge du Sapin", style: "btn-primary", next: "auberge_accueil" },
+          { label: "Consulter la carte", style: "btn-secondary", action: () => openInteractiveMap() }
+        ]
+      },
+
+      auberge_accueil: {
+        title: "Auberge du Sapin — Salle Principale",
+        image: "images/03_auberge_salle.jpg",
+        mapZoneId: "auberge_sapin",
+        showHeaderMap: true,
+        text: "Dans la chaleur de l'Auberge du Sapin, vous retrouvez vos premiers compagnons prêts à mener l'enquête dans tout le village.",
+        hotspots: [],
+        choices: [
+          {
+            label: "Réunir l'équipe (6 personnages) et passer dans le hall",
+            style: "btn-primary",
+            action: () => {
+              state.completedZones.add("auberge_sapin");
+              renderScene("retour_dans_le_hall");
+            }
+          }
+        ]
+      },
+
       retour_dans_le_hall: {
         title: "Hall de l'Auberge",
         image: "images/hall_auberge.jpg",
         mapZoneId: "auberge_sapin",
         showHeaderMap: true,
-        text: "De retour dans le hall de l'Auberge du Sapin. Choisissez votre prochaine destination.",
+        text: "Vous êtes dans le hall de l'Auberge du Sapin avec votre équipe de 6 personnages. Quelle direction prenez-vous ?",
         hotspots: [
           { x: 87, y: 63, tag: "Carte", title: "Consulter la carte", action: () => openInteractiveMap() }
         ],
         choices: [
           { label: "Se rendre au marché de Noël", style: "btn-primary", next: "marche_noel" },
-          { label: "Aller sur le pont", style: "btn-secondary", next: "pont_lutins" },
+          { label: "Aller sur le pont", style: "btn-secondary", next: "pont_premier_passage" },
           { label: "Retour à la grande place", style: "btn-secondary", next: "rebrousser_chemin_pont_6" }
+        ]
+      },
+
+      /* =========================================================
+         CHAPITRE 2 : PREMIER PASSAGE AU PONT & RETOUR GRANDE PLACE
+         ========================================================= */
+      pont_premier_passage: {
+        title: "Le Vieux Pont — Passage Bloqué",
+        image: "images/pont.jpg",
+        mapZoneId: "vieux_pont",
+        showHeaderMap: true,
+        text: "Des lutins gardent l'accès au pont et réclament un péage pour laisser passer le groupe. Sans argent en poche, impossible de traverser pour le moment !",
+        hotspots: [],
+        choices: [
+          { label: "Rebrousser chemin", style: "btn-primary", next: "rebrousser_chemin_pont_6" },
+          { label: "Forcer le passage", style: "btn-secondary", next: "forcer_passage_pont" }
+        ]
+      },
+
+      forcer_passage_pont: {
+        title: "Le Vieux Pont — Tentative bloquée",
+        image: "images/pont.jpg",
+        mapZoneId: "vieux_pont",
+        showHeaderMap: true,
+        text: "Les lutins sifflent aussitôt et referment la barrière devant vous : « Pas d'argent, pas de traversée ! » Il faut aller explorer le village pour trouver de quoi les payer.",
+        hotspots: [],
+        choices: [
+          { label: "Rebrousser chemin", style: "btn-primary", next: "rebrousser_chemin_pont_6" }
         ]
       },
 
@@ -477,6 +554,9 @@
         }
       },
 
+      /* =========================================================
+         CHAPITRE 3 : MARCHÉ DE NOËL, ROUE, CHALETS & CADENAS 5121
+         ========================================================= */
       marche_noel: {
         title: "Marché de Noël",
         image: "images/09_marche_noel.jpg",
@@ -509,7 +589,7 @@
         image: "images/09_marche_noel_chalets.jpg",
         mapZoneId: "marche_noel",
         showHeaderMap: true,
-        text: "Les défis de la roue sont accomplis ! Explorez le chalet des jouets puis le chalet verrouillé.",
+        text: "Les défis de la roue sont accomplis ! Fouillez le chalet des jouets pour récupérer les objets utiles, puis déverrouillez le chalet fermé.",
         hotspots: [],
         choices: [
           { label: "Chalet des jouets (Panier)", style: "btn-primary", action: () => openModal("basket-modal") },
@@ -517,12 +597,15 @@
         ]
       },
 
+      /* =========================================================
+         CHAPITRE 4 : LE PONT (PAIEMENT DES LUTINS) & EMBARCADÈRE
+         ========================================================= */
       pont_lutins: {
         title: "Le Pont — Les Lutins",
         image: "images/pont.jpg",
         mapZoneId: "vieux_pont",
         showHeaderMap: true,
-        text: "Les lutins gardent le passage du pont. Donnons-leur l'argent pour pouvoir passer.",
+        text: "Les lutins gardent le passage du pont. Donnons-leur l'argent récupéré au marché de Noël pour pouvoir passer.",
         hotspots: [],
         choices: [
           {
@@ -543,7 +626,7 @@
         image: "images/carte_embarcadere.jpg",
         mapZoneId: "embarcadere",
         showHeaderMap: true,
-        text: "Le pont est franchi. Consultons la carte pour rejoindre l'embarcadère et préparer les barques.",
+        text: "Le pont est franchi ! Consultons la carte pour rejoindre l'embarcadère et préparer les barques.",
         hotspots: [
           { x: 65, y: 60, tag: "Carte", title: "Ouvrir la carte", action: () => openInteractiveMap() }
         ],
@@ -635,7 +718,7 @@
 
       const zones = [
         { id: "auberge_sapin", label: "Auberge du Sapin", targetScene: "retour_dans_le_hall" },
-        { id: "vieux_pont", label: "Le Pont", targetScene: "pont_lutins" },
+        { id: "vieux_pont", label: "Le Pont", targetScene: state.inventory.includes("money") ? "pont_lutins" : "pont_premier_passage" },
         { id: "marche_noel", label: "Marché de Noël", targetScene: "marche_noel" },
         { id: "embarcadere", label: "Embarcadère", targetScene: "carte_embarcadere" }
       ];
@@ -732,6 +815,7 @@
       const feedback = document.getElementById("padlock-feedback");
       if (input.value.trim() === "5121") {
         state.chaletUnlocked = true;
+        state.completedZones.add("marche_noel");
         feedback.textContent = "Code 5121 validé ! Ouverture du chalet...";
         setTimeout(() => {
           closeModal("padlock-modal");
