@@ -185,25 +185,10 @@
       background: #ffffff;
     }
 
-    .loupe-avion {
-      left: 55.5%;
-      top: 81%;
-    }
-
-    .loupe-panneau {
-      left: 74%;
-      top: 68%;
-    }
-
-    .loupe-roue-marche {
-      left: 48%;
-      top: 56%;
-    }
-
-    .loupe-barque-carte {
-      left: 29%;
-      top: 67%;
-    }
+    .loupe-avion { left: 55.5%; top: 81%; }
+    .loupe-panneau { left: 74%; top: 68%; }
+    .loupe-roue-marche { left: 48%; top: 56%; }
+    .loupe-barque-carte { left: 29%; top: 67%; }
 
     @keyframes pulseLoupe {
       0% { box-shadow: 0 0 0 0 rgba(245, 176, 65, 0.85); }
@@ -329,7 +314,7 @@
       background: var(--card-bg);
       border: 2px solid var(--accent-gold);
       border-radius: 14px;
-      max-width: 1020px;
+      max-width: 1040px;
       width: 100%;
       max-height: 94vh;
       overflow-y: auto;
@@ -489,13 +474,13 @@
 
     .wheel-layout {
       display: grid;
-      grid-template-columns: 1fr 1.05fr;
+      grid-template-columns: 1fr 1.15fr;
       gap: 20px;
       align-items: center;
       margin-top: 8px;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .wheel-layout {
         grid-template-columns: 1fr;
       }
@@ -594,6 +579,63 @@
       font-size: 1rem;
       line-height: 1.45;
       color: #f8fafc;
+    }
+
+    .mime-card-badge {
+      display: inline-block;
+      background: rgba(245, 176, 65, 0.18);
+      border: 1px solid var(--accent-gold);
+      color: #fde68a;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .puzzle-grid-box {
+      background: rgba(11, 25, 44, 0.88);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .puzzle-grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .puzzle-piece {
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      border: 2px solid rgba(245, 176, 65, 0.35);
+      background: #060e1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #64748b;
+      text-align: center;
+      padding: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .puzzle-piece.revealed {
+      background: linear-gradient(135deg, rgba(245, 176, 65, 0.28) 0%, rgba(27, 59, 111, 0.85) 100%);
+      border-color: #fde68a;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(245, 176, 65, 0.35);
     }
 
     #map-modal-stage {
@@ -795,11 +837,11 @@
     </div>
   </div>
 
-  <!-- Modale Roue Visuelle des Défis -->
+  <!-- Modale Roue à Défis (Mime + Puzzle progressif, un tour par joueur) -->
   <div class="modal-overlay" id="wheelModal" onclick="closeModalOnBg(event, 'wheelModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🎡 ROUE DES DÉFIS — CHANSON À FAIRE DEVINER</span>
+        <span id="wheelModalHeaderTitle" style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🎡 ROUE DES DÉFIS</span>
         <button class="modal-close" onclick="closeModal('wheelModal')">✕ Fermer</button>
       </div>
 
@@ -810,9 +852,7 @@
         </div>
 
         <div class="wheel-panel">
-          <p class="scene-text" style="font-size:0.98rem; padding:12px 14px;">
-            Chaque personnage tiré au sort (une seule fois par joueur) doit faire deviner au groupe une chanson qui lui est communiquée. Vous avez plusieurs chances pour trouver la chanson !
-          </p>
+          <p class="scene-text" id="wheelInstructionText" style="font-size:0.98rem; padding:12px 14px;"></p>
 
           <div class="wheel-roster-list" id="wheelRosterList"></div>
 
@@ -825,8 +865,16 @@
               </div>
             </div>
             <div id="wheelSongPrompt">
-              Cliquez sur <strong>Lancer la roue</strong> pour désigner un personnage et recevoir une chanson à faire deviner.
+              Cliquez sur <strong>Lancer la roue</strong> pour désigner un joueur (un seul tour par joueur).
             </div>
+          </div>
+
+          <div class="puzzle-grid-box" id="queenPuzzleBox" style="display:none;">
+            <div class="puzzle-grid-header">
+              <span>🧩 Puzzle mystère</span>
+              <span id="puzzleProgressLabel">0 / 6 pièces dévoilées</span>
+            </div>
+            <div class="puzzle-grid" id="puzzlePiecesGrid"></div>
           </div>
 
           <div class="actions-grid">
@@ -834,6 +882,7 @@
             <button class="action-btn" id="anotherSongBtn" onclick="pickAnotherSongForCurrentPlayer()" disabled>🎵 Autre chanson (chance suivante)</button>
             <button class="action-btn" id="validateChallengeBtn" onclick="validateCurrentPlayerChallenge()" disabled>✅ Défi validé</button>
             <button class="action-btn" id="goChaletsBtn" onclick="goToChaletsFromWheel()" style="display:none;">🏠 Accéder aux chalets</button>
+            <button class="action-btn" id="finishQueenWheelBtn" onclick="finishQueenWheelAndContinue()" style="display:none;">✨ Poursuivre l'aventure</button>
           </div>
         </div>
       </div>
@@ -870,12 +919,15 @@
   </div>
 
   <script>
+    const SECRET_WORD_INTERNAL = "étoile";
+
     const ITEM_NAMES = {
       money: "💶 Argent",
       blanket: "🧣 Couverture",
       key: "🔑 Clé",
       binoculars: "🔭 Jumelles",
-      oars: "🚣 Rames"
+      oars: "🚣 Rames",
+      secret_word_clue: "✨ Indice du puzzle"
     };
 
     const WHEEL_PLAYERS = [
@@ -896,6 +948,17 @@
       "All I Want for Christmas Is You",
       "Santa Claus Is Coming to Town",
       "Let It Snow! Let It Snow! Let It Snow!"
+    ];
+
+    const MIME_CARDS_POOL = [
+      "Faire du patin à glace",
+      "Emballer un cadeau fragile",
+      "Monter une luge jusqu'au sommet",
+      "Allumer une guirlande lumineuse",
+      "Chasser un flocon de neige",
+      "Grimper sur une barque glacée",
+      "Observer le ciel nocturne avec une longue-vue",
+      "Sculpter un bonhomme de neige"
     ];
 
     const CHALET_STATIONS = [
@@ -942,9 +1005,17 @@
       blanketPlaced: false,
       teamSize: 3,
       inventory: [],
+
+      wheelMode: 'marche',
       wheelDoneIds: [],
+      queenDoneIds: [],
+      puzzlePiecesRevealed: 0,
+      queenChallengeFinished: false,
+      secretWordUnlocked: false,
+
       currentSpinPlayer: null,
       currentSong: null,
+      currentMimeCard: null,
       songAttemptCount: 0,
       isSpinning: false,
       wheelRotation: 0,
@@ -1251,7 +1322,7 @@
         getButtons: () => [
           {
             label: "🎲 Lancer la roue",
-            action: () => openWheelModal()
+            action: () => openWheelModal('marche')
           }
         ]
       },
@@ -1551,11 +1622,16 @@
         src: 'images/reineroue_defis.jpg',
         alt: 'La Roue à Défis de la Reine des Glaces',
         mapZoneId: 'embarcadere_gele',
-        text: "La Reine des Glaces dévoile sa grande Roue à Défis devant les aventuriers réunis.",
+        getText: () => {
+          if (gameState.secretWordUnlocked) {
+            return "Toutes les pièces du puzzle sont réunies ! Le mot secret de protection est désormais prêt à être utilisé lorsque le moment viendra.";
+          }
+          return "Chaque joueur n'a qu'un seul tour de roue : le personnage désigné doit faire deviner sa carte mime au groupe. À chaque défi réussi, une pièce du puzzle mystère se dévoile.";
+        },
         getButtons: () => [
           {
-            label: "🗺️ Ouvrir la carte interactive",
-            action: () => openMapModal()
+            label: "🎲 Lancer la roue à défis (mime & puzzle)",
+            action: () => openWheelModal('queen')
           }
         ]
       },
@@ -1977,6 +2053,10 @@
       }
     }
 
+    function getActiveDoneIds() {
+      return gameState.wheelMode === 'queen' ? gameState.queenDoneIds : gameState.wheelDoneIds;
+    }
+
     function drawChallengeWheel() {
       const canvas = document.getElementById('wheelCanvas');
       if (!canvas) return;
@@ -1987,6 +2067,7 @@
       const radius = size / 2 - 12;
       const sliceCount = WHEEL_PLAYERS.length;
       const sliceAngle = (Math.PI * 2) / sliceCount;
+      const doneIds = getActiveDoneIds();
 
       ctx.clearRect(0, 0, size, size);
       ctx.beginPath();
@@ -1995,7 +2076,7 @@
       ctx.fill();
 
       WHEEL_PLAYERS.forEach((player, idx) => {
-        const isDone = gameState.wheelDoneIds.includes(player.id);
+        const isDone = doneIds.includes(player.id);
         const startAngle = gameState.wheelRotation + idx * sliceAngle;
         const endAngle = startAngle + sliceAngle;
         const midAngle = startAngle + sliceAngle / 2;
@@ -2060,8 +2141,62 @@
       ctx.stroke();
     }
 
-    function openWheelModal() {
+    function renderPuzzleGrid() {
+      const box = document.getElementById('queenPuzzleBox');
+      const grid = document.getElementById('puzzlePiecesGrid');
+      const label = document.getElementById('puzzleProgressLabel');
+      if (!box || !grid || !label) return;
+
+      if (gameState.wheelMode !== 'queen') {
+        box.style.display = 'none';
+        return;
+      }
+
+      box.style.display = 'block';
+      const total = WHEEL_PLAYERS.length;
+      label.textContent = `${gameState.puzzlePiecesRevealed} / ${total} pièces dévoilées`;
+
+      grid.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const revealed = i < gameState.puzzlePiecesRevealed;
+        const cell = document.createElement('div');
+        cell.className = 'puzzle-piece' + (revealed ? ' revealed' : '');
+        cell.textContent = revealed ? `🧩 Pièce ${i + 1} dévoilée` : `Pièce ${i + 1}`;
+        grid.appendChild(cell);
+      }
+    }
+
+    function openWheelModal(mode = 'marche') {
+      gameState.wheelMode = mode;
+      gameState.currentSpinPlayer = null;
+      gameState.currentSong = null;
+      gameState.currentMimeCard = null;
+      gameState.songAttemptCount = 0;
+
+      const headerTitle = document.getElementById('wheelModalHeaderTitle');
+      const instrText = document.getElementById('wheelInstructionText');
+
+      if (mode === 'queen') {
+        headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE — MIME & PUZZLE (1 TOUR PAR JOUEUR)';
+        instrText.textContent =
+          "Chaque joueur n'a droit qu'à un seul tour de roue. Le joueur tiré au sort doit faire deviner sa carte mime au groupe. À chaque défi réussi, un morceau du puzzle se dévoile.";
+        document.getElementById('wheelPickedName').textContent = gameState.queenChallengeFinished
+          ? 'Tous les tours de roue sont terminés !'
+          : 'En attente du tirage';
+        document.getElementById('wheelSongPrompt').textContent = gameState.queenChallengeFinished
+          ? "Le puzzle est complet et l'indice secret est prêt pour la suite du parcours."
+          : "Cliquez sur Lancer la roue pour désigner un joueur et découvrir sa carte mime.";
+      } else {
+        headerTitle.textContent = '🎡 ROUE DES DÉFIS — CHANSON À FAIRE DEVINER';
+        instrText.textContent =
+          "Chaque personnage tiré au sort (une seule fois par joueur) doit faire deviner au groupe une chanson qui lui est communiquée. Vous avez plusieurs chances pour trouver la chanson !";
+        document.getElementById('wheelPickedName').textContent = 'En attente du tirage';
+        document.getElementById('wheelSongPrompt').innerHTML =
+          "Cliquez sur <strong>Lancer la roue</strong> pour désigner un personnage et recevoir une chanson à faire deviner.";
+      }
+
       renderWheelRoster();
+      renderPuzzleGrid();
       updateWheelButtons();
       drawChallengeWheel();
       openModal('wheelModal');
@@ -2070,8 +2205,9 @@
     function renderWheelRoster() {
       const list = document.getElementById('wheelRosterList');
       if (!list) return;
+      const doneIds = getActiveDoneIds();
       list.innerHTML = WHEEL_PLAYERS.map((p) => {
-        const done = gameState.wheelDoneIds.includes(p.id);
+        const done = doneIds.includes(p.id);
         return `<span class="wheel-roster-chip ${done ? 'done' : ''}">${done ? '✓ ' : ''}${p.name}</span>`;
       }).join('');
     }
@@ -2082,16 +2218,27 @@
       return source[Math.floor(Math.random() * source.length)];
     }
 
+    function pickMimeCardForPlayer() {
+      const usedCount = gameState.queenDoneIds.length;
+      return MIME_CARDS_POOL[usedCount % MIME_CARDS_POOL.length];
+    }
+
     function updateSongDisplay() {
-      if (!gameState.currentSpinPlayer || !gameState.currentSong) return;
+      if (!gameState.currentSpinPlayer) return;
       document.getElementById('wheelPickedAvatar').src = gameState.currentSpinPlayer.img;
       document.getElementById('wheelPickedName').textContent = gameState.currentSpinPlayer.name;
-      document.getElementById('wheelSongPrompt').innerHTML =
-        `<strong>${gameState.currentSpinPlayer.name}</strong> doit faire deviner au groupe la chanson : <strong>« ${gameState.currentSong} »</strong> (essai n° ${gameState.songAttemptCount}).`;
+
+      if (gameState.wheelMode === 'queen') {
+        document.getElementById('wheelSongPrompt').innerHTML =
+          `<strong>${gameState.currentSpinPlayer.name}</strong> doit faire deviner au groupe par le mime : <span class="mime-card-badge">🎭 ${gameState.currentMimeCard}</span>`;
+      } else {
+        document.getElementById('wheelSongPrompt').innerHTML =
+          `<strong>${gameState.currentSpinPlayer.name}</strong> doit faire deviner au groupe la chanson : <strong>« ${gameState.currentSong} »</strong> (essai n° ${gameState.songAttemptCount}).`;
+      }
     }
 
     function pickAnotherSongForCurrentPlayer() {
-      if (!gameState.currentSpinPlayer || gameState.isSpinning) return;
+      if (!gameState.currentSpinPlayer || gameState.isSpinning || gameState.wheelMode === 'queen') return;
       gameState.currentSong = pickSongForPlayer(gameState.currentSong);
       gameState.songAttemptCount += 1;
       updateSongDisplay();
@@ -2099,12 +2246,14 @@
 
     function spinChallengeWheel() {
       if (gameState.isSpinning) return;
-      const remaining = WHEEL_PLAYERS.filter((p) => !gameState.wheelDoneIds.includes(p.id));
+      const doneIds = getActiveDoneIds();
+      const remaining = WHEEL_PLAYERS.filter((p) => !doneIds.includes(p.id));
       if (remaining.length === 0) return;
 
       gameState.isSpinning = true;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
+      gameState.currentMimeCard = null;
       gameState.songAttemptCount = 0;
       updateWheelButtons();
 
@@ -2136,8 +2285,12 @@
           drawChallengeWheel();
           gameState.isSpinning = false;
           gameState.currentSpinPlayer = chosen;
-          gameState.currentSong = pickSongForPlayer(null);
-          gameState.songAttemptCount = 1;
+          if (gameState.wheelMode === 'queen') {
+            gameState.currentMimeCard = pickMimeCardForPlayer();
+          } else {
+            gameState.currentSong = pickSongForPlayer(null);
+            gameState.songAttemptCount = 1;
+          }
           updateSongDisplay();
           updateWheelButtons();
         }
@@ -2148,16 +2301,36 @@
 
     function validateCurrentPlayerChallenge() {
       if (!gameState.currentSpinPlayer || gameState.isSpinning) return;
-      if (!gameState.wheelDoneIds.includes(gameState.currentSpinPlayer.id)) {
-        gameState.wheelDoneIds.push(gameState.currentSpinPlayer.id);
-      }
-      gameState.currentSpinPlayer = null;
-      gameState.currentSong = null;
-      gameState.songAttemptCount = 0;
+      const pid = gameState.currentSpinPlayer.id;
 
-      document.getElementById('wheelPickedName').textContent = 'Défi validé !';
-      document.getElementById('wheelSongPrompt').textContent =
-        'Lancez la roue pour tirer au sort un autre personnage.';
+      if (gameState.wheelMode === 'queen') {
+        if (!gameState.queenDoneIds.includes(pid)) {
+          gameState.queenDoneIds.push(pid);
+          gameState.puzzlePiecesRevealed = Math.min(WHEEL_PLAYERS.length, gameState.queenDoneIds.length);
+        }
+        if (gameState.queenDoneIds.length >= WHEEL_PLAYERS.length) {
+          gameState.queenChallengeFinished = true;
+          gameState.secretWordUnlocked = true;
+          addInventoryItem('secret_word_clue');
+        }
+        gameState.currentSpinPlayer = null;
+        gameState.currentMimeCard = null;
+        document.getElementById('wheelPickedName').textContent = 'Mime validé !';
+        document.getElementById('wheelSongPrompt').textContent = gameState.queenChallengeFinished
+          ? "Tous les tours de roue sont accomplis et le puzzle est complet !"
+          : "Un morceau du puzzle est dévoilé ! Lancez la roue pour le joueur suivant (1 seul tour par joueur).";
+        renderPuzzleGrid();
+      } else {
+        if (!gameState.wheelDoneIds.includes(pid)) {
+          gameState.wheelDoneIds.push(pid);
+        }
+        gameState.currentSpinPlayer = null;
+        gameState.currentSong = null;
+        gameState.songAttemptCount = 0;
+        document.getElementById('wheelPickedName').textContent = 'Défi validé !';
+        document.getElementById('wheelSongPrompt').textContent =
+          'Lancez la roue pour tirer au sort un autre personnage.';
+      }
 
       renderWheelRoster();
       drawChallengeWheel();
@@ -2165,24 +2338,37 @@
     }
 
     function updateWheelButtons() {
-      const allDone = gameState.wheelDoneIds.length >= WHEEL_PLAYERS.length;
+      const doneIds = getActiveDoneIds();
+      const allDone = doneIds.length >= WHEEL_PLAYERS.length;
       const hasActivePlayer = Boolean(gameState.currentSpinPlayer) && !gameState.isSpinning;
 
       document.getElementById('spinWheelBtn').disabled = gameState.isSpinning || allDone || hasActivePlayer;
-      document.getElementById('anotherSongBtn').disabled = !hasActivePlayer;
+      document.getElementById('anotherSongBtn').style.display = gameState.wheelMode === 'queen' ? 'none' : 'inline-flex';
+      document.getElementById('anotherSongBtn').disabled = gameState.wheelMode === 'queen' || !hasActivePlayer;
       document.getElementById('validateChallengeBtn').disabled = !hasActivePlayer;
-      document.getElementById('goChaletsBtn').style.display = allDone ? 'inline-flex' : 'none';
 
-      if (allDone) {
-        document.getElementById('wheelPickedName').textContent = 'Tous les défis sont validés !';
-        document.getElementById('wheelSongPrompt').textContent =
-          "Vous pouvez maintenant accéder aux chalets du Marché de Noël pour récupérer votre sac d'équipements.";
+      if (gameState.wheelMode === 'queen') {
+        document.getElementById('goChaletsBtn').style.display = 'none';
+        document.getElementById('finishQueenWheelBtn').style.display = allDone ? 'inline-flex' : 'none';
+      } else {
+        document.getElementById('finishQueenWheelBtn').style.display = 'none';
+        document.getElementById('goChaletsBtn').style.display = allDone ? 'inline-flex' : 'none';
+        if (allDone) {
+          document.getElementById('wheelPickedName').textContent = 'Tous les défis sont validés !';
+          document.getElementById('wheelSongPrompt').textContent =
+            "Vous pouvez maintenant accéder aux chalets du Marché de Noël pour récupérer votre sac d'équipements.";
+        }
       }
     }
 
     function goToChaletsFromWheel() {
       closeModal('wheelModal');
       goToScene('marche_noel_chalets');
+    }
+
+    function finishQueenWheelAndContinue() {
+      closeModal('wheelModal');
+      renderScene();
     }
 
     function getZoneStatus(zoneId) {
@@ -2338,9 +2524,15 @@
       gameState.blanketPlaced = false;
       gameState.teamSize = 3;
       gameState.inventory = [];
+      gameState.wheelMode = 'marche';
       gameState.wheelDoneIds = [];
+      gameState.queenDoneIds = [];
+      gameState.puzzlePiecesRevealed = 0;
+      gameState.queenChallengeFinished = false;
+      gameState.secretWordUnlocked = false;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
+      gameState.currentMimeCard = null;
       gameState.songAttemptCount = 0;
       gameState.isSpinning = false;
       gameState.wheelRotation = 0;
