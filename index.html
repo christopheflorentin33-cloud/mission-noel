@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 9</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 10</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -119,6 +119,37 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    /* Bandeau d'indice affiché au survol en haut de l'image */
+    #top-hover-clue-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 860px);
+      background: rgba(11, 25, 44, 0.94);
+      border: 2px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 10px 18px;
+      z-index: 25;
+      display: none;
+      pointer-events: none;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+      text-align: center;
+    }
+
+    #top-hover-clue-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 3px;
+    }
+
+    #top-hover-clue-text {
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: #f8fafc;
     }
 
     .hotspot-loupe {
@@ -693,7 +724,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 9)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 10)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -710,7 +741,7 @@
     <button class="reset-link" onclick="resetGame()">Recommencer l'aventure</button>
   </footer>
 
-  <!-- Modale Visuel Indice / Rébus / Dossier / Détail Gare -->
+  <!-- Modale Visuel Indice / Rébus / Dossier -->
   <div class="modal-overlay" id="missionModal" onclick="closeModalOnBg(event, 'missionModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -815,7 +846,8 @@
       money: "💶 Argent",
       blanket: "🧣 Couverture",
       key: "🔑 Clé",
-      binoculars: "🔭 Jumelles"
+      binoculars: "🔭 Jumelles",
+      oars: "🚣 Rames"
     };
 
     const WHEEL_PLAYERS = [
@@ -876,6 +908,8 @@
       returnToPlace6Ready: false,
       marcheCompleted: false,
       pontCompleted: false,
+      bucheronsUnlocked: false,
+      oarsTaken: false,
       blanketPlaced: false,
       teamSize: 3,
       inventory: [],
@@ -933,13 +967,15 @@
         .join('');
     }
 
-    function takeBagItems() {
-      ['money', 'blanket', 'key', 'binoculars'].forEach((item) => {
-        if (!gameState.inventory.includes(item)) {
-          gameState.inventory.push(item);
-        }
-      });
+    function addInventoryItem(itemKey) {
+      if (!gameState.inventory.includes(itemKey)) {
+        gameState.inventory.push(itemKey);
+      }
       renderInventoryBar();
+    }
+
+    function takeBagItems() {
+      ['money', 'blanket', 'key', 'binoculars'].forEach((item) => addInventoryItem(item));
       renderChaletModal(gameState.activeChaletKey);
     }
 
@@ -1327,13 +1363,16 @@
         hasBarqueCarteLoupe: true,
         getText: () => {
           if (gameState.blanketPlaced) {
-            return "La couverture est posée sur les barques pour s'asseoir confortablement. Consultez la carte interactive pour choisir l'embarcadère, le Chalet des Bûcherons ou la Gare du Téléphérique.";
+            return "La couverture est posée sur les barques pour s'asseoir dessus et les rames sont prêtes. Consultez la carte interactive pour choisir la suite.";
           }
-          return "Vous voici à l'embarcadère face aux barques. Posez la couverture sur les barques pour vous asseoir dessus ou inspectez la carte interactive.";
+          if (gameState.bucheronsUnlocked && gameState.oarsTaken) {
+            return "Les rames sont récupérées ! Vous pouvez maintenant poser la couverture sur les barques ou ouvrir la carte interactive.";
+          }
+          return "Vous voici à l'embarcadère gelé face aux barques. Ouvrez la carte interactive pour explorer les lieux accessibles.";
         },
         getButtons: () => {
           const btns = [];
-          if (!gameState.blanketPlaced && gameState.inventory.includes('blanket')) {
+          if (gameState.bucheronsUnlocked && gameState.oarsTaken && !gameState.blanketPlaced && gameState.inventory.includes('blanket')) {
             btns.push({
               label: "🧣 Poser la couverture sur les barques",
               action: () => {
@@ -1356,7 +1395,7 @@
         getSrc: () => (!gameState.blanketPlaced ? 'images/10.impassegare.jpg' : 'images/07_carte_complete_noms.jpg'),
         alt: 'Gare du Téléphérique',
         mapZoneId: 'gare_telepherique',
-        getClueLoupes: () => {
+        getHoverLoupes: () => {
           if (gameState.blanketPlaced) return [];
           return [
             {
@@ -1364,36 +1403,31 @@
               top: '84%',
               priority: true,
               title: '🔋 Batterie manquante au premier plan',
-              img: 'images/10.impassegare.jpg',
-              desc: "Au premier plan, le logement de batterie est vide et les câbles restent déconnectés : il manque manifestement une batterie pour que le téléphérique soit fonctionnel."
+              text: "Au premier plan, le logement de batterie est vide et les câbles restent déconnectés : il manque manifestement une batterie pour que le téléphérique soit fonctionnel."
             },
             {
               left: '20.5%',
               top: '47%',
               title: '🔦 Cabine rouge et lampe torche',
-              img: 'images/10.impassegare.jpg',
-              desc: "Dans la cabine rouge de gauche, un explorateur braque sa lampe torche pour fouiller l'habitacle enneigé."
+              text: "Dans la cabine rouge de gauche, un explorateur braque sa lampe torche pour fouiller l'habitacle enneigé."
             },
             {
               left: '38.5%',
               top: '56%',
               title: '🎛️ Pupitre de commande',
-              img: 'images/10.impassegare.jpg',
-              desc: "Près des leviers et voyants du tableau de bord, un membre du groupe vérifie des notes de fonctionnement du téléphérique."
+              text: "Près des leviers et voyants du tableau de bord, un membre du groupe vérifie des notes de fonctionnement du téléphérique."
             },
             {
               left: '72.5%',
               top: '51%',
               title: '🛠️ Établi et outils mécaniques',
-              img: 'images/10.impassegare.jpg',
-              desc: "Le long du mur, l'établi d'outils et les canalisations indiquent qu'une remise en état technique a été laissée en plan."
+              text: "Le long du mur, l'établi d'outils et les canalisations indiquent qu'une remise en état technique a été laissée en plan."
             },
             {
               left: '90.5%',
               top: '53%',
               title: '🎟️ Guichet BILLETS',
-              img: 'images/10.impassegare.jpg',
-              desc: "Au guichet « BILLETS », des documents et registres sont examinés à la recherche d'indices sur la remise en route."
+              text: "Au guichet « BILLETS », des documents et registres sont examinés à la recherche d'indices sur la remise en route."
             }
           ];
         },
@@ -1404,6 +1438,14 @@
           return "Vous arrivez à la Gare du Téléphérique.";
         },
         getButtons: () => [
+          {
+            label: "🪓 Aller au Chalet des Bûcherons",
+            action: () => goToScene('chalet_bucherons')
+          },
+          {
+            label: "🚣 Aller à l'Embarcadère Gelé",
+            action: () => goToScene('embarcadere_barque1')
+          },
           {
             label: "🗺️ Ouvrir la carte interactive",
             action: () => openMapModal()
@@ -1416,19 +1458,62 @@
         src: 'images/07_carte_complete_noms.jpg',
         alt: 'Chalet des Bûcherons',
         mapZoneId: 'chalet_bucherons',
-        text: "Vous arrivez au Chalet des Bûcherons.",
-        getButtons: () => [
-          {
+        getText: () => {
+          if (gameState.oarsTaken) {
+            return "Les bûcherons sont déverrouillés et vous avez pris les rames. Vous pouvez retourner à l'embarcadère gelé ou consulter la carte interactive.";
+          }
+          if (gameState.bucheronsUnlocked) {
+            return "Le Chalet des Bûcherons est déverrouillé : prenez les rames pour pouvoir ensuite poser la couverture sur les barques.";
+          }
+          return "Vous arrivez au Chalet des Bûcherons. Déverrouillez les bûcherons pour récupérer les rames.";
+        },
+        getButtons: () => {
+          const btns = [];
+          if (!gameState.bucheronsUnlocked) {
+            btns.push({
+              label: "🔓 Déverrouiller les bûcherons",
+              action: () => {
+                gameState.bucheronsUnlocked = true;
+                renderScene();
+              }
+            });
+          } else if (!gameState.oarsTaken) {
+            btns.push({
+              label: "🚣 Prendre les rames",
+              action: () => {
+                gameState.oarsTaken = true;
+                addInventoryItem('oars');
+                renderScene();
+              }
+            });
+          }
+          btns.push({
             label: "🗺️ Ouvrir la carte interactive",
             action: () => openMapModal()
-          }
-        ]
+          });
+          return btns;
+        }
       }
     };
 
     function goToScene(sceneKey) {
       gameState.currentScene = sceneKey;
       renderScene();
+    }
+
+    function showTopHoverClue(title, text) {
+      const banner = document.getElementById('top-hover-clue-banner');
+      const titleEl = document.getElementById('top-hover-clue-title');
+      const textEl = document.getElementById('top-hover-clue-text');
+      if (!banner || !titleEl || !textEl) return;
+      titleEl.textContent = title;
+      textEl.textContent = text;
+      banner.style.display = 'block';
+    }
+
+    function hideTopHoverClue() {
+      const banner = document.getElementById('top-hover-clue-banner');
+      if (banner) banner.style.display = 'none';
     }
 
     function renderScene() {
@@ -1439,16 +1524,32 @@
       const sceneText = document.getElementById('sceneText');
       const actionsGrid = document.getElementById('actionsGrid');
 
-      mediaWrapper.innerHTML = '';
+      mediaWrapper.innerHTML = `
+        <div id="top-hover-clue-banner">
+          <div id="top-hover-clue-title"></div>
+          <div id="top-hover-clue-text"></div>
+        </div>
+      `;
 
       if (scene.type === 'video') {
         const video = document.createElement('video');
         video.src = scene.src;
         video.autoplay = true;
         video.loop = true;
-        video.muted = false;
         video.playsInline = true;
         mediaWrapper.appendChild(video);
+
+        const startPlayback = () => {
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              video.muted = true;
+              video.play().catch(() => {});
+            });
+          }
+        };
+        video.addEventListener('canplay', startPlayback, { once: true });
+        startPlayback();
       } else {
         const img = document.createElement('img');
         img.src = typeof scene.getSrc === 'function' ? scene.getSrc() : scene.src;
@@ -1494,11 +1595,29 @@
         mediaWrapper.appendChild(loupeBarqueBtn);
       }
 
-      const activeClueLoupes = typeof scene.getClueLoupes === 'function' ? scene.getClueLoupes() : scene.clueLoupes;
-      if (Array.isArray(activeClueLoupes)) {
-        activeClueLoupes.forEach((loupeCfg) => {
+      const activeHoverLoupes = typeof scene.getHoverLoupes === 'function' ? scene.getHoverLoupes() : scene.hoverLoupes;
+      if (Array.isArray(activeHoverLoupes)) {
+        activeHoverLoupes.forEach((loupeCfg) => {
           const loupeBtn = document.createElement('button');
+          loupeBtn.type = 'button';
           loupeBtn.className = 'hotspot-loupe' + (loupeCfg.priority ? ' loupe-priority' : '');
+          loupeBtn.style.left = loupeCfg.left;
+          loupeBtn.style.top = loupeCfg.top;
+          loupeBtn.title = loupeCfg.title;
+          loupeBtn.innerHTML = '🔍';
+          loupeBtn.addEventListener('mouseenter', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
+          loupeBtn.addEventListener('mouseleave', hideTopHoverClue);
+          loupeBtn.addEventListener('focus', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
+          loupeBtn.addEventListener('blur', hideTopHoverClue);
+          loupeBtn.addEventListener('click', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
+          mediaWrapper.appendChild(loupeBtn);
+        });
+      }
+
+      if (Array.isArray(scene.clueLoupes)) {
+        scene.clueLoupes.forEach((loupeCfg) => {
+          const loupeBtn = document.createElement('button');
+          loupeBtn.className = 'hotspot-loupe';
           loupeBtn.style.left = loupeCfg.left;
           loupeBtn.style.top = loupeCfg.top;
           loupeBtn.title = loupeCfg.title;
@@ -1989,6 +2108,8 @@
       gameState.returnToPlace6Ready = false;
       gameState.marcheCompleted = false;
       gameState.pontCompleted = false;
+      gameState.bucheronsUnlocked = false;
+      gameState.oarsTaken = false;
       gameState.blanketPlaced = false;
       gameState.teamSize = 3;
       gameState.inventory = [];
