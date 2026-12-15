@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 26</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 27</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -121,23 +121,23 @@
       display: block;
     }
 
-    /* Stage défi visuel à 4 cases + 3 choix */
+    /* Stage défi visuel à 4 cases + 3 choix visuels sans texte */
     .visual-riddle-stage {
       width: 100%;
       height: 100%;
       background: linear-gradient(160deg, #0d2240 0%, #071222 100%);
-      padding: 20px 24px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 16px;
+      gap: 22px;
     }
 
     .riddle-four-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      max-width: 860px;
+      gap: 16px;
+      max-width: 820px;
       width: 100%;
       margin: 0 auto;
     }
@@ -149,51 +149,47 @@
     }
 
     .riddle-tile {
-      border-radius: 12px;
-      padding: 12px;
-      min-height: 128px;
+      border-radius: 14px;
+      aspect-ratio: 1 / 1;
+      max-height: 165px;
+      width: 100%;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      border: 3px solid rgba(255, 255, 255, 0.75);
+      border: 3px solid rgba(255, 255, 255, 0.78);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
       position: relative;
     }
 
     .riddle-tile-num {
       position: absolute;
-      top: 6px;
+      top: 8px;
       left: 10px;
       font-size: 0.78rem;
       font-weight: 900;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(11, 25, 44, 0.78);
+      background: rgba(11, 25, 44, 0.82);
       color: #fde68a;
     }
 
-    .riddle-tile-icon {
-      font-size: 2.3rem;
-      line-height: 1.1;
-      margin-bottom: 6px;
-    }
-
-    .riddle-tile-label {
-      font-size: 0.9rem;
-      font-weight: 800;
-      line-height: 1.25;
+    .riddle-visual-graphic {
+      font-size: 3.3rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
     }
 
     .tile-santa-red-yellow {
       background: #facc15;
-      color: #991b1b;
+      color: #dc2626;
     }
 
     .tile-elf-yellow-green {
       background: #16a34a;
-      color: #fef08a;
+      color: #facc15;
     }
 
     .tile-missing-slot {
@@ -202,7 +198,7 @@
       color: var(--accent-gold);
     }
 
-    .tile-gift-white-blue {
+    .tile-gift-white-red-blue {
       background: #1d4ed8;
       color: #ffffff;
     }
@@ -210,8 +206,8 @@
     .riddle-choices-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      max-width: 860px;
+      gap: 16px;
+      max-width: 680px;
       width: 100%;
       margin: 0 auto;
     }
@@ -223,15 +219,16 @@
     }
 
     .riddle-choice-card {
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      min-height: 92px;
+      padding: 12px 16px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      gap: 12px;
       border: 2px solid rgba(255, 255, 255, 0.35);
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      text-align: left;
     }
 
     .riddle-choice-card:hover {
@@ -241,7 +238,7 @@
 
     .riddle-choice-card.selected {
       border: 3px solid var(--accent-gold);
-      box-shadow: 0 0 18px rgba(245, 176, 65, 0.75);
+      box-shadow: 0 0 18px rgba(245, 176, 65, 0.8);
       transform: translateY(-2px);
     }
 
@@ -249,9 +246,9 @@
       background: rgba(11, 25, 44, 0.88);
       color: var(--accent-gold);
       font-weight: 900;
-      font-size: 0.95rem;
-      width: 30px;
-      height: 30px;
+      font-size: 1rem;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -259,19 +256,24 @@
       flex-shrink: 0;
     }
 
+    .choice-icon-only {
+      font-size: 2.3rem;
+      line-height: 1;
+    }
+
     .choice-a-style {
       background: #15803d;
-      color: #fecaca;
+      color: #dc2626;
     }
 
     .choice-b-style {
       background: #f8fafc;
-      color: #166534;
+      color: #16a34a;
     }
 
     .choice-c-style {
-      background: #b91c1c;
-      color: #fed7aa;
+      background: #dc2626;
+      color: #fb923c;
     }
 
     /* Cadenas forain à 5 lettres sur fond des prisonniers */
@@ -291,7 +293,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: brightness(0.45) contrast(1.08);
+      filter: brightness(0.6) contrast(1.06);
     }
 
     .fairground-padlock-panel {
@@ -845,22 +847,11 @@
       color: #f8fafc;
     }
 
-    .mime-card-drawn {
-      margin-top: 8px;
-      background: rgba(245, 176, 65, 0.16);
-      border: 1px solid var(--accent-gold);
-      border-radius: 8px;
-      padding: 8px 12px;
-      color: #fde68a;
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
     .common-word-hint {
-      margin-top: 6px;
+      margin-top: 4px;
       font-style: italic;
-      color: #e2e8f0;
-      font-size: 0.95rem;
+      color: #fde68a;
+      font-size: 0.96rem;
     }
 
     .magic-words-panel {
@@ -1091,7 +1082,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 26)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 27)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1236,6 +1227,7 @@
     const GROTTE_SECRET_WORD = "etoile";
     const ALPHABET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
     const TARGET_PADLOCK_WORD = "SAPIN";
+    const PRISONERS_BARS_IMAGE = "images/prisonniers_barreaux.jpg";
 
     const ITEM_NAMES = {
       money: "💶 Argent",
@@ -1279,19 +1271,6 @@
       "All I Want for Christmas Is You",
       "Santa Claus Is Coming to Town",
       "Let It Snow! Let It Snow! Let It Snow!"
-    ];
-
-    const MIME_CARDS_DECK = [
-      "Boussole",
-      "Aurore",
-      "Traîneau",
-      "Sapin",
-      "Flocon",
-      "Lanternes",
-      "Givre",
-      "Couronne",
-      "Clochette",
-      "Horizon"
     ];
 
     const CHALET_STATIONS = [
@@ -1342,10 +1321,10 @@
       wheelMode: 'marche',
       wheelDoneIds: [],
       queenDoneIds: [],
-      usedMimeCardIndices: [],
       revealedMagicWordsCount: 0,
       lastAppearedWordIndex: -1,
       queenChallengeFinished: false,
+      queenCardDrawn: false,
       grotteFeedbackMessage: "",
       selectedVisualChoice: null,
       visualRiddleMessage: "",
@@ -1355,7 +1334,6 @@
 
       currentSpinPlayer: null,
       currentSong: null,
-      currentMimeCard: null,
       songAttemptCount: 0,
       isSpinning: false,
       wheelRotation: 0,
@@ -2067,8 +2045,8 @@
 
       employes_prisonniers: {
         type: 'image',
-        src: 'images/missionnoel.jpg',
-        alt: 'Les personnels du village de Noël emprisonnés',
+        src: PRISONERS_BARS_IMAGE,
+        alt: 'Les personnels du village de Noël derrière les barreaux',
         mapZoneId: null,
         text: "Les personnels du village de Noël ! Bûcherons, techniciens du téléphérique, forgeron… il faut trouver le moyen de les délivrer.",
         getButtons: () => [
@@ -2076,7 +2054,7 @@
             label: "🧩 Résoudre une énigme pour les délivrer",
             action: () => {
               gameState.selectedVisualChoice = null;
-              gameState.visualRiddleMessage = "Sélectionnez la proposition A, B ou C correspondant à la case n° 3.";
+              gameState.visualRiddleMessage = "";
               goToScene('enigme_visuelle_4_cases');
             }
           }
@@ -2085,7 +2063,7 @@
 
       enigme_visuelle_4_cases: {
         type: 'visual_riddle',
-        text: "Défi visuel à 4 cases : observez les cases 1, 2 et 4, puis choisissez parmi les 3 réponses (A, B ou C) quel visuel manquait à la place de la case n° 3.",
+        text: "Défi visuel à 4 cases : observez les cases 1, 2 et 4, puis sélectionnez A, B ou C pour compléter la case n° 3.",
         getButtons: () => [
           {
             label: "🔓 Essayer de libérer les prisonniers",
@@ -2097,8 +2075,8 @@
                 goToScene('cadenas_prisonniers_sapin');
               } else {
                 gameState.visualRiddleMessage = gameState.selectedVisualChoice
-                  ? `La proposition ${gameState.selectedVisualChoice} ne correspond pas à la logique des cases. Essayez encore !`
-                  : "Choisissez d'abord A, B ou C avant d'essayer de libérer les prisonniers.";
+                  ? `Choix ${gameState.selectedVisualChoice} incorrect.`
+                  : "Sélectionnez A, B ou C.";
                 renderScene();
               }
             }
@@ -2108,7 +2086,7 @@
 
       cadenas_prisonniers_sapin: {
         type: 'alpha_padlock',
-        text: "Les personnels du village de Noël sont toujours retenus derrière le cadenas forain à 5 lettres. Faites défiler l'alphabet avec les flèches ▲ et ▼ pour trouver le mot à 5 lettres, puis validez.",
+        text: "Faites défiler l'alphabet sur chaque molette à l'aide des flèches ▲ et ▼ pour former le mot à 5 lettres, puis validez.",
         getButtons: () => [
           {
             label: "🔐 Valider le mot affiché dans le cadenas",
@@ -2270,7 +2248,7 @@
 
     function selectVisualRiddleChoice(choiceLetter) {
       gameState.selectedVisualChoice = choiceLetter;
-      gameState.visualRiddleMessage = `Proposition ${choiceLetter} sélectionnée. Cliquez sur « Essayer de libérer les prisonniers ».`;
+      gameState.visualRiddleMessage = "";
       renderScene();
     }
 
@@ -2326,54 +2304,41 @@
         stage.innerHTML = `
           <div class="riddle-four-grid">
             <div class="riddle-tile tile-santa-red-yellow">
-              <span class="riddle-tile-num">Case 1</span>
-              <div class="riddle-tile-icon">🎅</div>
-              <div class="riddle-tile-label">Père Noël en rouge<br/>fond jaune</div>
+              <span class="riddle-tile-num">1</span>
+              <div class="riddle-visual-graphic">🎅</div>
             </div>
             <div class="riddle-tile tile-elf-yellow-green">
-              <span class="riddle-tile-num">Case 2</span>
-              <div class="riddle-tile-icon">🧝</div>
-              <div class="riddle-tile-label">Lutin en jaune<br/>fond vert</div>
+              <span class="riddle-tile-num">2</span>
+              <div class="riddle-visual-graphic">🧝</div>
             </div>
             <div class="riddle-tile tile-missing-slot">
-              <span class="riddle-tile-num">Case 3</span>
-              <div class="riddle-tile-icon">❓</div>
-              <div class="riddle-tile-label">Visuel manquant<br/>(A, B ou C)</div>
+              <span class="riddle-tile-num">3</span>
+              <div class="riddle-visual-graphic">？</div>
             </div>
-            <div class="riddle-tile tile-gift-white-blue">
-              <span class="riddle-tile-num">Case 4</span>
-              <div class="riddle-tile-icon">🎁⭐</div>
-              <div class="riddle-tile-label">Cadeau blanc avec<br/>petite étoile fond bleu</div>
+            <div class="riddle-tile tile-gift-white-red-blue">
+              <span class="riddle-tile-num">4</span>
+              <div class="riddle-visual-graphic">🎁🎀</div>
             </div>
           </div>
 
           <div class="riddle-choices-row">
             <button type="button" class="riddle-choice-card choice-a-style ${sel === 'A' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('A')">
               <span class="choice-letter-badge">A</span>
-              <div>
-                <div style="font-weight:800;">🔴 Boule de Noël rouge</div>
-                <div style="font-size:0.84rem;">fond vert</div>
-              </div>
+              <span class="choice-icon-only">🔴</span>
             </button>
 
             <button type="button" class="riddle-choice-card choice-b-style ${sel === 'B' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('B')">
               <span class="choice-letter-badge">B</span>
-              <div>
-                <div style="font-weight:800;">🎄⭐ Sapin vert avec petite étoile</div>
-                <div style="font-size:0.84rem;">fond blanc</div>
-              </div>
+              <span class="choice-icon-only">🎄⭐</span>
             </button>
 
             <button type="button" class="riddle-choice-card choice-c-style ${sel === 'C' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('C')">
               <span class="choice-letter-badge">C</span>
-              <div>
-                <div style="font-weight:800;">🏮 Lampe orange</div>
-                <div style="font-size:0.84rem;">fond rouge</div>
-              </div>
+              <span class="choice-icon-only">🏮</span>
             </button>
           </div>
 
-          <div style="text-align:center; font-weight:700; color:#fde68a; font-size:0.95rem;">
+          <div style="text-align:center; font-weight:700; color:#fca5a5; font-size:0.95rem; min-height:20px;">
             ${gameState.visualRiddleMessage || ''}
           </div>
         `;
@@ -2397,9 +2362,9 @@
           .join('');
 
         lockStage.innerHTML = `
-          <img class="bg-prison" src="images/missionnoel.jpg" alt="Personnages emprisonnés" />
+          <img class="bg-prison" src="${PRISONERS_BARS_IMAGE}" alt="Personnel du village derrière les barreaux" />
           <div class="fairground-padlock-panel">
-            <div class="fairground-lock-title">🎡 CADENAS FORAIN — MOT SECRET À 5 LETTRES</div>
+            <div class="fairground-lock-title">🎡 CADENAS FORAIN — MOT À 5 LETTRES</div>
             <div class="alpha-lock-wheels">${wheelsHtml}</div>
             <div style="font-weight:700; color:#fde68a; font-size:0.92rem; text-align:center;">
               ${gameState.alphaLockMessage || ''}
@@ -2825,7 +2790,7 @@
       gameState.wheelMode = mode;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
-      gameState.currentMimeCard = null;
+      gameState.queenCardDrawn = false;
       gameState.lastAppearedWordIndex = -1;
       gameState.songAttemptCount = 0;
 
@@ -2880,18 +2845,7 @@
 
     function drawMimeCardForCurrentPlayer() {
       if (!gameState.currentSpinPlayer || gameState.isSpinning || gameState.wheelMode !== 'queen') return;
-      if (gameState.currentMimeCard) return;
-
-      const availableIndices = MIME_CARDS_DECK
-        .map((_, idx) => idx)
-        .filter((idx) => !gameState.usedMimeCardIndices.includes(idx));
-      const pool = availableIndices.length > 0
-        ? availableIndices
-        : MIME_CARDS_DECK.map((_, idx) => idx);
-
-      const chosenIdx = pool[Math.floor(Math.random() * pool.length)];
-      gameState.usedMimeCardIndices.push(chosenIdx);
-      gameState.currentMimeCard = MIME_CARDS_DECK[chosenIdx];
+      gameState.queenCardDrawn = true;
       updateSongDisplay();
       updateWheelButtons();
     }
@@ -2902,11 +2856,11 @@
       document.getElementById('wheelPickedName').textContent = gameState.currentSpinPlayer.name;
 
       if (gameState.wheelMode === 'queen') {
-        const cardLine = gameState.currentMimeCard
-          ? `<div class="mime-card-drawn">🃏 Carte tirée : « ${gameState.currentMimeCard} »</div>`
-          : `<div>Cliquez sur <strong>Tirer une carte mime</strong> pour piocher le mot à faire deviner au groupe.</div>`;
+        const statusText = gameState.queenCardDrawn
+          ? `<div>Carte mime piochée par <strong>${gameState.currentSpinPlayer.name}</strong> (mot conservé sur la carte physique).</div>`
+          : `<div>Cliquez sur <strong>Tirer une carte mime</strong> pour piocher une carte.</div>`;
         document.getElementById('wheelSongPrompt').innerHTML = `
-          ${cardLine}
+          ${statusText}
           <div class="common-word-hint">Retrouvez le mot commun à toutes ces propositions</div>
         `;
       } else {
@@ -2932,7 +2886,7 @@
       gameState.isSpinning = true;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
-      gameState.currentMimeCard = null;
+      gameState.queenCardDrawn = false;
       gameState.lastAppearedWordIndex = -1;
       gameState.songAttemptCount = 0;
       renderMagicWordsList();
@@ -2967,7 +2921,7 @@
           gameState.isSpinning = false;
           gameState.currentSpinPlayer = chosen;
           if (gameState.wheelMode === 'queen') {
-            gameState.currentMimeCard = null;
+            gameState.queenCardDrawn = false;
           } else {
             gameState.currentSong = pickSongForPlayer(null);
             gameState.songAttemptCount = 1;
@@ -3002,7 +2956,7 @@
           addInventoryItem('magic_words_set');
         }
         gameState.currentSpinPlayer = null;
-        gameState.currentMimeCard = null;
+        gameState.queenCardDrawn = false;
         document.getElementById('wheelPickedName').textContent = 'Défi validé !';
         document.getElementById('wheelSongPrompt').innerHTML = gameState.queenChallengeFinished
           ? "Tous les tours de roue sont accomplis et les 10 mots magiques sont révélés à droite !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>"
@@ -3034,12 +2988,12 @@
 
       document.getElementById('spinWheelBtn').disabled = gameState.isSpinning || allDone || hasActivePlayer;
       document.getElementById('drawMimeCardBtn').style.display = isQueen ? 'inline-flex' : 'none';
-      document.getElementById('drawMimeCardBtn').disabled = !isQueen || !hasActivePlayer || Boolean(gameState.currentMimeCard);
+      document.getElementById('drawMimeCardBtn').disabled = !isQueen || !hasActivePlayer || gameState.queenCardDrawn;
 
       document.getElementById('anotherSongBtn').style.display = isQueen ? 'none' : 'inline-flex';
       document.getElementById('anotherSongBtn').disabled = isQueen || !hasActivePlayer;
 
-      document.getElementById('validateChallengeBtn').disabled = !hasActivePlayer || (isQueen && !gameState.currentMimeCard);
+      document.getElementById('validateChallengeBtn').disabled = !hasActivePlayer;
 
       if (isQueen) {
         document.getElementById('goChaletsBtn').style.display = 'none';
@@ -3221,10 +3175,10 @@
       gameState.wheelMode = 'marche';
       gameState.wheelDoneIds = [];
       gameState.queenDoneIds = [];
-      gameState.usedMimeCardIndices = [];
       gameState.revealedMagicWordsCount = 0;
       gameState.lastAppearedWordIndex = -1;
       gameState.queenChallengeFinished = false;
+      gameState.queenCardDrawn = false;
       gameState.grotteFeedbackMessage = "";
       gameState.selectedVisualChoice = null;
       gameState.visualRiddleMessage = "";
@@ -3233,7 +3187,6 @@
       gameState.staffFreed = false;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
-      gameState.currentMimeCard = null;
       gameState.songAttemptCount = 0;
       gameState.isSpinning = false;
       gameState.wheelRotation = 0;
