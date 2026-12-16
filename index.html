@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 36</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 38</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -119,6 +119,31 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .crossfade-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .crossfade-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 1.35s ease;
+    }
+
+    .crossfade-stage img.fade-top {
+      opacity: 0;
+      z-index: 2;
+    }
+
+    .crossfade-stage img.fade-top.visible {
+      opacity: 1;
     }
 
     .visual-riddle-stage {
@@ -457,6 +482,17 @@
       padding: 14px 18px;
       color: #fde68a;
       font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .trap-error-banner {
+      background: rgba(192, 57, 43, 0.22);
+      border: 2px solid #f87171;
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #fecaca;
+      font-size: 1rem;
       font-weight: 700;
       text-align: center;
     }
@@ -1058,7 +1094,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 36)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 38)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1067,6 +1103,7 @@
     <div class="scene-content">
       <div class="scene-text" id="sceneText"></div>
       <div id="chestClueBanner" class="chest-clue-banner" style="display:none;"></div>
+      <div id="trapErrorBanner" class="trap-error-banner" style="display:none;"></div>
       <div id="secretWordsHeading" class="secret-words-heading" style="display:none;"></div>
       <div id="secretWordsFeedback" class="secret-feedback" style="display:none;"></div>
       <div class="actions-grid" id="actionsGrid"></div>
@@ -1325,6 +1362,11 @@
       chestLockDiscovered: false,
       chestOpened: false,
       batteryInstalled: false,
+      refugeCarpetInspected: false,
+      refugeCarpetCloseup: false,
+      trapCrossfadeDone: false,
+      trapUnlockAttemptFailed: false,
+      leaTrapClueFound: false,
       yetiButtonVisible: false,
 
       currentSpinPlayer: null,
@@ -1339,6 +1381,7 @@
 
     let yetiButtonTimerId = null;
     let grotteWordsTimerId = null;
+    let trapCrossfadeTimerId = null;
     let activeVideoKey = null;
     let activeVideoSrc = null;
     const avatarImages = {};
@@ -1354,6 +1397,13 @@
       if (grotteWordsTimerId !== null) {
         clearTimeout(grotteWordsTimerId);
         grotteWordsTimerId = null;
+      }
+    }
+
+    function clearTrapCrossfadeTimer() {
+      if (trapCrossfadeTimerId !== null) {
+        clearTimeout(trapCrossfadeTimerId);
+        trapCrossfadeTimerId = null;
       }
     }
 
@@ -1388,7 +1438,7 @@
       { id: 'embarcadere_gele', name: 'Embarcadère Gelé', x: 64.5, y: 52.5, sceneId: 'embarcadere_barque1' },
       { id: 'atelier_forgeron', name: 'Atelier des Forgerons', x: 78.5, y: 69.5, sceneId: null },
       { id: 'clairiere_rennes', name: 'Clairière aux Rennes', x: 83.5, y: 49.0, sceneId: null },
-      { id: 'refuge_altitude', name: "Refuge d'Altitude", x: 36.5, y: 23.5, sceneId: null },
+      { id: 'refuge_altitude', name: "Refuge d'Altitude", x: 36.5, y: 23.5, sceneId: 'accueil_refuge' },
       { id: 'heliport_glaces', name: 'Héliport des Glaces', x: 54.5, y: 21.5, sceneId: null },
       { id: 'chalet_pere_noel', name: 'Chalet du Père Noël', x: 74.5, y: 23.5, sceneId: null }
     ];
@@ -2280,13 +2330,109 @@
         src: 'images/accueilrefuge.jpg',
         alt: 'Accueil au refuge d’altitude',
         mapZoneId: 'refuge_altitude',
-        text: "Les aventuriers arrivent au refuge d'altitude après la traversée en téléphérique.",
-        getButtons: () => [
+        clueLoupes: [
           {
+            left: '84.5%',
+            top: '50.0%',
+            priority: true,
+            title: '🏔️ Panorama sur les montagnes',
+            img: 'images/accueilrefuge.jpg',
+            desc: "Depuis les grandes fenêtres du refuge, la vue s'ouvre sur un panorama exceptionnel sur les montagnes enneigées et les sapins d'altitude."
+          },
+          {
+            left: '64.0%',
+            top: '91.0%',
+            title: '🧶 Tapis épais au sol',
+            img: 'images/accueilrefuge.jpg',
+            desc: "Au sol, un tapis épais recouvre le plancher : de légers grincements de bois se font entendre lorsque l'on marche dessus.",
+            onOpen: () => {
+              gameState.refugeCarpetInspected = true;
+              renderScene();
+            }
+          },
+          {
+            left: '55.5%',
+            top: '40.5%',
+            title: '🍲 La cuisine du refuge — Recette au potiron',
+            img: 'images/accueilrefuge.jpg',
+            desc: "Dans la cuisine du refuge, les casseroles et chaudrons rappellent la grande spécialité de la maison : une soupe et recette au potiron mijotée lentement avec des épices douces pour réchauffer les randonneurs après l'effort."
+          },
+          {
+            left: '20.5%',
+            top: '23.0%',
+            title: '📸 Photos au mur — Excursion du Mont Blanc',
+            img: 'images/accueilrefuge.jpg',
+            desc: "Accrochées au mur en bois, ces photographies retracent l'excursion du Mont Blanc : l'ascension sur les crêtes glacées, les cordées dans la neige et la vue imprenable au sommet."
+          }
+        ],
+        getText: () => {
+          if (gameState.refugeCarpetCloseup) {
+            return "Vous observez ce tapis épais de plus près : sa laine dense amortit les pas tandis que le plancher en bois émet de discrets grincements lorsque l'on marche dessus.";
+          }
+          return "Bienvenue au refuge d'altitude ! Explorez les fenêtres, le tapis au sol, la cuisine et les photos au mur à l'aide des loupes.";
+        },
+        getButtons: () => {
+          const btns = [];
+          if (gameState.refugeCarpetInspected) {
+            btns.push({
+              label: "🧶 Observer ce tapis de plus prêt",
+              action: () => {
+                gameState.refugeCarpetCloseup = true;
+                goToScene('tapis_trappe_refuge');
+              }
+            });
+          }
+          btns.push({
             label: "🗺️ Ouvrir la carte interactive",
             action: () => openMapModal()
+          });
+          return btns;
+        }
+      },
+
+      tapis_trappe_refuge: {
+        type: 'crossfade',
+        baseSrc: 'images/tapis.jpg',
+        fadeSrc: 'images/trappe.jpg',
+        altBase: 'Les aventuriers soulèvent le tapis dans le refuge',
+        altFade: 'Découverte d’une trappe verrouillée sous le tapis',
+        mapZoneId: 'refuge_altitude',
+        getText: () => {
+          if (gameState.trapCrossfadeDone) {
+            return "Tiens on dirait une trappe en dessous";
           }
-        ]
+          return "Il semble que les planches bougent sous le tapis…";
+        },
+        getTrapErrorText: () => {
+          if (!gameState.trapUnlockAttemptFailed) return "";
+          return "Impossible de déverrouiller le cadenas pour l'instant : la tentative a échoué !";
+        },
+        getButtons: () => {
+          if (!gameState.trapCrossfadeDone) return [];
+          const btns = [
+            {
+              label: "🔒 Essayer de déverrouiller le cadenas",
+              action: () => {
+                gameState.trapUnlockAttemptFailed = true;
+                renderScene({ preserveCrossfade: true });
+              }
+            }
+          ];
+          if (gameState.trapUnlockAttemptFailed) {
+            btns.push({
+              label: "🔍 LÉA : Attendez, j’ai trouvé quelque chose !",
+              action: () => {
+                gameState.leaTrapClueFound = true;
+                openVisualModal(
+                  'images/trappe.jpg',
+                  '🔍 LÉA : Attendez, j’ai trouvé quelque chose !',
+                  "Léa examine de près la trappe et le cadenas au sol : un détail attire son attention juste sous la trappe."
+                );
+              }
+            });
+          }
+          return btns;
+        }
       },
 
       gare_telepherique: {
@@ -2478,6 +2624,7 @@
     function goToScene(sceneKey) {
       clearYetiButtonTimer();
       clearGrotteWordsTimer();
+      clearTrapCrossfadeTimer();
       gameState.currentScene = sceneKey;
       if (sceneKey === 'auberge_mauvaise_porte') {
         gameState.yetiDoorClosingArmed = false;
@@ -2485,7 +2632,34 @@
       if (sceneKey === 'video_grotte_yetis') {
         gameState.grotteSecretWordArmed = false;
       }
+      if (sceneKey === 'accueil_refuge') {
+        gameState.refugeCarpetInspected = false;
+        gameState.refugeCarpetCloseup = false;
+      }
+      if (sceneKey === 'tapis_trappe_refuge') {
+        gameState.trapCrossfadeDone = false;
+        gameState.trapUnlockAttemptFailed = false;
+        gameState.leaTrapClueFound = false;
+      }
       const nextScene = scenes[sceneKey];
+
+      if (nextScene && nextScene.type === 'crossfade') {
+        trapCrossfadeTimerId = setTimeout(() => {
+          trapCrossfadeTimerId = null;
+          if (gameState.currentScene === sceneKey) {
+            const topImg = document.getElementById('trapFadeTopImg');
+            if (topImg) {
+              topImg.classList.add('visible');
+            }
+            setTimeout(() => {
+              if (gameState.currentScene === sceneKey) {
+                gameState.trapCrossfadeDone = true;
+                renderScene({ preserveCrossfade: true });
+              }
+            }, 900);
+          }
+        }, 1200);
+      }
 
       if (nextScene && nextScene.delayedButtonMs) {
         gameState.yetiButtonVisible = false;
@@ -2538,6 +2712,7 @@
       const mediaWrapper = document.getElementById('mediaWrapper');
       const sceneText = document.getElementById('sceneText');
       const chestClueEl = document.getElementById('chestClueBanner');
+      const trapErrorEl = document.getElementById('trapErrorBanner');
 
       const existingVideo = mediaWrapper.querySelector('video');
       const canReuseVideo =
@@ -2547,7 +2722,13 @@
         activeVideoKey === gameState.currentScene &&
         activeVideoSrc === scene.src;
 
-      if (!canReuseVideo) {
+      const existingCrossfade = mediaWrapper.querySelector('.crossfade-stage');
+      const canReuseCrossfade =
+        Boolean(options.preserveCrossfade) &&
+        scene.type === 'crossfade' &&
+        existingCrossfade;
+
+      if (!canReuseVideo && !canReuseCrossfade) {
         mediaWrapper.innerHTML = `
           <div id="top-hover-clue-banner">
             <div id="top-hover-clue-title"></div>
@@ -2557,7 +2738,24 @@
         activeVideoKey = null;
         activeVideoSrc = null;
 
-        if (scene.type === 'visual_riddle') {
+        if (scene.type === 'crossfade') {
+          const cfStage = document.createElement('div');
+          cfStage.className = 'crossfade-stage';
+
+          const baseImg = document.createElement('img');
+          baseImg.src = scene.baseSrc;
+          baseImg.alt = scene.altBase || 'Tapis soulevé dans le refuge';
+
+          const topImg = document.createElement('img');
+          topImg.id = 'trapFadeTopImg';
+          topImg.className = 'fade-top' + (gameState.trapCrossfadeDone ? ' visible' : '');
+          topImg.src = scene.fadeSrc;
+          topImg.alt = scene.altFade || 'Trappe découverte sous le tapis';
+
+          cfStage.appendChild(baseImg);
+          cfStage.appendChild(topImg);
+          mediaWrapper.appendChild(cfStage);
+        } else if (scene.type === 'visual_riddle') {
           const stage = document.createElement('div');
           stage.className = 'visual-riddle-stage';
 
@@ -2791,12 +2989,18 @@
         if (Array.isArray(scene.clueLoupes)) {
           scene.clueLoupes.forEach((loupeCfg) => {
             const loupeBtn = document.createElement('button');
-            loupeBtn.className = 'hotspot-loupe';
+            loupeBtn.type = 'button';
+            loupeBtn.className = 'hotspot-loupe' + (loupeCfg.priority ? ' loupe-priority' : '');
             loupeBtn.style.left = loupeCfg.left;
             loupeBtn.style.top = loupeCfg.top;
             loupeBtn.title = loupeCfg.title;
             loupeBtn.innerHTML = '🔍';
-            loupeBtn.onclick = () => openVisualModal(loupeCfg.img, loupeCfg.title, loupeCfg.desc);
+            loupeBtn.onclick = () => {
+              if (typeof loupeCfg.onOpen === 'function') {
+                loupeCfg.onOpen();
+              }
+              openVisualModal(loupeCfg.img, loupeCfg.title, loupeCfg.desc);
+            };
             mediaWrapper.appendChild(loupeBtn);
           });
         }
@@ -2839,6 +3043,17 @@
         } else {
           chestClueEl.style.display = 'none';
           chestClueEl.textContent = '';
+        }
+      }
+
+      if (trapErrorEl) {
+        const errMessage = typeof scene.getTrapErrorText === 'function' ? scene.getTrapErrorText() : "";
+        if (errMessage) {
+          trapErrorEl.style.display = 'block';
+          trapErrorEl.textContent = errMessage;
+        } else {
+          trapErrorEl.style.display = 'none';
+          trapErrorEl.textContent = '';
         }
       }
 
@@ -3338,6 +3553,9 @@
         if (zoneId === 'gare_telepherique') {
           return gameState.batteryInstalled ? 'validated' : 'accessible';
         }
+        if (zoneId === 'refuge_altitude') {
+          return gameState.batteryInstalled ? 'accessible' : 'blocked';
+        }
         return 'blocked';
       }
 
@@ -3488,6 +3706,7 @@
     function resetGame() {
       clearYetiButtonTimer();
       clearGrotteWordsTimer();
+      clearTrapCrossfadeTimer();
       activeVideoKey = null;
       activeVideoSrc = null;
       gameState.currentScene = 'bureau';
@@ -3519,6 +3738,11 @@
       gameState.chestLockDiscovered = false;
       gameState.chestOpened = false;
       gameState.batteryInstalled = false;
+      gameState.refugeCarpetInspected = false;
+      gameState.refugeCarpetCloseup = false;
+      gameState.trapCrossfadeDone = false;
+      gameState.trapUnlockAttemptFailed = false;
+      gameState.leaTrapClueFound = false;
       gameState.yetiButtonVisible = true;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
