@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 35</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 36</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -209,14 +209,13 @@
       border-radius: 12px;
       height: 92px;
       padding: 8px 12px;
-      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       background: rgba(11, 25, 44, 0.85);
       border: 2px solid rgba(255, 255, 255, 0.35);
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
     }
 
     .riddle-choice-card img {
@@ -226,17 +225,6 @@
       border-radius: 8px;
       display: block;
       flex-shrink: 0;
-    }
-
-    .riddle-choice-card:hover {
-      transform: translateY(-2px);
-      border-color: #ffffff;
-    }
-
-    .riddle-choice-card.selected {
-      border: 3px solid var(--accent-gold);
-      box-shadow: 0 0 18px rgba(245, 176, 65, 0.8);
-      transform: translateY(-2px);
     }
 
     .choice-letter-badge {
@@ -1070,7 +1058,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 35)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 36)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1218,6 +1206,8 @@
     const ALPHABET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
     const TARGET_CAVE_WORD = "SAPIN";
     const PRISONERS_BARS_IMAGE = "images/grotteprison.jpeg";
+    const CHEST_HANDS_BATTERY_PRIMARY = "images/coffre_mains_batterie.jpg";
+    const CHEST_HANDS_BATTERY_FALLBACK = "images/coffre_batterie.jpg";
 
     const RIDDLE_IMAGES = {
       pereNoel: "images/pere_noel.jpeg",
@@ -1329,8 +1319,6 @@
       grotteWordsVisible: false,
       grotteSecretWordArmed: false,
       yetiDoorClosingArmed: false,
-      selectedVisualChoice: null,
-      visualRiddleMessage: "",
       alphaLockIndices: [0, 0, 0, 0, 0],
       alphaLockMessage: "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.",
       staffFreed: false,
@@ -2137,8 +2125,8 @@
           {
             label: "🧩 Résoudre une énigme pour les délivrer",
             action: () => {
-              gameState.selectedVisualChoice = null;
-              gameState.visualRiddleMessage = "";
+              gameState.alphaLockIndices = [0, 0, 0, 0, 0];
+              gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
               goToScene('enigme_visuelle_4_cases');
             }
           }
@@ -2147,22 +2135,14 @@
 
       enigme_visuelle_4_cases: {
         type: 'visual_riddle',
-        text: "Défi visuel à 4 cases : observez les cases 1, 2 et 4, puis sélectionnez A, B ou C pour compléter la case n° 3.",
+        text: "Défi visuel à 4 cases : observez les cases 1, 2 et 4, puis résolvez l'énigme pour libérer les prisonniers.",
         getButtons: () => [
           {
-            label: "🔓 Essayer de libérer les prisonniers",
+            label: "🧩 Résoudre l’énigme pour libérer les prisonniers",
             action: () => {
-              if (gameState.selectedVisualChoice === 'B') {
-                gameState.visualRiddleMessage = "";
-                gameState.alphaLockIndices = [0, 0, 0, 0, 0];
-                gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
-                goToScene('cadenas_prisonniers_sapin');
-              } else {
-                gameState.visualRiddleMessage = gameState.selectedVisualChoice
-                  ? `Choix ${gameState.selectedVisualChoice} incorrect.`
-                  : "Sélectionnez A, B ou C.";
-                renderScene();
-              }
+              gameState.alphaLockIndices = [0, 0, 0, 0, 0];
+              gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
+              goToScene('cadenas_prisonniers_sapin');
             }
           }
         ]
@@ -2204,10 +2184,6 @@
               gameState.chestLockDiscovered = false;
               goToScene('sortie_grotte');
             }
-          },
-          {
-            label: "🗺️ Ouvrir la carte interactive",
-            action: () => openMapModal()
           }
         ]
       },
@@ -2251,7 +2227,8 @@
 
       coffre_batterie: {
         type: 'image',
-        src: 'images/coffre_batterie.jpg',
+        src: CHEST_HANDS_BATTERY_PRIMARY,
+        fallbackSrc: CHEST_HANDS_BATTERY_FALLBACK,
         alt: 'Coffre ouvert contenant une batterie entourée des mains des personnages',
         mapZoneId: 'auberge_sapin',
         text: "Le coffre s'ouvre et dévoile une batterie ! Elle ressemble étrangement à celle qui manquait à l'emplacement prévu dans la gare du téléphérique.",
@@ -2289,8 +2266,21 @@
       video_telepherique: {
         type: 'video',
         src: 'videos/telepherique.mp4',
+        loopVideo: false,
         mapZoneId: 'gare_telepherique',
         text: "L'ensemble des aventuriers profitent du paysage sur le village enneigé et se rendent au refuge d'altitude.",
+        onVideoEnded: () => {
+          goToScene('accueil_refuge');
+        },
+        getButtons: () => []
+      },
+
+      accueil_refuge: {
+        type: 'image',
+        src: 'images/accueilrefuge.jpg',
+        alt: 'Accueil au refuge d’altitude',
+        mapZoneId: 'refuge_altitude',
+        text: "Les aventuriers arrivent au refuge d'altitude après la traversée en téléphérique.",
         getButtons: () => [
           {
             label: "🗺️ Ouvrir la carte interactive",
@@ -2423,12 +2413,6 @@
         }
       }
     };
-
-    function selectVisualRiddleChoice(choiceLetter) {
-      gameState.selectedVisualChoice = choiceLetter;
-      gameState.visualRiddleMessage = "";
-      renderScene();
-    }
 
     function rotateAlphaWheel(colIndex, delta) {
       const len = ALPHABET_LETTERS.length;
@@ -2577,7 +2561,6 @@
           const stage = document.createElement('div');
           stage.className = 'visual-riddle-stage';
 
-          const sel = gameState.selectedVisualChoice;
           stage.innerHTML = `
             <div class="riddle-four-grid">
               <div class="riddle-tile">
@@ -2599,24 +2582,20 @@
             </div>
 
             <div class="riddle-choices-row">
-              <button type="button" class="riddle-choice-card ${sel === 'A' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('A')">
+              <div class="riddle-choice-card">
                 <span class="choice-letter-badge">A</span>
                 <img src="${RIDDLE_IMAGES.boule}" alt="Boule" />
-              </button>
+              </div>
 
-              <button type="button" class="riddle-choice-card ${sel === 'B' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('B')">
+              <div class="riddle-choice-card">
                 <span class="choice-letter-badge">B</span>
                 <img src="${RIDDLE_IMAGES.sapin}" alt="Sapin" />
-              </button>
+              </div>
 
-              <button type="button" class="riddle-choice-card ${sel === 'C' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('C')">
+              <div class="riddle-choice-card">
                 <span class="choice-letter-badge">C</span>
                 <img src="${RIDDLE_IMAGES.lampe}" alt="Lampe" />
-              </button>
-            </div>
-
-            <div style="text-align:center; font-weight:700; color:#fca5a5; font-size:0.95rem; min-height:20px;">
-              ${gameState.visualRiddleMessage || ''}
+              </div>
             </div>
           `;
 
@@ -2705,7 +2684,15 @@
           }
         } else {
           const img = document.createElement('img');
-          img.src = typeof scene.getSrc === 'function' ? scene.getSrc() : scene.src;
+          const resolvedSrc = typeof scene.getSrc === 'function' ? scene.getSrc() : scene.src;
+          if (scene.fallbackSrc) {
+            img.addEventListener('error', () => {
+              if (img.dataset.fallbackApplied) return;
+              img.dataset.fallbackApplied = '1';
+              img.src = scene.fallbackSrc;
+            });
+          }
+          img.src = resolvedSrc;
           img.alt = scene.alt || 'Visuel Mission Noël';
           mediaWrapper.appendChild(img);
         }
@@ -3526,8 +3513,6 @@
       gameState.grotteWordsVisible = true;
       gameState.grotteSecretWordArmed = false;
       gameState.yetiDoorClosingArmed = false;
-      gameState.selectedVisualChoice = null;
-      gameState.visualRiddleMessage = "";
       gameState.alphaLockIndices = [0, 0, 0, 0, 0];
       gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
       gameState.staffFreed = false;
