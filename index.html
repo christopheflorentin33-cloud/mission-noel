@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 41</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 43</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -287,7 +287,7 @@
 
     .fairground-padlock-panel {
       position: relative;
-      z-index: 5;
+      z-index: 15;
       background: rgba(11, 25, 44, 0.94);
       border: 3px solid var(--accent-gold);
       border-radius: 16px;
@@ -1098,7 +1098,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 41)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 43)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1375,6 +1375,7 @@
       trapCrossfadeDone: false,
       trapUnlockAttemptFailed: false,
       leaTrapClueFound: false,
+      refugeCodeUnlockedPhase: false,
       openTrapCrossfadeDone: false,
       openTrapButtonVisible: false,
       yetiButtonVisible: false,
@@ -2034,6 +2035,27 @@
         src: 'images/skidenoel.jpg',
         alt: 'Tableau Ski de Noël et lutins',
         mapZoneId: 'embarcadere_gele',
+        hoverLoupes: [
+          {
+            left: '25.0%',
+            top: '55.0%',
+            priority: true,
+            title: '🎿 Lutins skieurs sur la piste',
+            text: "Plusieurs lutins dévalent les pentes enneigées à ski en portant des bonnets et tenues de Noël."
+          },
+          {
+            left: '52.0%',
+            top: '48.0%',
+            title: '🎄 Sapins et décors enneigés',
+            text: "Le décor mêle sapins couverts de neige, guirlandes et reliefs hivernaux."
+          },
+          {
+            left: '76.0%',
+            top: '60.0%',
+            title: '🛷 Trajectoire et glisse',
+            text: "Observez les virages, les skis et les détails de la piste pour les mémoriser."
+          }
+        ],
         text: "Le courant entraîne les barques au cœur du tableau Ski de Noël, entre pistes enneigées, lutins et décorations festives.",
         getButtons: () => [
           {
@@ -2048,6 +2070,27 @@
         src: 'images/tableau_lune.jpg',
         alt: 'Tableau de la Lune enneigée de Noël',
         mapZoneId: 'embarcadere_gele',
+        hoverLoupes: [
+          {
+            left: '35.0%',
+            top: '34.0%',
+            priority: true,
+            title: '🌙 La lune enneigée',
+            text: "Une grande lune enneigée brille dans le ciel nocturne au-dessus du paysage féerique."
+          },
+          {
+            left: '64.0%',
+            top: '28.0%',
+            title: '✨ Étoiles et voûte céleste',
+            text: "De nombreuses étoiles illuminent le ciel et se reflètent sur les reliefs blancs."
+          },
+          {
+            left: '50.0%',
+            top: '68.0%',
+            title: '❄️ Paysage lunaire de Noël',
+            text: "Repérez les formes, les lueurs et les éléments présents sur la lune enneigée."
+          }
+        ],
         text: "Un monde fantastique astral lunaire avec des millions d'étoiles sur la lune enneigée de Noël fait voyager les aventuriers toujours au fil de l'eau, dans une pure féerie avec des étoiles plein les yeux.",
         getButtons: () => [
           {
@@ -2433,6 +2476,7 @@
                 gameState.refugeLockMessage = "Faites défiler les chiffres de 0 à 9 sur chaque molette puis essayez de déverrouiller le cadenas du refuge.";
                 gameState.trapUnlockAttemptFailed = false;
                 gameState.leaTrapClueFound = false;
+                gameState.refugeCodeUnlockedPhase = false;
                 goToScene('cadenas_refuge');
               }
             }
@@ -2449,14 +2493,25 @@
           return "Le cadenas ne s'ouvre pas : essai infructueux, mauvais code.";
         },
         getButtons: () => {
-          const btns = [
+          if (gameState.trapUnlockAttemptFailed) {
+            return [
+              {
+                label: "🔍 LÉA : Attendez, j’ai trouvé quelque chose !",
+                action: () => {
+                  gameState.leaTrapClueFound = true;
+                  goToScene('lea_livre_refuge');
+                }
+              }
+            ];
+          }
+          return [
             {
               label: "🔐 Essayer de déverrouiller le cadenas du refuge",
               action: () => {
                 const enteredCode = gameState.refugeLockIndices
                   .map((idx) => REFUGE_DIGITS[idx])
                   .join('');
-                if (enteredCode === TARGET_REFUGE_CODE) {
+                if (gameState.refugeCodeUnlockedPhase && enteredCode === TARGET_REFUGE_CODE) {
                   gameState.trapUnlockAttemptFailed = false;
                   goToScene('trappe_ouverte_refuge');
                 } else {
@@ -2467,17 +2522,31 @@
               }
             }
           ];
-          if (gameState.trapUnlockAttemptFailed) {
-            btns.push({
-              label: "🔍 LÉA : Attendez, j’ai trouvé quelque chose !",
-              action: () => {
-                gameState.leaTrapClueFound = true;
-                goToScene('observation_jumelles_lison');
-              }
-            });
-          }
-          return btns;
         }
+      },
+
+      lea_livre_refuge: {
+        type: 'image',
+        src: 'images/lealivre.jpg',
+        alt: 'Léa examine un livre ouvert dans le refuge',
+        mapZoneId: 'refuge_altitude',
+        clueLoupes: [
+          {
+            left: '52.0%',
+            top: '56.0%',
+            priority: true,
+            title: '📖 Loupe sur le livre de Léa',
+            img: 'images/lealivre.jpg',
+            desc: "LÉA : « J'ai l'impression que dans ce livre, on a une partie de la réponse. Regardez, sur les montagnes, il y a d'apparentes formes qui ont l'air de représenter des chiffres. C'est bizarre. Est-ce que ça serait pas la solution à notre problème ? Il suffirait par exemple d'utiliser nos jumelles et de regarder à travers les grandes fenêtres, voir si on peut pas trouver un code. »"
+          }
+        ],
+        text: "LÉA : « J'ai l'impression que dans ce livre, on a une partie de la réponse. Regardez, sur les montagnes, il y a d'apparentes formes qui ont l'air de représenter des chiffres. C'est bizarre. Est-ce que ça serait pas la solution à notre problème ? Il suffirait par exemple d'utiliser nos jumelles et de regarder à travers les grandes fenêtres, voir si on peut pas trouver un code. »",
+        getButtons: () => [
+          {
+            label: "🔭 Demander à Lison de vérifier s'il n'y a pas des codes à travers la fenêtre",
+            action: () => goToScene('observation_jumelles_lison')
+          }
+        ]
       },
 
       observation_jumelles_lison: {
@@ -2504,8 +2573,9 @@
             label: "🔒 Revenir au cadenas de la trappe",
             action: () => {
               gameState.refugeLockIndices = [0, 0, 0, 0];
-              gameState.refugeLockMessage = "Insérez la bonne combinaison sur les 4 molettes puis déverrouillez le cadenas du refuge.";
+              gameState.refugeLockMessage = "Insérez la bonne combinaison (9, 7, 3, 4) sur les 4 molettes puis déverrouillez le cadenas du refuge.";
               gameState.trapUnlockAttemptFailed = false;
+              gameState.refugeCodeUnlockedPhase = true;
               goToScene('cadenas_refuge');
             }
           }
@@ -2690,7 +2760,9 @@
       const len = REFUGE_DIGITS.length;
       gameState.refugeLockIndices[colIndex] = (gameState.refugeLockIndices[colIndex] + delta + len) % len;
       if (!gameState.trapUnlockAttemptFailed) {
-        gameState.refugeLockMessage = "Faites défiler les chiffres de 0 à 9 sur chaque molette puis essayez de déverrouiller le cadenas du refuge.";
+        gameState.refugeLockMessage = gameState.refugeCodeUnlockedPhase
+          ? "Insérez la bonne combinaison (9, 7, 3, 4) sur les 4 molettes puis déverrouillez le cadenas du refuge."
+          : "Faites défiler les chiffres de 0 à 9 sur chaque molette puis essayez de déverrouiller le cadenas du refuge.";
       }
       renderScene({ preserveRefugeLock: true });
     }
@@ -2769,6 +2841,7 @@
         gameState.trapCrossfadeDone = false;
         gameState.trapUnlockAttemptFailed = false;
         gameState.leaTrapClueFound = false;
+        gameState.refugeCodeUnlockedPhase = false;
       }
       if (sceneKey === 'cadenas_refuge') {
         gameState.trapUnlockAttemptFailed = false;
@@ -3948,6 +4021,7 @@
       gameState.trapCrossfadeDone = false;
       gameState.trapUnlockAttemptFailed = false;
       gameState.leaTrapClueFound = false;
+      gameState.refugeCodeUnlockedPhase = false;
       gameState.openTrapCrossfadeDone = false;
       gameState.openTrapButtonVisible = false;
       gameState.yetiButtonVisible = true;
