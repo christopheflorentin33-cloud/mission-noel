@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 39</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 40</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1098,7 +1098,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 39)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 40)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1247,6 +1247,7 @@
     const ALPHABET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
     const REFUGE_DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
     const TARGET_CAVE_WORD = "SAPIN";
+    const TARGET_REFUGE_CODE = "9734";
     const PRISONERS_BARS_IMAGE = "images/grotteprison.jpeg";
     const CHEST_HANDS_BATTERY_PRIMARY = "images/coffre_mains_batterie.jpg";
     const CHEST_HANDS_BATTERY_FALLBACK = "images/coffre_batterie.jpg";
@@ -1374,6 +1375,8 @@
       trapCrossfadeDone: false,
       trapUnlockAttemptFailed: false,
       leaTrapClueFound: false,
+      openTrapCrossfadeDone: false,
+      openTrapButtonVisible: false,
       yetiButtonVisible: false,
 
       currentSpinPlayer: null,
@@ -1390,6 +1393,9 @@
     let grotteWordsTimerId = null;
     let trapCrossfadeTimerId = null;
     let trapCrossfadeFinishTimerId = null;
+    let openTrapFadeTimerId = null;
+    let openTrapFadeFinishTimerId = null;
+    let openTrapButtonTimerId = null;
     let activeVideoKey = null;
     let activeVideoSrc = null;
     const avatarImages = {};
@@ -1416,6 +1422,21 @@
       if (trapCrossfadeFinishTimerId !== null) {
         clearTimeout(trapCrossfadeFinishTimerId);
         trapCrossfadeFinishTimerId = null;
+      }
+    }
+
+    function clearOpenTrapTimers() {
+      if (openTrapFadeTimerId !== null) {
+        clearTimeout(openTrapFadeTimerId);
+        openTrapFadeTimerId = null;
+      }
+      if (openTrapFadeFinishTimerId !== null) {
+        clearTimeout(openTrapFadeFinishTimerId);
+        openTrapFadeFinishTimerId = null;
+      }
+      if (openTrapButtonTimerId !== null) {
+        clearTimeout(openTrapButtonTimerId);
+        openTrapButtonTimerId = null;
       }
     }
 
@@ -2422,7 +2443,7 @@
       cadenas_refuge: {
         type: 'refuge_padlock',
         bgSrc: 'images/trappe.jpg',
-        text: "Faites défiler les chiffres de 0 à 9 sur chaque molette à l'aide des flèches ▲ et ▼ pour essayer de déverrouiller le cadenas du refuge.",
+        text: "Faites défiler les chiffres de 0 à 9 sur chaque molette à l'aide des flèches ▲ et ▼ pour déverrouiller le cadenas du refuge.",
         getTrapErrorText: () => {
           if (!gameState.trapUnlockAttemptFailed) return "";
           return "Le cadenas ne s'ouvre pas : essai infructueux, mauvais code.";
@@ -2432,9 +2453,17 @@
             {
               label: "🔐 Essayer de déverrouiller le cadenas du refuge",
               action: () => {
-                gameState.trapUnlockAttemptFailed = true;
-                gameState.refugeLockMessage = "Le cadenas ne s'ouvre pas : essai infructueux, mauvais code.";
-                renderScene({ preserveRefugeLock: true });
+                const enteredCode = gameState.refugeLockIndices
+                  .map((idx) => REFUGE_DIGITS[idx])
+                  .join('');
+                if (enteredCode === TARGET_REFUGE_CODE) {
+                  gameState.trapUnlockAttemptFailed = false;
+                  goToScene('trappe_ouverte_refuge');
+                } else {
+                  gameState.trapUnlockAttemptFailed = true;
+                  gameState.refugeLockMessage = "Le cadenas ne s'ouvre pas : essai infructueux, mauvais code.";
+                  renderScene({ preserveRefugeLock: true });
+                }
               }
             }
           ];
@@ -2443,16 +2472,80 @@
               label: "🔍 LÉA : Attendez, j’ai trouvé quelque chose !",
               action: () => {
                 gameState.leaTrapClueFound = true;
-                openVisualModal(
-                  'images/trappe.jpg',
-                  '🔍 LÉA : Attendez, j’ai trouvé quelque chose !',
-                  "Léa vient de repérer un indice à proximité de la trappe après l'essai infructueux sur le cadenas du refuge."
-                );
+                goToScene('observation_jumelles_lison');
               }
             });
           }
           return btns;
         }
+      },
+
+      observation_jumelles_lison: {
+        type: 'image',
+        src: 'images/jumelles.jpg',
+        alt: 'Lison sur une chaise observant par les grandes fenêtres avec ses jumelles',
+        mapZoneId: 'refuge_altitude',
+        text: "Lison est montée sur une chaise et observe les grandes fenêtres du refuge avec ses jumelles.",
+        getButtons: () => [
+          {
+            label: "🔭 Voir l’observation de Lison",
+            action: () => goToScene('video_jumelles_lison')
+          }
+        ]
+      },
+
+      video_jumelles_lison: {
+        type: 'video',
+        src: 'videos/jumelles.mp4',
+        mapZoneId: 'refuge_altitude',
+        text: "Observation à travers les jumelles de Lison.",
+        getButtons: () => [
+          {
+            label: "🔒 Revenir au cadenas de la trappe",
+            action: () => {
+              gameState.refugeLockIndices = [0, 0, 0, 0];
+              gameState.refugeLockMessage = "Insérez la bonne combinaison sur les 4 molettes puis déverrouillez le cadenas du refuge.";
+              gameState.trapUnlockAttemptFailed = false;
+              goToScene('cadenas_refuge');
+            }
+          }
+        ]
+      },
+
+      trappe_ouverte_refuge: {
+        type: 'crossfade',
+        baseSrc: 'images/trappe.jpg',
+        fadeSrc: 'images/trappeouverte.jpg',
+        altBase: 'Trappe verrouillée avant ouverture',
+        altFade: 'Trappe ouverte dans le refuge',
+        mapZoneId: 'refuge_altitude',
+        text: "Le cadenas du refuge s'ouvre et la trappe se soulève !",
+        getButtons: () => {
+          if (!gameState.openTrapButtonVisible) return [];
+          return [
+            {
+              label: "⬇️ Descendre dans la trappe",
+              action: () => goToScene('hyperloop_station')
+            }
+          ];
+        }
+      },
+
+      hyperloop_station: {
+        type: 'image',
+        src: 'images/hyperloop.jpg',
+        alt: 'Station souterraine avec le train Hyperloop',
+        mapZoneId: 'refuge_altitude',
+        text: "Sous la trappe se cache l'accès au train Hyperloop.",
+        getButtons: () => [
+          {
+            label: "🚄 Prendre le train Hyperloop",
+            action: () => {
+              sceneText.textContent = "Embarquement à bord du train Hyperloop en cours !";
+              renderActionsGrid(scenes.hyperloop_station);
+            }
+          }
+        ]
       },
 
       gare_telepherique: {
@@ -2654,6 +2747,7 @@
       clearYetiButtonTimer();
       clearGrotteWordsTimer();
       clearTrapCrossfadeTimer();
+      clearOpenTrapTimers();
       gameState.currentScene = sceneKey;
       if (sceneKey === 'auberge_mauvaise_porte') {
         gameState.yetiDoorClosingArmed = false;
@@ -2674,9 +2768,13 @@
         gameState.trapUnlockAttemptFailed = false;
         gameState.leaTrapClueFound = false;
       }
+      if (sceneKey === 'trappe_ouverte_refuge') {
+        gameState.openTrapCrossfadeDone = false;
+        gameState.openTrapButtonVisible = false;
+      }
       const nextScene = scenes[sceneKey];
 
-      if (nextScene && nextScene.type === 'crossfade') {
+      if (nextScene && sceneKey === 'tapis_trappe_refuge') {
         trapCrossfadeTimerId = setTimeout(() => {
           trapCrossfadeTimerId = null;
           if (gameState.currentScene === sceneKey) {
@@ -2693,6 +2791,32 @@
             }, 3500);
           }
         }, 400);
+      }
+
+      if (nextScene && sceneKey === 'trappe_ouverte_refuge') {
+        openTrapFadeTimerId = setTimeout(() => {
+          openTrapFadeTimerId = null;
+          if (gameState.currentScene === sceneKey) {
+            const topImg = document.getElementById('trapFadeTopImg');
+            if (topImg) {
+              topImg.classList.add('visible');
+            }
+            openTrapFadeFinishTimerId = setTimeout(() => {
+              openTrapFadeFinishTimerId = null;
+              if (gameState.currentScene === sceneKey) {
+                gameState.openTrapCrossfadeDone = true;
+                renderScene({ preserveCrossfade: true });
+                openTrapButtonTimerId = setTimeout(() => {
+                  openTrapButtonTimerId = null;
+                  if (gameState.currentScene === sceneKey) {
+                    gameState.openTrapButtonVisible = true;
+                    renderActionsGrid(nextScene);
+                  }
+                }, 2000);
+              }
+            }, 3500);
+          }
+        }, 300);
       }
 
       if (nextScene && nextScene.delayedButtonMs) {
@@ -2786,9 +2910,13 @@
           baseImg.src = scene.baseSrc;
           baseImg.alt = scene.altBase || 'Tapis soulevé dans le refuge';
 
+          const isTopVisible = gameState.currentScene === 'trappe_ouverte_refuge'
+            ? gameState.openTrapCrossfadeDone
+            : gameState.trapCrossfadeDone;
+
           const topImg = document.createElement('img');
           topImg.id = 'trapFadeTopImg';
-          topImg.className = 'fade-top' + (gameState.trapCrossfadeDone ? ' visible' : '');
+          topImg.className = 'fade-top' + (isTopVisible ? ' visible' : '');
           topImg.src = scene.fadeSrc;
           topImg.alt = scene.altFade || 'Trappe découverte sous le tapis';
 
@@ -3774,6 +3902,7 @@
       clearYetiButtonTimer();
       clearGrotteWordsTimer();
       clearTrapCrossfadeTimer();
+      clearOpenTrapTimers();
       activeVideoKey = null;
       activeVideoSrc = null;
       gameState.currentScene = 'bureau';
@@ -3812,6 +3941,8 @@
       gameState.trapCrossfadeDone = false;
       gameState.trapUnlockAttemptFailed = false;
       gameState.leaTrapClueFound = false;
+      gameState.openTrapCrossfadeDone = false;
+      gameState.openTrapButtonVisible = false;
       gameState.yetiButtonVisible = true;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
