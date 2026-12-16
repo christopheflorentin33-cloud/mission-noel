@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 38</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 39</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -134,7 +134,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity 1.35s ease;
+      transition: opacity 3.5s ease-in-out;
     }
 
     .crossfade-stage img.fade-top {
@@ -400,6 +400,10 @@
       animation: pulseLoupe 1.8s infinite;
       z-index: 10;
       transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .hotspot-loupe.loupe-hover-only {
+      cursor: default;
     }
 
     .hotspot-loupe.loupe-priority {
@@ -1094,7 +1098,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 38)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 39)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1241,6 +1245,7 @@
     const GROTTE_PROTECTION_WORDS = ["galaxie", "paillette", "etoile", "magie"];
     const GROTTE_SECRET_WORD = "etoile";
     const ALPHABET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    const REFUGE_DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
     const TARGET_CAVE_WORD = "SAPIN";
     const PRISONERS_BARS_IMAGE = "images/grotteprison.jpeg";
     const CHEST_HANDS_BATTERY_PRIMARY = "images/coffre_mains_batterie.jpg";
@@ -1358,6 +1363,8 @@
       yetiDoorClosingArmed: false,
       alphaLockIndices: [0, 0, 0, 0, 0],
       alphaLockMessage: "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.",
+      refugeLockIndices: [0, 0, 0, 0],
+      refugeLockMessage: "Faites défiler les chiffres de 0 à 9 sur chaque molette puis essayez de déverrouiller le cadenas du refuge.",
       staffFreed: false,
       chestLockDiscovered: false,
       chestOpened: false,
@@ -1382,6 +1389,7 @@
     let yetiButtonTimerId = null;
     let grotteWordsTimerId = null;
     let trapCrossfadeTimerId = null;
+    let trapCrossfadeFinishTimerId = null;
     let activeVideoKey = null;
     let activeVideoSrc = null;
     const avatarImages = {};
@@ -1404,6 +1412,10 @@
       if (trapCrossfadeTimerId !== null) {
         clearTimeout(trapCrossfadeTimerId);
         trapCrossfadeTimerId = null;
+      }
+      if (trapCrossfadeFinishTimerId !== null) {
+        clearTimeout(trapCrossfadeFinishTimerId);
+        trapCrossfadeFinishTimerId = null;
       }
     }
 
@@ -2330,63 +2342,50 @@
         src: 'images/accueilrefuge.jpg',
         alt: 'Accueil au refuge d’altitude',
         mapZoneId: 'refuge_altitude',
-        clueLoupes: [
+        hoverLoupes: [
           {
             left: '84.5%',
             top: '50.0%',
             priority: true,
             title: '🏔️ Panorama sur les montagnes',
-            img: 'images/accueilrefuge.jpg',
-            desc: "Depuis les grandes fenêtres du refuge, la vue s'ouvre sur un panorama exceptionnel sur les montagnes enneigées et les sapins d'altitude."
+            text: "Les fenêtres offrent un panorama exceptionnel sur les montagnes enneigées et le massif autour du refuge."
           },
           {
             left: '64.0%',
             top: '91.0%',
             title: '🧶 Tapis épais au sol',
-            img: 'images/accueilrefuge.jpg',
-            desc: "Au sol, un tapis épais recouvre le plancher : de légers grincements de bois se font entendre lorsque l'on marche dessus.",
-            onOpen: () => {
-              gameState.refugeCarpetInspected = true;
-              renderScene();
+            text: "Au sol, un tapis épais recouvre le plancher avec des grincements de bois lorsque l'on marche dessus.",
+            onHover: () => {
+              if (!gameState.refugeCarpetInspected) {
+                gameState.refugeCarpetInspected = true;
+                renderActionsGrid(scenes.accueil_refuge);
+              }
             }
           },
           {
             left: '55.5%',
             top: '40.5%',
             title: '🍲 La cuisine du refuge — Recette au potiron',
-            img: 'images/accueilrefuge.jpg',
-            desc: "Dans la cuisine du refuge, les casseroles et chaudrons rappellent la grande spécialité de la maison : une soupe et recette au potiron mijotée lentement avec des épices douces pour réchauffer les randonneurs après l'effort."
+            text: "La cuisine prépare la spécialité du refuge : une recette au potiron mijotée lentement avec des épices d'hiver."
           },
           {
             left: '20.5%',
             top: '23.0%',
             title: '📸 Photos au mur — Excursion du Mont Blanc',
-            img: 'images/accueilrefuge.jpg',
-            desc: "Accrochées au mur en bois, ces photographies retracent l'excursion du Mont Blanc : l'ascension sur les crêtes glacées, les cordées dans la neige et la vue imprenable au sommet."
+            text: "Les photos au mur racontent l'excursion du Mont Blanc, l'ascension enneigée et les panoramas d'altitude."
           }
         ],
-        getText: () => {
-          if (gameState.refugeCarpetCloseup) {
-            return "Vous observez ce tapis épais de plus près : sa laine dense amortit les pas tandis que le plancher en bois émet de discrets grincements lorsque l'on marche dessus.";
-          }
-          return "Bienvenue au refuge d'altitude ! Explorez les fenêtres, le tapis au sol, la cuisine et les photos au mur à l'aide des loupes.";
-        },
+        text: "Bienvenue au refuge d'altitude ! Survolez les loupes pour découvrir les fenêtres, le tapis au sol, la cuisine et les photos au mur.",
         getButtons: () => {
-          const btns = [];
-          if (gameState.refugeCarpetInspected) {
-            btns.push({
-              label: "🧶 Observer ce tapis de plus prêt",
-              action: () => {
-                gameState.refugeCarpetCloseup = true;
-                goToScene('tapis_trappe_refuge');
-              }
-            });
+          if (!gameState.refugeCarpetInspected) {
+            return [];
           }
-          btns.push({
-            label: "🗺️ Ouvrir la carte interactive",
-            action: () => openMapModal()
-          });
-          return btns;
+          return [
+            {
+              label: "🧶 Observer ce tapis de plus prêt",
+              action: () => goToScene('tapis_trappe_refuge')
+            }
+          ];
         }
       },
 
@@ -2403,18 +2402,39 @@
           }
           return "Il semble que les planches bougent sous le tapis…";
         },
-        getTrapErrorText: () => {
-          if (!gameState.trapUnlockAttemptFailed) return "";
-          return "Impossible de déverrouiller le cadenas pour l'instant : la tentative a échoué !";
-        },
         getButtons: () => {
           if (!gameState.trapCrossfadeDone) return [];
-          const btns = [
+          return [
             {
               label: "🔒 Essayer de déverrouiller le cadenas",
               action: () => {
+                gameState.refugeLockIndices = [0, 0, 0, 0];
+                gameState.refugeLockMessage = "Faites défiler les chiffres de 0 à 9 sur chaque molette puis essayez de déverrouiller le cadenas du refuge.";
+                gameState.trapUnlockAttemptFailed = false;
+                gameState.leaTrapClueFound = false;
+                goToScene('cadenas_refuge');
+              }
+            }
+          ];
+        }
+      },
+
+      cadenas_refuge: {
+        type: 'refuge_padlock',
+        bgSrc: 'images/trappe.jpg',
+        text: "Faites défiler les chiffres de 0 à 9 sur chaque molette à l'aide des flèches ▲ et ▼ pour essayer de déverrouiller le cadenas du refuge.",
+        getTrapErrorText: () => {
+          if (!gameState.trapUnlockAttemptFailed) return "";
+          return "Le cadenas ne s'ouvre pas : essai infructueux, mauvais code.";
+        },
+        getButtons: () => {
+          const btns = [
+            {
+              label: "🔐 Essayer de déverrouiller le cadenas du refuge",
+              action: () => {
                 gameState.trapUnlockAttemptFailed = true;
-                renderScene({ preserveCrossfade: true });
+                gameState.refugeLockMessage = "Le cadenas ne s'ouvre pas : essai infructueux, mauvais code.";
+                renderScene({ preserveRefugeLock: true });
               }
             }
           ];
@@ -2426,7 +2446,7 @@
                 openVisualModal(
                   'images/trappe.jpg',
                   '🔍 LÉA : Attendez, j’ai trouvé quelque chose !',
-                  "Léa examine de près la trappe et le cadenas au sol : un détail attire son attention juste sous la trappe."
+                  "Léa vient de repérer un indice à proximité de la trappe après l'essai infructueux sur le cadenas du refuge."
                 );
               }
             });
@@ -2567,6 +2587,15 @@
       renderScene();
     }
 
+    function rotateRefugeWheel(colIndex, delta) {
+      const len = REFUGE_DIGITS.length;
+      gameState.refugeLockIndices[colIndex] = (gameState.refugeLockIndices[colIndex] + delta + len) % len;
+      if (!gameState.trapUnlockAttemptFailed) {
+        gameState.refugeLockMessage = "Faites défiler les chiffres de 0 à 9 sur chaque molette puis essayez de déverrouiller le cadenas du refuge.";
+      }
+      renderScene({ preserveRefugeLock: true });
+    }
+
     function renderGrotteSecretWordsArea(scene) {
       const secretHeadingEl = document.getElementById('secretWordsHeading');
       const secretFeedbackEl = document.getElementById('secretWordsFeedback');
@@ -2641,6 +2670,10 @@
         gameState.trapUnlockAttemptFailed = false;
         gameState.leaTrapClueFound = false;
       }
+      if (sceneKey === 'cadenas_refuge') {
+        gameState.trapUnlockAttemptFailed = false;
+        gameState.leaTrapClueFound = false;
+      }
       const nextScene = scenes[sceneKey];
 
       if (nextScene && nextScene.type === 'crossfade') {
@@ -2651,14 +2684,15 @@
             if (topImg) {
               topImg.classList.add('visible');
             }
-            setTimeout(() => {
+            trapCrossfadeFinishTimerId = setTimeout(() => {
+              trapCrossfadeFinishTimerId = null;
               if (gameState.currentScene === sceneKey) {
                 gameState.trapCrossfadeDone = true;
                 renderScene({ preserveCrossfade: true });
               }
-            }, 900);
+            }, 3500);
           }
-        }, 1200);
+        }, 400);
       }
 
       if (nextScene && nextScene.delayedButtonMs) {
@@ -2728,7 +2762,13 @@
         scene.type === 'crossfade' &&
         existingCrossfade;
 
-      if (!canReuseVideo && !canReuseCrossfade) {
+      const existingRefugeLock = mediaWrapper.querySelector('.fairground-lock-stage');
+      const canReuseRefugeLock =
+        Boolean(options.preserveRefugeLock) &&
+        scene.type === 'refuge_padlock' &&
+        existingRefugeLock;
+
+      if (!canReuseVideo && !canReuseCrossfade && !canReuseRefugeLock) {
         mediaWrapper.innerHTML = `
           <div id="top-hover-clue-banner">
             <div id="top-hover-clue-title"></div>
@@ -2755,6 +2795,35 @@
           cfStage.appendChild(baseImg);
           cfStage.appendChild(topImg);
           mediaWrapper.appendChild(cfStage);
+        } else if (scene.type === 'refuge_padlock') {
+          const lockStage = document.createElement('div');
+          lockStage.className = 'fairground-lock-stage';
+
+          const wheelsHtml = gameState.refugeLockIndices
+            .map((digitIdx, colIdx) => {
+              const digit = REFUGE_DIGITS[digitIdx] || '0';
+              return `
+                <div class="alpha-wheel-col">
+                  <button type="button" class="alpha-step-btn" onclick="rotateRefugeWheel(${colIdx}, 1)">▲</button>
+                  <div class="alpha-letter-drum">${digit}</div>
+                  <button type="button" class="alpha-step-btn" onclick="rotateRefugeWheel(${colIdx}, -1)">▼</button>
+                </div>
+              `;
+            })
+            .join('');
+
+          lockStage.innerHTML = `
+            <img class="bg-prison" src="${scene.bgSrc}" alt="Trappe et cadenas du refuge" />
+            <div class="fairground-padlock-panel">
+              <div class="fairground-lock-title">🔒 CADENAS DU REFUGE — 4 CHIFFRES (0 À 9)</div>
+              <div class="alpha-lock-wheels">${wheelsHtml}</div>
+              <div style="font-weight:700; color:#fde68a; font-size:0.92rem; text-align:center;">
+                ${gameState.refugeLockMessage || ''}
+              </div>
+            </div>
+          `;
+
+          mediaWrapper.appendChild(lockStage);
         } else if (scene.type === 'visual_riddle') {
           const stage = document.createElement('div');
           stage.className = 'visual-riddle-stage';
@@ -2965,23 +3034,21 @@
           activeHoverLoupes.forEach((loupeCfg) => {
             const loupeBtn = document.createElement('button');
             loupeBtn.type = 'button';
-            loupeBtn.className = 'hotspot-loupe' + (loupeCfg.priority ? ' loupe-priority' : '');
+            loupeBtn.className = 'hotspot-loupe loupe-hover-only' + (loupeCfg.priority ? ' loupe-priority' : '');
             loupeBtn.style.left = loupeCfg.left;
             loupeBtn.style.top = loupeCfg.top;
             loupeBtn.title = loupeCfg.title;
             loupeBtn.innerHTML = '🔍';
-            loupeBtn.addEventListener('mouseenter', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
-            loupeBtn.addEventListener('mouseleave', hideTopHoverClue);
-            loupeBtn.addEventListener('focus', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
-            loupeBtn.addEventListener('blur', hideTopHoverClue);
-            loupeBtn.addEventListener('click', () => {
+            const triggerHover = () => {
               showTopHoverClue(loupeCfg.title, loupeCfg.text);
-              if (gameState.currentScene === 'chalet_bucherons' && loupeCfg.left === '6.5%') {
-                gameState.oarsLoupeClicked = true;
-                renderScene();
-                showTopHoverClue(loupeCfg.title, loupeCfg.text);
+              if (typeof loupeCfg.onHover === 'function') {
+                loupeCfg.onHover();
               }
-            });
+            };
+            loupeBtn.addEventListener('mouseenter', triggerHover);
+            loupeBtn.addEventListener('mouseleave', hideTopHoverClue);
+            loupeBtn.addEventListener('focus', triggerHover);
+            loupeBtn.addEventListener('blur', hideTopHoverClue);
             mediaWrapper.appendChild(loupeBtn);
           });
         }
@@ -3734,6 +3801,8 @@
       gameState.yetiDoorClosingArmed = false;
       gameState.alphaLockIndices = [0, 0, 0, 0, 0];
       gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
+      gameState.refugeLockIndices = [0, 0, 0, 0];
+      gameState.refugeLockMessage = "Faites défiler les chiffres de 0 à 9 sur chaque molette puis essayez de déverrouiller le cadenas du refuge.";
       gameState.staffFreed = false;
       gameState.chestLockDiscovered = false;
       gameState.chestOpened = false;
