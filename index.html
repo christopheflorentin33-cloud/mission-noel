@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 33</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 35</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1070,7 +1070,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 33)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 35)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1351,6 +1351,8 @@
 
     let yetiButtonTimerId = null;
     let grotteWordsTimerId = null;
+    let activeVideoKey = null;
+    let activeVideoSrc = null;
     const avatarImages = {};
 
     function clearYetiButtonTimer() {
@@ -1625,21 +1627,15 @@
         src: 'videos/yeti.mp4',
         loopVideo: false,
         mapZoneId: 'auberge_sapin',
-        delayedButtonMs: 2000,
+        delayedButtonMs: 3000,
         getText: () => {
           if (gameState.yetiDoorClosingArmed) {
-            return "Fermeture de la porte engagée : la vidéo se termine avant de rejoindre automatiquement le hall.";
+            return "Fermeture de la porte engagée : la vidéo se poursuit jusqu'au bout avant de clôturer la scène.";
           }
           return "La deuxième porte (« AVALANCHE DU GRAND SAPIN ») s'ouvre sur un gigantesque Yéti qui approche dans la neige !";
         },
         onVideoEnded: () => {
-          if (gameState.aubergeCompleted) {
-            gameState.grandePlaceLocked = true;
-            gameState.returnToPlace6Ready = true;
-            goToScene('auberge_retour_hall');
-          } else {
-            goToScene('auberge_hall');
-          }
+          goToScene('auberge_porte_fermee');
         },
         getButtons: () => {
           if (!gameState.yetiButtonVisible) return [];
@@ -1652,11 +1648,33 @@
               disabled: gameState.yetiDoorClosingArmed,
               action: () => {
                 gameState.yetiDoorClosingArmed = true;
-                renderScene();
+                renderScene({ preserveVideo: true });
               }
             }
           ];
         }
+      },
+
+      auberge_porte_fermee: {
+        type: 'image',
+        src: 'images/porteenfinferme.jpg',
+        alt: 'Les aventuriers rassurés après avoir refermé la porte devant le yéti',
+        mapZoneId: 'auberge_sapin',
+        text: "Les aventuriers se sont fait une belle frayeur…",
+        getButtons: () => [
+          {
+            label: "🚪 Retour dans le hall",
+            action: () => {
+              if (gameState.aubergeCompleted) {
+                gameState.grandePlaceLocked = true;
+                gameState.returnToPlace6Ready = true;
+                goToScene('auberge_retour_hall');
+              } else {
+                goToScene('auberge_hall');
+              }
+            }
+          }
+        ]
       },
 
       auberge_retour_hall: {
@@ -2062,7 +2080,7 @@
         src: 'videos/yetigrotte.mp4',
         loopVideo: false,
         mapZoneId: 'embarcadere_gele',
-        delayedWordsMs: 4000,
+        delayedWordsMs: 3000,
         getText: () => {
           if (gameState.grotteSecretWordArmed) {
             return "Mot secret activé : la vidéo continue jusqu'au bout et la neige va tomber sur les yétis !";
@@ -2081,11 +2099,11 @@
           onSelectWord: (word) => {
             if (word === GROTTE_SECRET_WORD) {
               gameState.grotteSecretWordArmed = true;
-              gameState.grotteFeedbackMessage = "Mot secret « etoile » enclenché ! Attendez la fin de la vidéo pour que la neige tombe sur les yétis.";
-              renderScene();
+              gameState.grotteFeedbackMessage = "Mot secret « etoile » enclenché ! La neige va tomber sur les yétis à la fin de la vidéo.";
+              renderScene({ preserveVideo: true });
             } else {
               gameState.grotteFeedbackMessage = `Le mot « ${word} » ne repousse pas les yétis ! Essayez un autre mot secret.`;
-              renderScene();
+              renderScene({ preserveVideo: true });
             }
           }
         },
@@ -2529,7 +2547,7 @@
       if (banner) banner.style.display = 'none';
     }
 
-    function renderScene() {
+    function renderScene(options = {}) {
       const scene = scenes[gameState.currentScene];
       if (!scene) return;
 
@@ -2537,259 +2555,285 @@
       const sceneText = document.getElementById('sceneText');
       const chestClueEl = document.getElementById('chestClueBanner');
 
-      mediaWrapper.innerHTML = `
-        <div id="top-hover-clue-banner">
-          <div id="top-hover-clue-title"></div>
-          <div id="top-hover-clue-text"></div>
-        </div>
-      `;
+      const existingVideo = mediaWrapper.querySelector('video');
+      const canReuseVideo =
+        Boolean(options.preserveVideo) &&
+        scene.type === 'video' &&
+        existingVideo &&
+        activeVideoKey === gameState.currentScene &&
+        activeVideoSrc === scene.src;
 
-      if (scene.type === 'visual_riddle') {
-        const stage = document.createElement('div');
-        stage.className = 'visual-riddle-stage';
-
-        const sel = gameState.selectedVisualChoice;
-        stage.innerHTML = `
-          <div class="riddle-four-grid">
-            <div class="riddle-tile">
-              <span class="riddle-tile-num">1</span>
-              <img src="${RIDDLE_IMAGES.pereNoel}" alt="Père Noël" />
-            </div>
-            <div class="riddle-tile">
-              <span class="riddle-tile-num">2</span>
-              <img src="${RIDDLE_IMAGES.lutin}" alt="Lutin" />
-            </div>
-            <div class="riddle-tile tile-missing-slot">
-              <span class="riddle-tile-num">3</span>
-              <span>？</span>
-            </div>
-            <div class="riddle-tile">
-              <span class="riddle-tile-num">4</span>
-              <img src="${RIDDLE_IMAGES.cadeau}" alt="Cadeau" />
-            </div>
-          </div>
-
-          <div class="riddle-choices-row">
-            <button type="button" class="riddle-choice-card ${sel === 'A' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('A')">
-              <span class="choice-letter-badge">A</span>
-              <img src="${RIDDLE_IMAGES.boule}" alt="Boule" />
-            </button>
-
-            <button type="button" class="riddle-choice-card ${sel === 'B' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('B')">
-              <span class="choice-letter-badge">B</span>
-              <img src="${RIDDLE_IMAGES.sapin}" alt="Sapin" />
-            </button>
-
-            <button type="button" class="riddle-choice-card ${sel === 'C' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('C')">
-              <span class="choice-letter-badge">C</span>
-              <img src="${RIDDLE_IMAGES.lampe}" alt="Lampe" />
-            </button>
-          </div>
-
-          <div style="text-align:center; font-weight:700; color:#fca5a5; font-size:0.95rem; min-height:20px;">
-            ${gameState.visualRiddleMessage || ''}
+      if (!canReuseVideo) {
+        mediaWrapper.innerHTML = `
+          <div id="top-hover-clue-banner">
+            <div id="top-hover-clue-title"></div>
+            <div id="top-hover-clue-text"></div>
           </div>
         `;
+        activeVideoKey = null;
+        activeVideoSrc = null;
 
-        mediaWrapper.appendChild(stage);
-      } else if (scene.type === 'alpha_padlock') {
-        const lockStage = document.createElement('div');
-        lockStage.className = 'fairground-lock-stage';
+        if (scene.type === 'visual_riddle') {
+          const stage = document.createElement('div');
+          stage.className = 'visual-riddle-stage';
 
-        const wheelsHtml = gameState.alphaLockIndices
-          .map((letterIdx, colIdx) => {
-            const letter = ALPHABET_LETTERS[letterIdx] || 'A';
-            return `
-              <div class="alpha-wheel-col">
-                <button type="button" class="alpha-step-btn" onclick="rotateAlphaWheel(${colIdx}, 1)">▲</button>
-                <div class="alpha-letter-drum">${letter}</div>
-                <button type="button" class="alpha-step-btn" onclick="rotateAlphaWheel(${colIdx}, -1)">▼</button>
+          const sel = gameState.selectedVisualChoice;
+          stage.innerHTML = `
+            <div class="riddle-four-grid">
+              <div class="riddle-tile">
+                <span class="riddle-tile-num">1</span>
+                <img src="${RIDDLE_IMAGES.pereNoel}" alt="Père Noël" />
               </div>
-            `;
-          })
-          .join('');
-
-        lockStage.innerHTML = `
-          <img class="bg-prison" src="${PRISONERS_BARS_IMAGE}" alt="Personnel du village emprisonnés" />
-          <div class="fairground-padlock-panel">
-            <div class="fairground-lock-title">❄️ CADENAS GROTTE DE GLACE — MOT À 5 LETTRES</div>
-            <div class="alpha-lock-wheels">${wheelsHtml}</div>
-            <div style="font-weight:700; color:#fde68a; font-size:0.92rem; text-align:center;">
-              ${gameState.alphaLockMessage || ''}
+              <div class="riddle-tile">
+                <span class="riddle-tile-num">2</span>
+                <img src="${RIDDLE_IMAGES.lutin}" alt="Lutin" />
+              </div>
+              <div class="riddle-tile tile-missing-slot">
+                <span class="riddle-tile-num">3</span>
+                <span>？</span>
+              </div>
+              <div class="riddle-tile">
+                <span class="riddle-tile-num">4</span>
+                <img src="${RIDDLE_IMAGES.cadeau}" alt="Cadeau" />
+              </div>
             </div>
-          </div>
-        `;
 
-        mediaWrapper.appendChild(lockStage);
-      } else if (scene.type === 'video') {
-        const video = document.createElement('video');
-        video.src = scene.src;
-        video.autoplay = true;
-        video.loop = scene.loopVideo === false ? false : true;
-        video.playsInline = true;
-        video.controls = false;
-        video.preload = 'auto';
+            <div class="riddle-choices-row">
+              <button type="button" class="riddle-choice-card ${sel === 'A' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('A')">
+                <span class="choice-letter-badge">A</span>
+                <img src="${RIDDLE_IMAGES.boule}" alt="Boule" />
+              </button>
 
-        if (typeof scene.onVideoEnded === 'function') {
-          video.addEventListener('ended', () => {
-            if (gameState.currentScene === gameState.currentScene && scenes[gameState.currentScene] === scene) {
-              scene.onVideoEnded();
+              <button type="button" class="riddle-choice-card ${sel === 'B' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('B')">
+                <span class="choice-letter-badge">B</span>
+                <img src="${RIDDLE_IMAGES.sapin}" alt="Sapin" />
+              </button>
+
+              <button type="button" class="riddle-choice-card ${sel === 'C' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('C')">
+                <span class="choice-letter-badge">C</span>
+                <img src="${RIDDLE_IMAGES.lampe}" alt="Lampe" />
+              </button>
+            </div>
+
+            <div style="text-align:center; font-weight:700; color:#fca5a5; font-size:0.95rem; min-height:20px;">
+              ${gameState.visualRiddleMessage || ''}
+            </div>
+          `;
+
+          mediaWrapper.appendChild(stage);
+        } else if (scene.type === 'alpha_padlock') {
+          const lockStage = document.createElement('div');
+          lockStage.className = 'fairground-lock-stage';
+
+          const wheelsHtml = gameState.alphaLockIndices
+            .map((letterIdx, colIdx) => {
+              const letter = ALPHABET_LETTERS[letterIdx] || 'A';
+              return `
+                <div class="alpha-wheel-col">
+                  <button type="button" class="alpha-step-btn" onclick="rotateAlphaWheel(${colIdx}, 1)">▲</button>
+                  <div class="alpha-letter-drum">${letter}</div>
+                  <button type="button" class="alpha-step-btn" onclick="rotateAlphaWheel(${colIdx}, -1)">▼</button>
+                </div>
+              `;
+            })
+            .join('');
+
+          lockStage.innerHTML = `
+            <img class="bg-prison" src="${PRISONERS_BARS_IMAGE}" alt="Personnel du village emprisonnés" />
+            <div class="fairground-padlock-panel">
+              <div class="fairground-lock-title">❄️ CADENAS GROTTE DE GLACE — MOT À 5 LETTRES</div>
+              <div class="alpha-lock-wheels">${wheelsHtml}</div>
+              <div style="font-weight:700; color:#fde68a; font-size:0.92rem; text-align:center;">
+                ${gameState.alphaLockMessage || ''}
+              </div>
+            </div>
+          `;
+
+          mediaWrapper.appendChild(lockStage);
+        } else if (scene.type === 'video') {
+          const video = document.createElement('video');
+          const thisSceneKey = gameState.currentScene;
+          activeVideoKey = thisSceneKey;
+          activeVideoSrc = scene.src;
+
+          video.src = scene.src;
+          video.loop = scene.loopVideo === false ? false : true;
+          video.playsInline = true;
+          video.controls = false;
+          video.preload = 'auto';
+
+          let playbackTriggered = false;
+          let endedHandled = false;
+
+          const startPlaybackOnce = () => {
+            if (playbackTriggered || gameState.currentScene !== thisSceneKey) return;
+            if (!video.paused) {
+              playbackTriggered = true;
+              return;
             }
+            playbackTriggered = true;
+            const p = video.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                video.muted = true;
+                video.play().catch(() => {});
+              });
+            }
+          };
+
+          if (typeof scene.onVideoEnded === 'function') {
+            video.addEventListener('ended', () => {
+              if (endedHandled || gameState.currentScene !== thisSceneKey) return;
+              endedHandled = true;
+              scene.onVideoEnded();
+            });
+          }
+
+          video.addEventListener('error', () => {
+            if (gameState.currentScene !== thisSceneKey) return;
+            const errBox = document.createElement('div');
+            errBox.style.cssText = 'padding:20px;color:#f87171;font-weight:700;text-align:center;';
+            errBox.textContent = `Vidéo introuvable ou non lisible : ${scene.src}. Vérifiez le chemin du fichier MP4.`;
+            mediaWrapper.innerHTML = '';
+            mediaWrapper.appendChild(errBox);
+          });
+
+          mediaWrapper.appendChild(video);
+          video.addEventListener('canplay', startPlaybackOnce, { once: true });
+          if (video.readyState >= 3) {
+            startPlaybackOnce();
+          }
+        } else {
+          const img = document.createElement('img');
+          img.src = typeof scene.getSrc === 'function' ? scene.getSrc() : scene.src;
+          img.alt = scene.alt || 'Visuel Mission Noël';
+          mediaWrapper.appendChild(img);
+        }
+
+        if (scene.chestLoupe && !gameState.chestOpened) {
+          const chestLoupeBtn = document.createElement('button');
+          chestLoupeBtn.type = 'button';
+          chestLoupeBtn.className = 'hotspot-loupe loupe-priority';
+          chestLoupeBtn.style.left = scene.chestLoupe.left;
+          chestLoupeBtn.style.top = scene.chestLoupe.top;
+          chestLoupeBtn.title = scene.chestLoupe.title;
+          chestLoupeBtn.innerHTML = '🔍';
+          chestLoupeBtn.onclick = scene.chestLoupe.action;
+          mediaWrapper.appendChild(chestLoupeBtn);
+        }
+
+        if (scene.tableMapLoupe) {
+          const tableLoupeBtn = document.createElement('button');
+          tableLoupeBtn.type = 'button';
+          tableLoupeBtn.className = 'hotspot-loupe';
+          tableLoupeBtn.style.left = scene.tableMapLoupe.left;
+          tableLoupeBtn.style.top = scene.tableMapLoupe.top;
+          tableLoupeBtn.title = scene.tableMapLoupe.title;
+          tableLoupeBtn.innerHTML = '🔍';
+          tableLoupeBtn.onclick = scene.tableMapLoupe.action;
+          mediaWrapper.appendChild(tableLoupeBtn);
+        }
+
+        if (scene.hasMissionLoupe) {
+          const loupeBtn = document.createElement('button');
+          loupeBtn.className = 'hotspot-loupe loupe-avion';
+          loupeBtn.title = 'Consulter le dossier de mission sur la tablette';
+          loupeBtn.innerHTML = '🔍';
+          loupeBtn.onclick = () => {
+            openVisualModal('images/missionnoel.jpg', '📁 DOSSIER CLASSIFIÉ — ORDRE DE MISSION', '', true);
+          };
+          mediaWrapper.appendChild(loupeBtn);
+        }
+
+        if (scene.hasPanneauLoupe) {
+          const loupePanneauBtn = document.createElement('button');
+          loupePanneauBtn.className = 'hotspot-loupe loupe-panneau';
+          loupePanneauBtn.title = 'Observer la carte du village';
+          loupePanneauBtn.innerHTML = '🔍';
+          loupePanneauBtn.onclick = () => openMapModal();
+          mediaWrapper.appendChild(loupePanneauBtn);
+        }
+
+        if (scene.hasMarcheLoupe) {
+          const loupeMarcheBtn = document.createElement('button');
+          loupeMarcheBtn.className = 'hotspot-loupe loupe-roue-marche';
+          loupeMarcheBtn.title = 'Se rapprocher de la roue';
+          loupeMarcheBtn.innerHTML = '🔍';
+          loupeMarcheBtn.onclick = () => goToScene('marche_noel_roue');
+          mediaWrapper.appendChild(loupeMarcheBtn);
+        }
+
+        const showBarqueLoupe = typeof scene.getHasBarqueCarteLoupe === 'function'
+          ? scene.getHasBarqueCarteLoupe()
+          : Boolean(scene.hasBarqueCarteLoupe);
+        if (showBarqueLoupe) {
+          const loupeBarqueBtn = document.createElement('button');
+          loupeBarqueBtn.className = 'hotspot-loupe loupe-barque-carte';
+          loupeBarqueBtn.title = 'Zoomer sur la carte interactive';
+          loupeBarqueBtn.innerHTML = '🔍';
+          loupeBarqueBtn.onclick = () => openMapModal();
+          mediaWrapper.appendChild(loupeBarqueBtn);
+        }
+
+        const activeHoverLoupes = typeof scene.getHoverLoupes === 'function' ? scene.getHoverLoupes() : scene.hoverLoupes;
+        if (Array.isArray(activeHoverLoupes)) {
+          activeHoverLoupes.forEach((loupeCfg) => {
+            const loupeBtn = document.createElement('button');
+            loupeBtn.type = 'button';
+            loupeBtn.className = 'hotspot-loupe' + (loupeCfg.priority ? ' loupe-priority' : '');
+            loupeBtn.style.left = loupeCfg.left;
+            loupeBtn.style.top = loupeCfg.top;
+            loupeBtn.title = loupeCfg.title;
+            loupeBtn.innerHTML = '🔍';
+            loupeBtn.addEventListener('mouseenter', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
+            loupeBtn.addEventListener('mouseleave', hideTopHoverClue);
+            loupeBtn.addEventListener('focus', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
+            loupeBtn.addEventListener('blur', hideTopHoverClue);
+            loupeBtn.addEventListener('click', () => {
+              showTopHoverClue(loupeCfg.title, loupeCfg.text);
+              if (gameState.currentScene === 'chalet_bucherons' && loupeCfg.left === '6.5%') {
+                gameState.oarsLoupeClicked = true;
+                renderScene();
+                showTopHoverClue(loupeCfg.title, loupeCfg.text);
+              }
+            });
+            mediaWrapper.appendChild(loupeBtn);
           });
         }
 
-        video.addEventListener('error', () => {
-          const errBox = document.createElement('div');
-          errBox.style.cssText = 'padding:20px;color:#f87171;font-weight:700;text-align:center;';
-          errBox.textContent = `Vidéo introuvable ou non lisible : ${scene.src}. Vérifiez le chemin du fichier MP4.`;
-          mediaWrapper.innerHTML = '';
-          mediaWrapper.appendChild(errBox);
-        });
-
-        mediaWrapper.appendChild(video);
-
-        const tryPlay = () => {
-          const p = video.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => {
-              video.muted = true;
-              video.play().catch(() => {});
-            });
-          }
-        };
-        video.addEventListener('loadedmetadata', tryPlay, { once: true });
-        video.addEventListener('canplay', tryPlay, { once: true });
-        tryPlay();
-      } else {
-        const img = document.createElement('img');
-        img.src = typeof scene.getSrc === 'function' ? scene.getSrc() : scene.src;
-        img.alt = scene.alt || 'Visuel Mission Noël';
-        mediaWrapper.appendChild(img);
-      }
-
-      if (scene.chestLoupe && !gameState.chestOpened) {
-        const chestLoupeBtn = document.createElement('button');
-        chestLoupeBtn.type = 'button';
-        chestLoupeBtn.className = 'hotspot-loupe loupe-priority';
-        chestLoupeBtn.style.left = scene.chestLoupe.left;
-        chestLoupeBtn.style.top = scene.chestLoupe.top;
-        chestLoupeBtn.title = scene.chestLoupe.title;
-        chestLoupeBtn.innerHTML = '🔍';
-        chestLoupeBtn.onclick = scene.chestLoupe.action;
-        mediaWrapper.appendChild(chestLoupeBtn);
-      }
-
-      if (scene.tableMapLoupe) {
-        const tableLoupeBtn = document.createElement('button');
-        tableLoupeBtn.type = 'button';
-        tableLoupeBtn.className = 'hotspot-loupe';
-        tableLoupeBtn.style.left = scene.tableMapLoupe.left;
-        tableLoupeBtn.style.top = scene.tableMapLoupe.top;
-        tableLoupeBtn.title = scene.tableMapLoupe.title;
-        tableLoupeBtn.innerHTML = '🔍';
-        tableLoupeBtn.onclick = scene.tableMapLoupe.action;
-        mediaWrapper.appendChild(tableLoupeBtn);
-      }
-
-      if (scene.hasMissionLoupe) {
-        const loupeBtn = document.createElement('button');
-        loupeBtn.className = 'hotspot-loupe loupe-avion';
-        loupeBtn.title = 'Consulter le dossier de mission sur la tablette';
-        loupeBtn.innerHTML = '🔍';
-        loupeBtn.onclick = () => {
-          openVisualModal('images/missionnoel.jpg', '📁 DOSSIER CLASSIFIÉ — ORDRE DE MISSION', '', true);
-        };
-        mediaWrapper.appendChild(loupeBtn);
-      }
-
-      if (scene.hasPanneauLoupe) {
-        const loupePanneauBtn = document.createElement('button');
-        loupePanneauBtn.className = 'hotspot-loupe loupe-panneau';
-        loupePanneauBtn.title = 'Observer la carte du village';
-        loupePanneauBtn.innerHTML = '🔍';
-        loupePanneauBtn.onclick = () => openMapModal();
-        mediaWrapper.appendChild(loupePanneauBtn);
-      }
-
-      if (scene.hasMarcheLoupe) {
-        const loupeMarcheBtn = document.createElement('button');
-        loupeMarcheBtn.className = 'hotspot-loupe loupe-roue-marche';
-        loupeMarcheBtn.title = 'Se rapprocher de la roue';
-        loupeMarcheBtn.innerHTML = '🔍';
-        loupeMarcheBtn.onclick = () => goToScene('marche_noel_roue');
-        mediaWrapper.appendChild(loupeMarcheBtn);
-      }
-
-      const showBarqueLoupe = typeof scene.getHasBarqueCarteLoupe === 'function'
-        ? scene.getHasBarqueCarteLoupe()
-        : Boolean(scene.hasBarqueCarteLoupe);
-      if (showBarqueLoupe) {
-        const loupeBarqueBtn = document.createElement('button');
-        loupeBarqueBtn.className = 'hotspot-loupe loupe-barque-carte';
-        loupeBarqueBtn.title = 'Zoomer sur la carte interactive';
-        loupeBarqueBtn.innerHTML = '🔍';
-        loupeBarqueBtn.onclick = () => openMapModal();
-        mediaWrapper.appendChild(loupeBarqueBtn);
-      }
-
-      const activeHoverLoupes = typeof scene.getHoverLoupes === 'function' ? scene.getHoverLoupes() : scene.hoverLoupes;
-      if (Array.isArray(activeHoverLoupes)) {
-        activeHoverLoupes.forEach((loupeCfg) => {
-          const loupeBtn = document.createElement('button');
-          loupeBtn.type = 'button';
-          loupeBtn.className = 'hotspot-loupe' + (loupeCfg.priority ? ' loupe-priority' : '');
-          loupeBtn.style.left = loupeCfg.left;
-          loupeBtn.style.top = loupeCfg.top;
-          loupeBtn.title = loupeCfg.title;
-          loupeBtn.innerHTML = '🔍';
-          loupeBtn.addEventListener('mouseenter', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
-          loupeBtn.addEventListener('mouseleave', hideTopHoverClue);
-          loupeBtn.addEventListener('focus', () => showTopHoverClue(loupeCfg.title, loupeCfg.text));
-          loupeBtn.addEventListener('blur', hideTopHoverClue);
-          loupeBtn.addEventListener('click', () => {
-            showTopHoverClue(loupeCfg.title, loupeCfg.text);
-            if (gameState.currentScene === 'chalet_bucherons' && loupeCfg.left === '6.5%') {
-              gameState.oarsLoupeClicked = true;
-              renderScene();
-              showTopHoverClue(loupeCfg.title, loupeCfg.text);
-            }
+        if (Array.isArray(scene.clueLoupes)) {
+          scene.clueLoupes.forEach((loupeCfg) => {
+            const loupeBtn = document.createElement('button');
+            loupeBtn.className = 'hotspot-loupe';
+            loupeBtn.style.left = loupeCfg.left;
+            loupeBtn.style.top = loupeCfg.top;
+            loupeBtn.title = loupeCfg.title;
+            loupeBtn.innerHTML = '🔍';
+            loupeBtn.onclick = () => openVisualModal(loupeCfg.img, loupeCfg.title, loupeCfg.desc);
+            mediaWrapper.appendChild(loupeBtn);
           });
-          mediaWrapper.appendChild(loupeBtn);
-        });
-      }
+        }
 
-      if (Array.isArray(scene.clueLoupes)) {
-        scene.clueLoupes.forEach((loupeCfg) => {
-          const loupeBtn = document.createElement('button');
-          loupeBtn.className = 'hotspot-loupe';
-          loupeBtn.style.left = loupeCfg.left;
-          loupeBtn.style.top = loupeCfg.top;
-          loupeBtn.title = loupeCfg.title;
-          loupeBtn.innerHTML = '🔍';
-          loupeBtn.onclick = () => openVisualModal(loupeCfg.img, loupeCfg.title, loupeCfg.desc);
-          mediaWrapper.appendChild(loupeBtn);
-        });
-      }
+        if (Array.isArray(scene.chaletLoupes)) {
+          scene.chaletLoupes.forEach((loupeCfg) => {
+            const loupeBtn = document.createElement('button');
+            loupeBtn.className = 'hotspot-loupe';
+            loupeBtn.style.left = loupeCfg.left;
+            loupeBtn.style.top = loupeCfg.top;
+            loupeBtn.title = loupeCfg.title;
+            loupeBtn.innerHTML = '🔍';
+            loupeBtn.onclick = () => openChaletModal(loupeCfg.chaletKey);
+            mediaWrapper.appendChild(loupeBtn);
+          });
+        }
 
-      if (Array.isArray(scene.chaletLoupes)) {
-        scene.chaletLoupes.forEach((loupeCfg) => {
-          const loupeBtn = document.createElement('button');
-          loupeBtn.className = 'hotspot-loupe';
-          loupeBtn.style.left = loupeCfg.left;
-          loupeBtn.style.top = loupeCfg.top;
-          loupeBtn.title = loupeCfg.title;
-          loupeBtn.innerHTML = '🔍';
-          loupeBtn.onclick = () => openChaletModal(loupeCfg.chaletKey);
-          mediaWrapper.appendChild(loupeBtn);
-        });
-      }
-
-      if (scene.hasMapZoom) {
-        const mapZoomBtn = document.createElement('button');
-        mapZoomBtn.className = 'hotspot-map-zoom';
-        mapZoomBtn.innerHTML = '🔍 Zoomer sur la carte';
-        mapZoomBtn.onclick = () => openMapModal();
-        mediaWrapper.appendChild(mapZoomBtn);
+        if (scene.hasMapZoom) {
+          const mapZoomBtn = document.createElement('button');
+          mapZoomBtn.className = 'hotspot-map-zoom';
+          mapZoomBtn.innerHTML = '🔍 Zoomer sur la carte';
+          mapZoomBtn.onclick = () => openMapModal();
+          mediaWrapper.appendChild(mapZoomBtn);
+        }
       }
 
       if (scene.htmlText) {
@@ -3457,6 +3501,8 @@
     function resetGame() {
       clearYetiButtonTimer();
       clearGrotteWordsTimer();
+      activeVideoKey = null;
+      activeVideoSrc = null;
       gameState.currentScene = 'bureau';
       gameState.aubergeCompleted = false;
       gameState.grandePlaceLocked = false;
