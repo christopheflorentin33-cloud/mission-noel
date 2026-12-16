@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 30</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 32</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -339,25 +339,6 @@
       user-select: none;
     }
 
-    .six-letter-choices {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 2px;
-    }
-
-    .word-proposal-pill {
-      background: rgba(27, 59, 111, 0.85);
-      border: 1px solid rgba(253, 230, 138, 0.65);
-      color: #fde68a;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-    }
-
     #top-hover-clue-banner {
       position: absolute;
       top: 14px;
@@ -462,7 +443,7 @@
       padding: 24px 28px 30px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .scene-text {
@@ -479,6 +460,17 @@
       margin-top: 8px;
       font-size: 1rem;
       color: #fde68a;
+    }
+
+    .chest-clue-banner {
+      background: rgba(245, 176, 65, 0.14);
+      border: 2px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: #fde68a;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
     }
 
     .secret-words-heading {
@@ -1078,7 +1070,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 30)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 32)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1086,6 +1078,7 @@
 
     <div class="scene-content">
       <div class="scene-text" id="sceneText"></div>
+      <div id="chestClueBanner" class="chest-clue-banner" style="display:none;"></div>
       <div id="secretWordsHeading" class="secret-words-heading" style="display:none;"></div>
       <div id="secretWordsFeedback" class="secret-feedback" style="display:none;"></div>
       <div class="actions-grid" id="actionsGrid"></div>
@@ -1106,6 +1099,7 @@
       </div>
       <img id="missionModalImg" class="mission-img" src="images/missionnoel.jpg" alt="Dossier classifié Mission Noël" />
       <p class="clue-detail-text" id="missionModalDesc" style="display:none;"></p>
+      <div id="missionModalActionArea" class="actions-grid" style="margin-top:14px; display:none;"></div>
     </div>
   </div>
 
@@ -1222,8 +1216,7 @@
     const GROTTE_PROTECTION_WORDS = ["galaxie", "paillette", "etoile", "magie"];
     const GROTTE_SECRET_WORD = "etoile";
     const ALPHABET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-    const TARGET_CAVE_WORD = "ETOILE";
-    const SIX_LETTER_PROPOSALS = ["ETOILE", "COSMOS", "ORBITE", "SOLEIL"];
+    const TARGET_CAVE_WORD = "SAPIN";
     const PRISONERS_BARS_IMAGE = "images/grotteprison.jpeg";
 
     const RIDDLE_IMAGES = {
@@ -1243,7 +1236,8 @@
       oars: "🚣 Rames",
       magic_words_set: "✨ Mots magiques",
       right_cave_path: "🧭 Branche droite de la grotte",
-      staff_freed: "🛠️ Employés délivrés"
+      staff_freed: "🛠️ Employés délivrés",
+      battery: "🔋 Batterie"
     };
 
     const MARCHE_PLAYERS = [
@@ -1335,9 +1329,12 @@
       grotteWordsVisible: false,
       selectedVisualChoice: null,
       visualRiddleMessage: "",
-      alphaLockIndices: [0, 0, 0, 0, 0, 0],
-      alphaLockMessage: "Faites défiler l'alphabet sur chaque molette pour former le mot à 6 lettres.",
+      alphaLockIndices: [0, 0, 0, 0, 0],
+      alphaLockMessage: "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.",
       staffFreed: false,
+      chestLockDiscovered: false,
+      chestOpened: false,
+      batteryInstalled: false,
       yetiButtonVisible: false,
 
       currentSpinPlayer: null,
@@ -1431,6 +1428,33 @@
     function removeInventoryItem(itemKey) {
       gameState.inventory = gameState.inventory.filter((k) => k !== itemKey);
       renderInventoryBar();
+    }
+
+    function openChestLockPopup() {
+      gameState.chestLockDiscovered = true;
+      renderScene();
+      openVisualModal(
+        'images/sortiegrottegroupe.jpeg',
+        '🔒 SERRURE DU COFFRE DÉTECTÉE',
+        "Le coffre possède une serrure verrouillée. L'indication « Utiliser la clé pour ouvrir le coffre » vient d'apparaître sous la scène.",
+        false,
+        {
+          label: "🔑 Utiliser la clé pour ouvrir le coffre",
+          action: () => {
+            closeModal('missionModal');
+            openChestWithKey();
+          }
+        }
+      );
+    }
+
+    function openChestWithKey() {
+      if (!gameState.inventory.includes('key')) return;
+      removeInventoryItem('key');
+      addInventoryItem('battery');
+      gameState.chestOpened = true;
+      gameState.chestLockDiscovered = false;
+      goToScene('coffre_batterie');
     }
 
     const scenes = {
@@ -2084,9 +2108,9 @@
             action: () => {
               if (gameState.selectedVisualChoice === 'B') {
                 gameState.visualRiddleMessage = "";
-                gameState.alphaLockIndices = [0, 0, 0, 0, 0, 0];
-                gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 6 lettres.";
-                goToScene('cadenas_prisonniers_etoile');
+                gameState.alphaLockIndices = [0, 0, 0, 0, 0];
+                gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
+                goToScene('cadenas_prisonniers_sapin');
               } else {
                 gameState.visualRiddleMessage = gameState.selectedVisualChoice
                   ? `Choix ${gameState.selectedVisualChoice} incorrect.`
@@ -2098,9 +2122,9 @@
         ]
       },
 
-      cadenas_prisonniers_etoile: {
+      cadenas_prisonniers_sapin: {
         type: 'alpha_padlock',
-        text: "Faites défiler l'alphabet sur chaque molette à l'aide des flèches ▲ et ▼ pour former le mot à 6 lettres du cadenas grotte de glace, puis validez.",
+        text: "Faites défiler l'alphabet sur chaque molette à l'aide des flèches ▲ et ▼ pour former le mot à 5 lettres du cadenas grotte de glace, puis validez.",
         getButtons: () => [
           {
             label: "🔐 Valider le mot affiché dans le cadenas grotte de glace",
@@ -2126,7 +2150,101 @@
         src: 'images/grotteprisonfin.jpeg',
         alt: 'La grille de la prison ouverte avec les salariés du village de Noël qui en sortent',
         mapZoneId: 'auberge_sapin',
-        text: "Bravo ! Le mot ETOILE a déverrouillé le cadenas grotte de glace : la grille s'ouvre et les bûcherons, les techniciens du téléphérique et le forgeron sortent de la prison prêts à prêter main-forte à l'équipe !",
+        text: "Bravo ! Le mot SAPIN a déverrouillé le cadenas grotte de glace : la grille s'ouvre et les bûcherons, les techniciens du téléphérique et le forgeron sortent de la prison prêts à prêter main-forte à l'équipe !",
+        getButtons: () => [
+          {
+            label: "🚪 Sortir de la grotte",
+            action: () => {
+              gameState.chestLockDiscovered = false;
+              goToScene('sortie_grotte');
+            }
+          },
+          {
+            label: "🗺️ Ouvrir la carte interactive",
+            action: () => openMapModal()
+          }
+        ]
+      },
+
+      sortie_grotte: {
+        type: 'image',
+        src: 'images/sortiegrottegroupe.jpeg',
+        alt: 'Sortie de la grotte avec le coffre et la table d’orientation',
+        mapZoneId: 'auberge_sapin',
+        chestLoupe: {
+          left: '41.5%',
+          top: '69.0%',
+          title: '🔒 Loupe sur le coffre',
+          action: () => openChestLockPopup()
+        },
+        tableMapLoupe: {
+          left: '66.5%',
+          top: '76.5%',
+          title: '🗺️ Loupe sur la table d’orientation',
+          action: () => openMapModal()
+        },
+        chestClueText: gameState.chestLockDiscovered
+          ? "Utiliser la clé pour ouvrir le coffre"
+          : "",
+        text: "À la sortie de la grotte, le groupe se rassemble autour d'un coffre verrouillé et d'une table d'orientation. Inspectez le coffre ou la table d'orientation avec les loupes.",
+        getButtons: () => {
+          const btns = [];
+          if (gameState.chestLockDiscovered && gameState.inventory.includes('key')) {
+            btns.push({
+              label: "🔑 Utiliser la clé pour ouvrir le coffre",
+              action: () => openChestWithKey()
+            });
+          }
+          btns.push({
+            label: "🗺️ Ouvrir la carte interactive",
+            action: () => openMapModal()
+          });
+          return btns;
+        }
+      },
+
+      coffre_batterie: {
+        type: 'image',
+        src: 'images/coffre_batterie.jpg',
+        alt: 'Coffre ouvert contenant une batterie entourée des mains des personnages',
+        mapZoneId: 'auberge_sapin',
+        text: "Le coffre s'ouvre et dévoile une batterie ! Elle ressemble étrangement à celle qui manquait à l'emplacement prévu dans la gare du téléphérique.",
+        getButtons: () => [
+          {
+            label: "🚠 Aller à la gare du téléphérique",
+            action: () => goToScene('gare_fonctionnelle')
+          }
+        ]
+      },
+
+      gare_fonctionnelle: {
+        type: 'image',
+        src: 'images/garefonctionnelle.jpeg',
+        alt: 'Gare du téléphérique opérationnelle avec le personnel à son poste',
+        mapZoneId: 'gare_telepherique',
+        getText: () => {
+          if (gameState.batteryInstalled) {
+            return "La batterie est désormais en place, installée, le personnel navigant et le personnel technique est également à son poste, le téléphérique est désormais opérationnel.";
+          }
+          return "La batterie est désormais en place, installée, le personnel navigant et le personnel technique est également à son poste, le téléphérique est désormais opérationnel.";
+        },
+        getButtons: () => [
+          {
+            label: "🚠 Prendre le téléphérique",
+            action: () => {
+              removeInventoryItem('battery');
+              gameState.batteryInstalled = true;
+              goToScene('video_telepherique');
+            }
+          }
+        ]
+      },
+
+      video_telepherique: {
+        type: 'video',
+        src: 'videos/telepherique.mp4',
+        mapZoneId: 'gare_telepherique',
+        text: "L'ensemble des aventuriers profitent du paysage sur le village enneigé et se rendent au refuge d'altitude.",
         getButtons: () => [
           {
             label: "🗺️ Ouvrir la carte interactive",
@@ -2269,7 +2387,7 @@
     function rotateAlphaWheel(colIndex, delta) {
       const len = ALPHABET_LETTERS.length;
       gameState.alphaLockIndices[colIndex] = (gameState.alphaLockIndices[colIndex] + delta + len) % len;
-      gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 6 lettres.";
+      gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
       renderScene();
     }
 
@@ -2381,6 +2499,7 @@
 
       const mediaWrapper = document.getElementById('mediaWrapper');
       const sceneText = document.getElementById('sceneText');
+      const chestClueEl = document.getElementById('chestClueBanner');
 
       mediaWrapper.innerHTML = `
         <div id="top-hover-clue-banner">
@@ -2454,15 +2573,10 @@
           })
           .join('');
 
-        const proposalsHtml = SIX_LETTER_PROPOSALS
-          .map((word) => `<span class="word-proposal-pill">${word}</span>`)
-          .join('');
-
         lockStage.innerHTML = `
           <img class="bg-prison" src="${PRISONERS_BARS_IMAGE}" alt="Personnel du village emprisonnés" />
           <div class="fairground-padlock-panel">
-            <div class="fairground-lock-title">❄️ CADENAS GROTTE DE GLACE — MOT À 6 LETTRES</div>
-            <div class="six-letter-choices">${proposalsHtml}</div>
+            <div class="fairground-lock-title">❄️ CADENAS GROTTE DE GLACE — MOT À 5 LETTRES</div>
             <div class="alpha-lock-wheels">${wheelsHtml}</div>
             <div style="font-weight:700; color:#fde68a; font-size:0.92rem; text-align:center;">
               ${gameState.alphaLockMessage || ''}
@@ -2507,6 +2621,30 @@
         img.src = typeof scene.getSrc === 'function' ? scene.getSrc() : scene.src;
         img.alt = scene.alt || 'Visuel Mission Noël';
         mediaWrapper.appendChild(img);
+      }
+
+      if (scene.chestLoupe && !gameState.chestOpened) {
+        const chestLoupeBtn = document.createElement('button');
+        chestLoupeBtn.type = 'button';
+        chestLoupeBtn.className = 'hotspot-loupe loupe-priority';
+        chestLoupeBtn.style.left = scene.chestLoupe.left;
+        chestLoupeBtn.style.top = scene.chestLoupe.top;
+        chestLoupeBtn.title = scene.chestLoupe.title;
+        chestLoupeBtn.innerHTML = '🔍';
+        chestLoupeBtn.onclick = scene.chestLoupe.action;
+        mediaWrapper.appendChild(chestLoupeBtn);
+      }
+
+      if (scene.tableMapLoupe) {
+        const tableLoupeBtn = document.createElement('button');
+        tableLoupeBtn.type = 'button';
+        tableLoupeBtn.className = 'hotspot-loupe';
+        tableLoupeBtn.style.left = scene.tableMapLoupe.left;
+        tableLoupeBtn.style.top = scene.tableMapLoupe.top;
+        tableLoupeBtn.title = scene.tableMapLoupe.title;
+        tableLoupeBtn.innerHTML = '🔍';
+        tableLoupeBtn.onclick = scene.tableMapLoupe.action;
+        mediaWrapper.appendChild(tableLoupeBtn);
       }
 
       if (scene.hasMissionLoupe) {
@@ -2616,10 +2754,23 @@
         sceneText.textContent = typeof scene.getText === 'function' ? scene.getText() : scene.text;
       }
 
+      if (chestClueEl) {
+        const clueMessage = typeof scene.getChestClueText === 'function'
+          ? scene.getChestClueText()
+          : (scene.chestClueText || (gameState.currentScene === 'sortie_grotte' && gameState.chestLockDiscovered ? "Utiliser la clé pour ouvrir le coffre" : ""));
+        if (clueMessage) {
+          chestClueEl.style.display = 'block';
+          chestClueEl.textContent = clueMessage;
+        } else {
+          chestClueEl.style.display = 'none';
+          chestClueEl.textContent = '';
+        }
+      }
+
       renderActionsGrid(scene);
     }
 
-    function openVisualModal(imgSrc, titleText, descText = '', isFullscreen = false) {
+    function openVisualModal(imgSrc, titleText, descText = '', isFullscreen = false, actionBtnConfig = null) {
       const modalEl = document.getElementById('missionModal');
       modalEl.classList.toggle('fullscreen-mission', Boolean(isFullscreen));
       document.getElementById('missionModalTitle').textContent = titleText || '🔍 DÉTAIL';
@@ -2632,6 +2783,23 @@
         descEl.textContent = '';
         descEl.style.display = 'none';
       }
+
+      const actionArea = document.getElementById('missionModalActionArea');
+      if (actionArea) {
+        actionArea.innerHTML = '';
+        if (actionBtnConfig && actionBtnConfig.label && typeof actionBtnConfig.action === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'action-btn';
+          btn.textContent = actionBtnConfig.label;
+          btn.onclick = actionBtnConfig.action;
+          actionArea.appendChild(btn);
+          actionArea.style.display = 'flex';
+        } else {
+          actionArea.style.display = 'none';
+        }
+      }
+
       openModal('missionModal');
     }
 
@@ -3088,6 +3256,16 @@
     }
 
     function getZoneStatus(zoneId) {
+      if (gameState.staffFreed) {
+        if (['place_centrale', 'auberge_sapin', 'marche_noel', 'vieux_pont', 'embarcadere_gele', 'chalet_bucherons'].includes(zoneId)) {
+          return 'validated';
+        }
+        if (zoneId === 'gare_telepherique') {
+          return gameState.batteryInstalled ? 'validated' : 'accessible';
+        }
+        return 'blocked';
+      }
+
       if (zoneId === 'place_centrale') {
         if (gameState.pontCompleted) return 'validated';
         if (gameState.grandePlaceLocked && !gameState.returnToPlace6Ready) return 'validated';
@@ -3209,6 +3387,11 @@
       el.classList.remove('active');
       if (modalId === 'missionModal') {
         el.classList.remove('fullscreen-mission');
+        const actionArea = document.getElementById('missionModalActionArea');
+        if (actionArea) {
+          actionArea.innerHTML = '';
+          actionArea.style.display = 'none';
+        }
       }
     }
 
@@ -3253,9 +3436,12 @@
       gameState.grotteWordsVisible = true;
       gameState.selectedVisualChoice = null;
       gameState.visualRiddleMessage = "";
-      gameState.alphaLockIndices = [0, 0, 0, 0, 0, 0];
-      gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 6 lettres.";
+      gameState.alphaLockIndices = [0, 0, 0, 0, 0];
+      gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
       gameState.staffFreed = false;
+      gameState.chestLockDiscovered = false;
+      gameState.chestOpened = false;
+      gameState.batteryInstalled = false;
       gameState.yetiButtonVisible = true;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
