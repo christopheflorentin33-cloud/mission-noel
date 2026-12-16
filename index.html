@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 40</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 41</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1098,7 +1098,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 40)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 41)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -2614,7 +2614,13 @@
             top: '53%',
             priority: true,
             title: '🚣 Rames rangées à gauche',
-            text: "Sur le côté gauche du chalet, plusieurs rames en bois sont appuyées contre le râtelier."
+            text: "Sur le côté gauche du chalet, plusieurs rames en bois sont appuyées contre le râtelier.",
+            onHover: () => {
+              if (!gameState.oarsLoupeClicked && !gameState.oarsTaken) {
+                gameState.oarsLoupeClicked = true;
+                renderActionsGrid(scenes.chalet_bucherons);
+              }
+            }
           },
           {
             left: '26%',
@@ -3177,6 +3183,7 @@
             loupeBtn.addEventListener('mouseleave', hideTopHoverClue);
             loupeBtn.addEventListener('focus', triggerHover);
             loupeBtn.addEventListener('blur', hideTopHoverClue);
+            loupeBtn.addEventListener('click', triggerHover);
             mediaWrapper.appendChild(loupeBtn);
           });
         }
