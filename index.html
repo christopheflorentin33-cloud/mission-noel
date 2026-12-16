@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 32</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 33</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1070,7 +1070,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 32)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 33)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1327,6 +1327,8 @@
       queenCardDrawn: false,
       grotteFeedbackMessage: "",
       grotteWordsVisible: false,
+      grotteSecretWordArmed: false,
+      yetiDoorClosingArmed: false,
       selectedVisualChoice: null,
       visualRiddleMessage: "",
       alphaLockIndices: [0, 0, 0, 0, 0],
@@ -1621,23 +1623,36 @@
       auberge_mauvaise_porte: {
         type: 'video',
         src: 'videos/yeti.mp4',
+        loopVideo: false,
         mapZoneId: 'auberge_sapin',
         delayedButtonMs: 2000,
-        text: "La deuxième porte (« AVALANCHE DU GRAND SAPIN ») s'ouvre sur un gigantesque Yéti qui approche dans la neige !",
+        getText: () => {
+          if (gameState.yetiDoorClosingArmed) {
+            return "Fermeture de la porte engagée : la vidéo se termine avant de rejoindre automatiquement le hall.";
+          }
+          return "La deuxième porte (« AVALANCHE DU GRAND SAPIN ») s'ouvre sur un gigantesque Yéti qui approche dans la neige !";
+        },
+        onVideoEnded: () => {
+          if (gameState.aubergeCompleted) {
+            gameState.grandePlaceLocked = true;
+            gameState.returnToPlace6Ready = true;
+            goToScene('auberge_retour_hall');
+          } else {
+            goToScene('auberge_hall');
+          }
+        },
         getButtons: () => {
           if (!gameState.yetiButtonVisible) return [];
           return [
             {
-              label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !",
+              label: gameState.yetiDoorClosingArmed
+                ? "⏳ Fermeture de la porte en cours (fin de vidéo)..."
+                : "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !",
               danger: true,
+              disabled: gameState.yetiDoorClosingArmed,
               action: () => {
-                if (gameState.aubergeCompleted) {
-                  gameState.grandePlaceLocked = true;
-                  gameState.returnToPlace6Ready = true;
-                  goToScene('auberge_retour_hall');
-                } else {
-                  goToScene('auberge_hall');
-                }
+                gameState.yetiDoorClosingArmed = true;
+                renderScene();
               }
             }
           ];
@@ -2045,16 +2060,29 @@
       video_grotte_yetis: {
         type: 'video',
         src: 'videos/yetigrotte.mp4',
+        loopVideo: false,
         mapZoneId: 'embarcadere_gele',
         delayedWordsMs: 4000,
-        text: "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.",
+        getText: () => {
+          if (gameState.grotteSecretWordArmed) {
+            return "Mot secret activé : la vidéo continue jusqu'au bout et la neige va tomber sur les yétis !";
+          }
+          return "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.";
+        },
+        onVideoEnded: () => {
+          if (gameState.grotteSecretWordArmed) {
+            gameState.grotteFeedbackMessage = "";
+            goToScene('video_grotte_yetis_fin');
+          }
+        },
         secretWordsConfig: {
           heading: "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.",
           words: GROTTE_PROTECTION_WORDS,
           onSelectWord: (word) => {
             if (word === GROTTE_SECRET_WORD) {
-              gameState.grotteFeedbackMessage = "";
-              goToScene('video_grotte_yetis_fin');
+              gameState.grotteSecretWordArmed = true;
+              gameState.grotteFeedbackMessage = "Mot secret « etoile » enclenché ! Attendez la fin de la vidéo pour que la neige tombe sur les yétis.";
+              renderScene();
             } else {
               gameState.grotteFeedbackMessage = `Le mot « ${word} » ne repousse pas les yétis ! Essayez un autre mot secret.`;
               renderScene();
@@ -2422,6 +2450,7 @@
         wordBtn.type = 'button';
         wordBtn.className = 'action-btn';
         wordBtn.textContent = `✨ ${word}`;
+        wordBtn.disabled = gameState.grotteSecretWordArmed;
         wordBtn.onclick = () => scene.secretWordsConfig.onSelectWord(word);
         actionsGrid.appendChild(wordBtn);
       });
@@ -2438,6 +2467,7 @@
         const button = document.createElement('button');
         button.className = 'action-btn' + (btnConfig.danger ? ' danger' : '');
         button.textContent = btnConfig.label;
+        button.disabled = Boolean(btnConfig.disabled);
         button.onclick = btnConfig.action;
         actionsGrid.appendChild(button);
       });
@@ -2447,6 +2477,12 @@
       clearYetiButtonTimer();
       clearGrotteWordsTimer();
       gameState.currentScene = sceneKey;
+      if (sceneKey === 'auberge_mauvaise_porte') {
+        gameState.yetiDoorClosingArmed = false;
+      }
+      if (sceneKey === 'video_grotte_yetis') {
+        gameState.grotteSecretWordArmed = false;
+      }
       const nextScene = scenes[sceneKey];
 
       if (nextScene && nextScene.delayedButtonMs) {
@@ -2589,10 +2625,18 @@
         const video = document.createElement('video');
         video.src = scene.src;
         video.autoplay = true;
-        video.loop = true;
+        video.loop = scene.loopVideo === false ? false : true;
         video.playsInline = true;
         video.controls = false;
         video.preload = 'auto';
+
+        if (typeof scene.onVideoEnded === 'function') {
+          video.addEventListener('ended', () => {
+            if (gameState.currentScene === gameState.currentScene && scenes[gameState.currentScene] === scene) {
+              scene.onVideoEnded();
+            }
+          });
+        }
 
         video.addEventListener('error', () => {
           const errBox = document.createElement('div');
@@ -3434,6 +3478,8 @@
       gameState.queenCardDrawn = false;
       gameState.grotteFeedbackMessage = "";
       gameState.grotteWordsVisible = true;
+      gameState.grotteSecretWordArmed = false;
+      gameState.yetiDoorClosingArmed = false;
       gameState.selectedVisualChoice = null;
       gameState.visualRiddleMessage = "";
       gameState.alphaLockIndices = [0, 0, 0, 0, 0];
