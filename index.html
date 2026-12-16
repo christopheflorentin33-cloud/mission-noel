@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 29</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 30</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1078,7 +1078,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 29)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 30)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1207,16 +1207,16 @@
 
   <script>
     const MAGIC_WORDS = [
+      "voeu",
+      "cirque",
       "mer",
       "berger",
-      "polaire",
-      "cinema",
-      "cirque",
-      "cuisinier",
-      "voeu",
-      "coupe du monde de football",
       "Hollywood boulevard",
-      "neige"
+      "coupe du monde de football",
+      "cinema",
+      "polaire",
+      "neige",
+      "sherif"
     ];
 
     const GROTTE_PROTECTION_WORDS = ["galaxie", "paillette", "etoile", "magie"];
@@ -1332,6 +1332,7 @@
       queenChallengeFinished: false,
       queenCardDrawn: false,
       grotteFeedbackMessage: "",
+      grotteWordsVisible: false,
       selectedVisualChoice: null,
       visualRiddleMessage: "",
       alphaLockIndices: [0, 0, 0, 0, 0, 0],
@@ -1350,12 +1351,20 @@
     };
 
     let yetiButtonTimerId = null;
+    let grotteWordsTimerId = null;
     const avatarImages = {};
 
     function clearYetiButtonTimer() {
       if (yetiButtonTimerId !== null) {
         clearTimeout(yetiButtonTimerId);
         yetiButtonTimerId = null;
+      }
+    }
+
+    function clearGrotteWordsTimer() {
+      if (grotteWordsTimerId !== null) {
+        clearTimeout(grotteWordsTimerId);
+        grotteWordsTimerId = null;
       }
     }
 
@@ -1887,20 +1896,6 @@
         getButtons: () => [
           {
             label: "✨ Se laisser guider dans le tunnel magique",
-            action: () => goToScene('tableau_banquise')
-          }
-        ]
-      },
-
-      tableau_banquise: {
-        type: 'image',
-        src: 'images/tableau_banquise.jpeg',
-        alt: 'Tableau 1 — Banquise de Noël',
-        mapZoneId: 'embarcadere_gele',
-        text: "Sur la banquise magique de Noël, les guirlandes scintillent et les barques glissent dans un décor enchanté plein de féerie.",
-        getButtons: () => [
-          {
-            label: "⛵ Continuer de naviguer",
             action: () => goToScene('tableau_ski')
           }
         ]
@@ -1909,9 +1904,9 @@
       tableau_ski: {
         type: 'image',
         src: 'images/skidenoel.jpg',
-        alt: 'Tableau 2 — Ski de Noël',
+        alt: 'Tableau Ski de Noël et lutins',
         mapZoneId: 'embarcadere_gele',
-        text: "Le courant entraîne les barques au cœur du Tableau 2 — Ski de Noël, entre pistes enneigées, lutins et décorations festives.",
+        text: "Le courant entraîne les barques au cœur du tableau Ski de Noël, entre pistes enneigées, lutins et décorations festives.",
         getButtons: () => [
           {
             label: "⛵ Continuer de naviguer",
@@ -1923,7 +1918,7 @@
       tableau_lune: {
         type: 'image',
         src: 'images/tableau_lune.jpg',
-        alt: 'Tableau 3 — Sur la lune enneigée de Noël',
+        alt: 'Tableau de la Lune enneigée de Noël',
         mapZoneId: 'embarcadere_gele',
         text: "Un monde fantastique astral lunaire avec des millions d'étoiles sur la lune enneigée de Noël fait voyager les aventuriers toujours au fil de l'eau, dans une pure féerie avec des étoiles plein les yeux.",
         getButtons: () => [
@@ -2027,9 +2022,10 @@
         type: 'video',
         src: 'videos/yetigrotte.mp4',
         mapZoneId: 'embarcadere_gele',
-        text: "Des yétis surgissent et avancent sur la partie de gauche de la grotte !",
+        delayedWordsMs: 4000,
+        text: "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.",
         secretWordsConfig: {
-          heading: "Utiliser le mot secret pour vous protéger des yétis",
+          heading: "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.",
           words: GROTTE_PROTECTION_WORDS,
           onSelectWord: (word) => {
             if (word === GROTTE_SECRET_WORD) {
@@ -2277,20 +2273,47 @@
       renderScene();
     }
 
+    function renderGrotteSecretWordsArea(scene) {
+      const secretHeadingEl = document.getElementById('secretWordsHeading');
+      const secretFeedbackEl = document.getElementById('secretWordsFeedback');
+      const actionsGrid = document.getElementById('actionsGrid');
+
+      if (!scene.secretWordsConfig) {
+        secretHeadingEl.style.display = 'none';
+        secretHeadingEl.textContent = '';
+        secretFeedbackEl.style.display = 'none';
+        secretFeedbackEl.textContent = '';
+        return;
+      }
+
+      if (!gameState.grotteWordsVisible) {
+        secretHeadingEl.style.display = 'none';
+        secretHeadingEl.textContent = '';
+        secretFeedbackEl.style.display = 'none';
+        secretFeedbackEl.textContent = '';
+        return;
+      }
+
+      secretHeadingEl.style.display = 'block';
+      secretHeadingEl.textContent = scene.secretWordsConfig.heading;
+      secretFeedbackEl.style.display = 'block';
+      secretFeedbackEl.textContent = gameState.grotteFeedbackMessage || '';
+
+      scene.secretWordsConfig.words.forEach((word) => {
+        const wordBtn = document.createElement('button');
+        wordBtn.type = 'button';
+        wordBtn.className = 'action-btn';
+        wordBtn.textContent = `✨ ${word}`;
+        wordBtn.onclick = () => scene.secretWordsConfig.onSelectWord(word);
+        actionsGrid.appendChild(wordBtn);
+      });
+    }
+
     function renderActionsGrid(scene) {
       const actionsGrid = document.getElementById('actionsGrid');
       actionsGrid.innerHTML = '';
 
-      if (scene.secretWordsConfig) {
-        scene.secretWordsConfig.words.forEach((word) => {
-          const wordBtn = document.createElement('button');
-          wordBtn.type = 'button';
-          wordBtn.className = 'action-btn';
-          wordBtn.textContent = `✨ ${word}`;
-          wordBtn.onclick = () => scene.secretWordsConfig.onSelectWord(word);
-          actionsGrid.appendChild(wordBtn);
-        });
-      }
+      renderGrotteSecretWordsArea(scene);
 
       const buttons = scene.getButtons();
       buttons.forEach((btnConfig) => {
@@ -2304,8 +2327,10 @@
 
     function goToScene(sceneKey) {
       clearYetiButtonTimer();
+      clearGrotteWordsTimer();
       gameState.currentScene = sceneKey;
       const nextScene = scenes[sceneKey];
+
       if (nextScene && nextScene.delayedButtonMs) {
         gameState.yetiButtonVisible = false;
         yetiButtonTimerId = setTimeout(() => {
@@ -2318,6 +2343,20 @@
       } else {
         gameState.yetiButtonVisible = true;
       }
+
+      if (nextScene && nextScene.delayedWordsMs) {
+        gameState.grotteWordsVisible = false;
+        grotteWordsTimerId = setTimeout(() => {
+          grotteWordsTimerId = null;
+          if (gameState.currentScene === sceneKey) {
+            gameState.grotteWordsVisible = true;
+            renderActionsGrid(nextScene);
+          }
+        }, nextScene.delayedWordsMs);
+      } else {
+        gameState.grotteWordsVisible = true;
+      }
+
       renderScene();
     }
 
@@ -2342,8 +2381,6 @@
 
       const mediaWrapper = document.getElementById('mediaWrapper');
       const sceneText = document.getElementById('sceneText');
-      const secretHeadingEl = document.getElementById('secretWordsHeading');
-      const secretFeedbackEl = document.getElementById('secretWordsFeedback');
 
       mediaWrapper.innerHTML = `
         <div id="top-hover-clue-banner">
@@ -2577,18 +2614,6 @@
         sceneText.innerHTML = scene.htmlText;
       } else {
         sceneText.textContent = typeof scene.getText === 'function' ? scene.getText() : scene.text;
-      }
-
-      if (scene.secretWordsConfig) {
-        secretHeadingEl.style.display = 'block';
-        secretHeadingEl.textContent = scene.secretWordsConfig.heading;
-        secretFeedbackEl.style.display = 'block';
-        secretFeedbackEl.textContent = gameState.grotteFeedbackMessage || '';
-      } else {
-        secretHeadingEl.style.display = 'none';
-        secretHeadingEl.textContent = '';
-        secretFeedbackEl.style.display = 'none';
-        secretFeedbackEl.textContent = '';
       }
 
       renderActionsGrid(scene);
@@ -3204,6 +3229,7 @@
 
     function resetGame() {
       clearYetiButtonTimer();
+      clearGrotteWordsTimer();
       gameState.currentScene = 'bureau';
       gameState.aubergeCompleted = false;
       gameState.grandePlaceLocked = false;
@@ -3224,6 +3250,7 @@
       gameState.queenChallengeFinished = false;
       gameState.queenCardDrawn = false;
       gameState.grotteFeedbackMessage = "";
+      gameState.grotteWordsVisible = true;
       gameState.selectedVisualChoice = null;
       gameState.visualRiddleMessage = "";
       gameState.alphaLockIndices = [0, 0, 0, 0, 0, 0];
