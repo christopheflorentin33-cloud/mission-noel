@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 27</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 29</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -296,7 +296,7 @@
 
     .alpha-lock-wheels {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -309,7 +309,7 @@
     }
 
     .alpha-step-btn {
-      width: 50px;
+      width: 48px;
       height: 28px;
       border-radius: 6px;
       border: 1px solid var(--accent-gold);
@@ -325,18 +325,37 @@
     }
 
     .alpha-letter-drum {
-      width: 50px;
-      height: 60px;
+      width: 48px;
+      height: 58px;
       border-radius: 8px;
       background: #060e1a;
       border: 2px solid #fde68a;
       color: #facc15;
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       user-select: none;
+    }
+
+    .six-letter-choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .word-proposal-pill {
+      background: rgba(27, 59, 111, 0.85);
+      border: 1px solid rgba(253, 230, 138, 0.65);
+      color: #fde68a;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
     }
 
     #top-hover-clue-banner {
@@ -486,6 +505,7 @@
       flex-wrap: wrap;
       gap: 14px;
       justify-content: center;
+      min-height: 52px;
     }
 
     .action-btn {
@@ -1058,7 +1078,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 27)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 29)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1202,16 +1222,17 @@
     const GROTTE_PROTECTION_WORDS = ["galaxie", "paillette", "etoile", "magie"];
     const GROTTE_SECRET_WORD = "etoile";
     const ALPHABET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-    const TARGET_PADLOCK_WORD = "SAPIN";
-    const PRISONERS_BARS_IMAGE = "images/prisonniers_barreaux.jpg";
+    const TARGET_CAVE_WORD = "ETOILE";
+    const SIX_LETTER_PROPOSALS = ["ETOILE", "COSMOS", "ORBITE", "SOLEIL"];
+    const PRISONERS_BARS_IMAGE = "images/grotteprison.jpeg";
 
     const RIDDLE_IMAGES = {
-      santaRedYellow: "images/pere_noel_rouge_fond_jaune.jpg",
-      elfYellowGreen: "images/lutin_jaune_fond_vert.jpg",
-      giftWhiteBlue: "images/cadeau_blanc_ruban_blanc_fond_bleu.jpg",
-      snowGlobeRedGreen: "images/boule_neige_rouge_fond_vert.jpg",
-      treeGreenWhite: "images/sapin_vert_fond_blanc.jpg",
-      lampOrangeRed: "images/lampe_orange_fond_rouge.jpg"
+      pereNoel: "images/pere_noel.jpeg",
+      lutin: "images/lutin.jpeg",
+      sapin: "images/sapin.jpeg",
+      cadeau: "images/cadeau.jpeg",
+      boule: "images/boule.jpeg",
+      lampe: "images/lampe.jpeg"
     };
 
     const ITEM_NAMES = {
@@ -1313,9 +1334,10 @@
       grotteFeedbackMessage: "",
       selectedVisualChoice: null,
       visualRiddleMessage: "",
-      alphaLockIndices: [0, 0, 0, 0, 0],
-      alphaLockMessage: "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.",
+      alphaLockIndices: [0, 0, 0, 0, 0, 0],
+      alphaLockMessage: "Faites défiler l'alphabet sur chaque molette pour former le mot à 6 lettres.",
       staffFreed: false,
+      yetiButtonVisible: false,
 
       currentSpinPlayer: null,
       currentSong: null,
@@ -1327,7 +1349,15 @@
       padlockMessage: "Tournez les 4 molettes de 0 à 9 puis validez le code."
     };
 
+    let yetiButtonTimerId = null;
     const avatarImages = {};
+
+    function clearYetiButtonTimer() {
+      if (yetiButtonTimerId !== null) {
+        clearTimeout(yetiButtonTimerId);
+        yetiButtonTimerId = null;
+      }
+    }
 
     function preloadWheelAvatars() {
       const uniquePlayers = new Map();
@@ -1559,22 +1589,26 @@
         type: 'video',
         src: 'videos/yeti.mp4',
         mapZoneId: 'auberge_sapin',
+        delayedButtonMs: 2000,
         text: "La deuxième porte (« AVALANCHE DU GRAND SAPIN ») s'ouvre sur un gigantesque Yéti qui approche dans la neige !",
-        getButtons: () => [
-          {
-            label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !",
-            danger: true,
-            action: () => {
-              if (gameState.aubergeCompleted) {
-                gameState.grandePlaceLocked = true;
-                gameState.returnToPlace6Ready = true;
-                goToScene('auberge_retour_hall');
-              } else {
-                goToScene('auberge_hall');
+        getButtons: () => {
+          if (!gameState.yetiButtonVisible) return [];
+          return [
+            {
+              label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !",
+              danger: true,
+              action: () => {
+                if (gameState.aubergeCompleted) {
+                  gameState.grandePlaceLocked = true;
+                  gameState.returnToPlace6Ready = true;
+                  goToScene('auberge_retour_hall');
+                } else {
+                  goToScene('auberge_hall');
+                }
               }
             }
-          }
-        ]
+          ];
+        }
       },
 
       auberge_retour_hall: {
@@ -1846,8 +1880,8 @@
 
       toboggan_magique: {
         type: 'image',
-        src: 'images/depart_en_barque.jpg',
-        alt: 'Tunnel magique qui s’ouvre devant les barques',
+        src: 'images/entreetunel.jpeg',
+        alt: 'Entrée dans le tunnel magique avant les tableaux',
         mapZoneId: 'embarcadere_gele',
         text: "Les aventuriers se font aspirer par un tunnel magique qui vient de s'ouvrir devant eux. La musique devient de plus en plus forte, de plus en plus féerique.",
         getButtons: () => [
@@ -1957,10 +1991,10 @@
 
       reine_montre_grotte: {
         type: 'image',
-        src: 'images/9f682cb1.jpeg',
-        alt: 'La Reine des Glaces montre aux aventuriers vus de dos la grotte de glace',
+        src: 'images/reine_grotte.jpeg',
+        alt: 'La Reine des Glaces met en garde les aventuriers dans la grotte',
         mapZoneId: 'embarcadere_gele',
-        htmlText: "La Reine des Glaces vous indique la suite du parcours à travers la grotte de glace.<div class='scene-subnote'>⚠️ Soyez prudents : vous avancez vers la grotte des yétis. Pensez bien à utiliser le mot secret pour vous protéger !</div>",
+        htmlText: "La Reine des Glaces vous met en garde et vous indique la suite du parcours à travers la grotte de glace.<div class='scene-subnote'>⚠️ Soyez prudents : vous avancez vers la grotte des yétis. Pensez bien à utiliser le mot secret pour vous protéger !</div>",
         getButtons: () => [
           {
             label: "❄️ Avancer dans la grotte",
@@ -1974,8 +2008,8 @@
 
       grotte_qui_se_separe: {
         type: 'image',
-        src: 'images/grotte_qui_se_separe.jpg',
-        alt: 'La grotte qui se sépare en deux parties',
+        src: 'images/grottesuite.jpeg',
+        alt: 'Les aventuriers continuent avec la grotte qui se sépare en deux parties',
         mapZoneId: 'embarcadere_gele',
         text: "La grotte semble se séparer en deux parties devant vous. Au loin, on entend des grognements menaçants et des cris d'appel à l'aide…",
         getButtons: () => [
@@ -1991,7 +2025,7 @@
 
       video_grotte_yetis: {
         type: 'video',
-        src: 'videos/grotteyetis.mp4',
+        src: 'videos/yetigrotte.mp4',
         mapZoneId: 'embarcadere_gele',
         text: "Des yétis surgissent et avancent sur la partie de gauche de la grotte !",
         secretWordsConfig: {
@@ -2011,10 +2045,11 @@
       },
 
       video_grotte_yetis_fin: {
-        type: 'video',
-        src: 'videos/grotteyetisfin.mp4',
+        type: 'image',
+        src: 'images/grottefinyeti.jpeg',
+        alt: 'Un éboulement de neige bloque le passage de gauche après le passage des yétis',
         mapZoneId: 'embarcadere_gele',
-        text: "Un éboulement de neige se déclenche et bloque l'avance des yétis !",
+        text: "Un éboulement de neige se déclenche et bloque complètement le passage de gauche : l'avance des yétis est stoppée !",
         getButtons: () => [
           {
             label: "➡️ S'éloigner en prenant la partie droite de la grotte",
@@ -2029,7 +2064,7 @@
       employes_prisonniers: {
         type: 'image',
         src: PRISONERS_BARS_IMAGE,
-        alt: 'Les personnels du village de Noël derrière les barreaux',
+        alt: 'Les salariés du village de Noël derrière les barreaux dans la grotte',
         mapZoneId: null,
         text: "Les personnels du village de Noël ! Bûcherons, techniciens du téléphérique, forgeron… il faut trouver le moyen de les délivrer.",
         getButtons: () => [
@@ -2053,9 +2088,9 @@
             action: () => {
               if (gameState.selectedVisualChoice === 'B') {
                 gameState.visualRiddleMessage = "";
-                gameState.alphaLockIndices = [0, 0, 0, 0, 0];
-                gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
-                goToScene('cadenas_prisonniers_sapin');
+                gameState.alphaLockIndices = [0, 0, 0, 0, 0, 0];
+                gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 6 lettres.";
+                goToScene('cadenas_prisonniers_etoile');
               } else {
                 gameState.visualRiddleMessage = gameState.selectedVisualChoice
                   ? `Choix ${gameState.selectedVisualChoice} incorrect.`
@@ -2067,22 +2102,22 @@
         ]
       },
 
-      cadenas_prisonniers_sapin: {
+      cadenas_prisonniers_etoile: {
         type: 'alpha_padlock',
-        text: "Faites défiler l'alphabet sur chaque molette à l'aide des flèches ▲ et ▼ pour former le mot à 5 lettres, puis validez.",
+        text: "Faites défiler l'alphabet sur chaque molette à l'aide des flèches ▲ et ▼ pour former le mot à 6 lettres du cadenas grotte de glace, puis validez.",
         getButtons: () => [
           {
-            label: "🔐 Valider le mot affiché dans le cadenas",
+            label: "🔐 Valider le mot affiché dans le cadenas grotte de glace",
             action: () => {
               const formedWord = gameState.alphaLockIndices
                 .map((idx) => ALPHABET_LETTERS[idx])
                 .join('');
-              if (formedWord === TARGET_PADLOCK_WORD) {
+              if (formedWord === TARGET_CAVE_WORD) {
                 gameState.staffFreed = true;
                 addInventoryItem('staff_freed');
                 goToScene('employes_delivres');
               } else {
-                gameState.alphaLockMessage = `Le mot « ${formedWord} » n'ouvre pas le cadenas. Continuez de faire défiler l'alphabet.`;
+                gameState.alphaLockMessage = `Le mot « ${formedWord} » n'ouvre pas le cadenas grotte de glace. Continuez de faire défiler l'alphabet.`;
                 renderScene();
               }
             }
@@ -2092,10 +2127,10 @@
 
       employes_delivres: {
         type: 'image',
-        src: 'images/retour_dans_le_hall_6_personnages.jpg',
-        alt: 'Les personnels du village de Noël délivrés',
+        src: 'images/grotteprisonfin.jpeg',
+        alt: 'La grille de la prison ouverte avec les salariés du village de Noël qui en sortent',
         mapZoneId: 'auberge_sapin',
-        text: "Bravo ! Le mot SAPIN a déverrouillé le cadenas : les bûcherons, les techniciens du téléphérique et le forgeron sont enfin délivrés et prêts à prêter main-forte à l'équipe !",
+        text: "Bravo ! Le mot ETOILE a déverrouillé le cadenas grotte de glace : la grille s'ouvre et les bûcherons, les techniciens du téléphérique et le forgeron sortent de la prison prêts à prêter main-forte à l'équipe !",
         getButtons: () => [
           {
             label: "🗺️ Ouvrir la carte interactive",
@@ -2238,12 +2273,51 @@
     function rotateAlphaWheel(colIndex, delta) {
       const len = ALPHABET_LETTERS.length;
       gameState.alphaLockIndices[colIndex] = (gameState.alphaLockIndices[colIndex] + delta + len) % len;
-      gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
+      gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 6 lettres.";
       renderScene();
     }
 
+    function renderActionsGrid(scene) {
+      const actionsGrid = document.getElementById('actionsGrid');
+      actionsGrid.innerHTML = '';
+
+      if (scene.secretWordsConfig) {
+        scene.secretWordsConfig.words.forEach((word) => {
+          const wordBtn = document.createElement('button');
+          wordBtn.type = 'button';
+          wordBtn.className = 'action-btn';
+          wordBtn.textContent = `✨ ${word}`;
+          wordBtn.onclick = () => scene.secretWordsConfig.onSelectWord(word);
+          actionsGrid.appendChild(wordBtn);
+        });
+      }
+
+      const buttons = scene.getButtons();
+      buttons.forEach((btnConfig) => {
+        const button = document.createElement('button');
+        button.className = 'action-btn' + (btnConfig.danger ? ' danger' : '');
+        button.textContent = btnConfig.label;
+        button.onclick = btnConfig.action;
+        actionsGrid.appendChild(button);
+      });
+    }
+
     function goToScene(sceneKey) {
+      clearYetiButtonTimer();
       gameState.currentScene = sceneKey;
+      const nextScene = scenes[sceneKey];
+      if (nextScene && nextScene.delayedButtonMs) {
+        gameState.yetiButtonVisible = false;
+        yetiButtonTimerId = setTimeout(() => {
+          yetiButtonTimerId = null;
+          if (gameState.currentScene === sceneKey) {
+            gameState.yetiButtonVisible = true;
+            renderActionsGrid(nextScene);
+          }
+        }, nextScene.delayedButtonMs);
+      } else {
+        gameState.yetiButtonVisible = true;
+      }
       renderScene();
     }
 
@@ -2270,7 +2344,6 @@
       const sceneText = document.getElementById('sceneText');
       const secretHeadingEl = document.getElementById('secretWordsHeading');
       const secretFeedbackEl = document.getElementById('secretWordsFeedback');
-      const actionsGrid = document.getElementById('actionsGrid');
 
       mediaWrapper.innerHTML = `
         <div id="top-hover-clue-banner">
@@ -2288,11 +2361,11 @@
           <div class="riddle-four-grid">
             <div class="riddle-tile">
               <span class="riddle-tile-num">1</span>
-              <img src="${RIDDLE_IMAGES.santaRedYellow}" alt="Père Noël rouge fond jaune" />
+              <img src="${RIDDLE_IMAGES.pereNoel}" alt="Père Noël" />
             </div>
             <div class="riddle-tile">
               <span class="riddle-tile-num">2</span>
-              <img src="${RIDDLE_IMAGES.elfYellowGreen}" alt="Lutin jaune fond vert" />
+              <img src="${RIDDLE_IMAGES.lutin}" alt="Lutin" />
             </div>
             <div class="riddle-tile tile-missing-slot">
               <span class="riddle-tile-num">3</span>
@@ -2300,24 +2373,24 @@
             </div>
             <div class="riddle-tile">
               <span class="riddle-tile-num">4</span>
-              <img src="${RIDDLE_IMAGES.giftWhiteBlue}" alt="Cadeau blanc ruban blanc fond bleu" />
+              <img src="${RIDDLE_IMAGES.cadeau}" alt="Cadeau" />
             </div>
           </div>
 
           <div class="riddle-choices-row">
             <button type="button" class="riddle-choice-card ${sel === 'A' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('A')">
               <span class="choice-letter-badge">A</span>
-              <img src="${RIDDLE_IMAGES.snowGlobeRedGreen}" alt="Boule de neige rouge fond vert" />
+              <img src="${RIDDLE_IMAGES.boule}" alt="Boule" />
             </button>
 
             <button type="button" class="riddle-choice-card ${sel === 'B' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('B')">
               <span class="choice-letter-badge">B</span>
-              <img src="${RIDDLE_IMAGES.treeGreenWhite}" alt="Sapin vert fond blanc" />
+              <img src="${RIDDLE_IMAGES.sapin}" alt="Sapin" />
             </button>
 
             <button type="button" class="riddle-choice-card ${sel === 'C' ? 'selected' : ''}" onclick="selectVisualRiddleChoice('C')">
               <span class="choice-letter-badge">C</span>
-              <img src="${RIDDLE_IMAGES.lampOrangeRed}" alt="Lampe orange fond rouge" />
+              <img src="${RIDDLE_IMAGES.lampe}" alt="Lampe" />
             </button>
           </div>
 
@@ -2344,10 +2417,15 @@
           })
           .join('');
 
+        const proposalsHtml = SIX_LETTER_PROPOSALS
+          .map((word) => `<span class="word-proposal-pill">${word}</span>`)
+          .join('');
+
         lockStage.innerHTML = `
-          <img class="bg-prison" src="${PRISONERS_BARS_IMAGE}" alt="Personnel du village derrière les barreaux" />
+          <img class="bg-prison" src="${PRISONERS_BARS_IMAGE}" alt="Personnel du village emprisonnés" />
           <div class="fairground-padlock-panel">
-            <div class="fairground-lock-title">🎡 CADENAS FORAIN — MOT À 5 LETTRES</div>
+            <div class="fairground-lock-title">❄️ CADENAS GROTTE DE GLACE — MOT À 6 LETTRES</div>
+            <div class="six-letter-choices">${proposalsHtml}</div>
             <div class="alpha-lock-wheels">${wheelsHtml}</div>
             <div style="font-weight:700; color:#fde68a; font-size:0.92rem; text-align:center;">
               ${gameState.alphaLockMessage || ''}
@@ -2501,22 +2579,11 @@
         sceneText.textContent = typeof scene.getText === 'function' ? scene.getText() : scene.text;
       }
 
-      actionsGrid.innerHTML = '';
-
       if (scene.secretWordsConfig) {
         secretHeadingEl.style.display = 'block';
         secretHeadingEl.textContent = scene.secretWordsConfig.heading;
         secretFeedbackEl.style.display = 'block';
         secretFeedbackEl.textContent = gameState.grotteFeedbackMessage || '';
-
-        scene.secretWordsConfig.words.forEach((word) => {
-          const wordBtn = document.createElement('button');
-          wordBtn.type = 'button';
-          wordBtn.className = 'action-btn';
-          wordBtn.textContent = `✨ ${word}`;
-          wordBtn.onclick = () => scene.secretWordsConfig.onSelectWord(word);
-          actionsGrid.appendChild(wordBtn);
-        });
       } else {
         secretHeadingEl.style.display = 'none';
         secretHeadingEl.textContent = '';
@@ -2524,14 +2591,7 @@
         secretFeedbackEl.textContent = '';
       }
 
-      const buttons = scene.getButtons();
-      buttons.forEach((btnConfig) => {
-        const button = document.createElement('button');
-        button.className = 'action-btn' + (btnConfig.danger ? ' danger' : '');
-        button.textContent = btnConfig.label;
-        button.onclick = btnConfig.action;
-        actionsGrid.appendChild(button);
-      });
+      renderActionsGrid(scene);
     }
 
     function openVisualModal(imgSrc, titleText, descText = '', isFullscreen = false) {
@@ -3143,6 +3203,7 @@
     }
 
     function resetGame() {
+      clearYetiButtonTimer();
       gameState.currentScene = 'bureau';
       gameState.aubergeCompleted = false;
       gameState.grandePlaceLocked = false;
@@ -3165,9 +3226,10 @@
       gameState.grotteFeedbackMessage = "";
       gameState.selectedVisualChoice = null;
       gameState.visualRiddleMessage = "";
-      gameState.alphaLockIndices = [0, 0, 0, 0, 0];
-      gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
+      gameState.alphaLockIndices = [0, 0, 0, 0, 0, 0];
+      gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 6 lettres.";
       gameState.staffFreed = false;
+      gameState.yetiButtonVisible = true;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
       gameState.songAttemptCount = 0;
