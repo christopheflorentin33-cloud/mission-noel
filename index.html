@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 48</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 49</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -137,6 +137,15 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    @keyframes sceneFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .scene-fade-in {
+      animation: sceneFadeIn 0.85s ease-in-out forwards;
     }
 
     .crossfade-stage {
@@ -1162,7 +1171,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 48)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 49)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1179,7 +1188,7 @@
   </main>
 
   <footer>
-    <span>Équipe active : <strong id="teamCount">3 agents (Claudine, Léa, Christopher)</strong></span>
+    <span>Équipe active : <strong id="teamCount">3 agents (Léa, Christophe, Claudine)</strong></span>
     <button class="reset-link" onclick="resetGame()">Recommencer l'aventure</button>
   </footer>
 
@@ -2009,6 +2018,8 @@
             label: "🌉 Aller au pont",
             action: () => {
               gameState.marcheCompleted = true;
+              gameState.teamSize = 10;
+              updateTeamDisplay();
               goToScene('pont');
             }
           }
@@ -2850,12 +2861,32 @@
           return [
             {
               label: "🚪 Sortir du train",
-              action: () => {
-                document.getElementById('sceneText').textContent = "Vous descendez sur le quai de la grande gare souterraine de Noël !";
-              }
+              action: () => goToScene('sortie_hyperloop')
             }
           ];
         }
+      },
+
+      sortie_hyperloop: {
+        type: 'image',
+        src: 'images/sortie_hyperloop.jpg',
+        alt: 'Les aventuriers sortent du train Hyperloop dans la gare souterraine',
+        mapZoneId: 'refuge_altitude',
+        text: "Les aventuriers sortent du train Hyperloop les yeux pleins d’étoiles, émerveillés par la beauté féerique de la gare souterraine de Noël ! Deux directions s'offrent maintenant à eux.",
+        getButtons: () => [
+          {
+            label: "⚒️ Aller à l’atelier des forgerons",
+            action: () => {
+              document.getElementById('sceneText').textContent = "Direction l’atelier des forgerons ! (Scène suivante à ajouter dans le prochain index.)";
+            }
+          },
+          {
+            label: "🦌 Aller à la clairière des rennes",
+            action: () => {
+              document.getElementById('sceneText').textContent = "Direction la clairière des rennes ! (Scène suivante à ajouter dans le prochain index.)";
+            }
+          }
+        ]
       },
 
       gare_telepherique: {
@@ -3282,7 +3313,7 @@
           mediaWrapper.appendChild(cfStage);
         } else if (scene.type === 'refuge_padlock') {
           const lockStage = document.createElement('div');
-          lockStage.className = 'fairground-lock-stage';
+          lockStage.className = 'fairground-lock-stage scene-fade-in';
 
           const wheelsHtml = gameState.refugeLockIndices
             .map((digitIdx, colIdx) => {
@@ -3311,7 +3342,7 @@
           mediaWrapper.appendChild(lockStage);
         } else if (scene.type === 'visual_riddle') {
           const stage = document.createElement('div');
-          stage.className = 'visual-riddle-stage';
+          stage.className = 'visual-riddle-stage scene-fade-in';
 
           stage.innerHTML = `
             <div class="riddle-four-grid">
@@ -3354,7 +3385,7 @@
           mediaWrapper.appendChild(stage);
         } else if (scene.type === 'alpha_padlock') {
           const lockStage = document.createElement('div');
-          lockStage.className = 'fairground-lock-stage';
+          lockStage.className = 'fairground-lock-stage scene-fade-in';
 
           const wheelsHtml = gameState.alphaLockIndices
             .map((letterIdx, colIdx) => {
@@ -3458,6 +3489,7 @@
           activeVideoSrc = scene.src;
 
           video.src = scene.src;
+          video.className = 'scene-fade-in';
           video.loop = scene.loopVideo === false ? false : true;
           video.playsInline = true;
           video.controls = false;
@@ -3504,6 +3536,7 @@
           }
         } else {
           const img = document.createElement('img');
+          img.className = 'scene-fade-in';
           const resolvedSrc = typeof scene.getSrc === 'function' ? scene.getSrc() : scene.src;
           if (scene.fallbackSrc) {
             img.addEventListener('error', () => {
@@ -4364,10 +4397,13 @@
 
     function updateTeamDisplay() {
       const el = document.getElementById('teamCount');
-      if (gameState.teamSize === 6) {
-        el.textContent = '6 agents (Claudine, Léa, Christopher, Clara, Jessica, Xavier)';
+      if (!el) return;
+      if (gameState.marcheCompleted || gameState.teamSize >= 10) {
+        el.textContent = '10 agents (Léa, Christophe, Claudine, Jessica, Xavier, Clara, Loïc, Céline, Loéline, Lison)';
+      } else if (gameState.aubergeCompleted || gameState.teamSize >= 6) {
+        el.textContent = '6 agents (Léa, Christophe, Claudine, Jessica, Xavier, Clara)';
       } else {
-        el.textContent = '3 agents (Claudine, Léa, Christopher)';
+        el.textContent = '3 agents (Léa, Christophe, Claudine)';
       }
     }
 
