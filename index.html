@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 49</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 50</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1171,7 +1171,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 49)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 50)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1545,6 +1545,7 @@
     let openTrapFadeFinishTimerId = null;
     let openTrapButtonTimerId = null;
     let trainSequenceTimerId = null;
+    let trainButtonTimerId = null;
     let lastWheelTickSlice = -1;
     let activeVideoKey = null;
     let activeVideoSrc = null;
@@ -1606,6 +1607,10 @@
       if (trainSequenceTimerId !== null) {
         clearTimeout(trainSequenceTimerId);
         trainSequenceTimerId = null;
+      }
+      if (trainButtonTimerId !== null) {
+        clearTimeout(trainButtonTimerId);
+        trainButtonTimerId = null;
       }
     }
 
@@ -2058,12 +2063,16 @@
             ];
           }
 
-          const backScene = gameState.aubergeCompleted ? 'auberge_retour_hall' : 'grande_place';
           const forceScene = gameState.aubergeCompleted ? 'pont_forcer_6' : 'pont_forcer_3';
           const btns = [
             {
               label: "↩️ Rebrousser chemin",
-              action: () => goToScene(backScene)
+              action: () => {
+                if (gameState.aubergeCompleted) {
+                  gameState.returnToPlace6Ready = true;
+                }
+                goToScene('grande_place');
+              }
             },
             {
               label: "💥 Forcer le passage",
@@ -2122,7 +2131,10 @@
           const list = [
             {
               label: "↩️ Rebrousser chemin",
-              action: () => goToScene('auberge_retour_hall')
+              action: () => {
+                gameState.returnToPlace6Ready = true;
+                goToScene('grande_place');
+              }
             }
           ];
           if (!gameState.marcheCompleted) {
@@ -2852,9 +2864,9 @@
         mapZoneId: 'refuge_altitude',
         getText: () => {
           if (gameState.trainSlideIndex === 1) {
-            return "Le train s'immobilise dans une grande gare de pierre sur le thème de Noël, toute illuminée et ornée de grands sapins. Tout y est décoré : des lutins circulent comme des passagers avec leurs valises, entre les guichets, les escaliers et la grande horloge.";
+            return "Les portes s’ouvrent doucement sur un rêve éveillé : une cathédrale de pierre et de sapins illuminés, où le temps semble suspendu au son de la grande horloge et des pas feutrés des lutins voyageurs.";
           }
-          return "À travers les vitres du train Hyperloop se dévoile un décor enchanté : le village souterrain des lutins, illuminé de mille feux, où se dressent leurs petites habitations biscornues.";
+          return "L’Hyperloop glisse dans son halo de lumière au-dessus d’un monde secret où scintillent mille lanternes. En contrebas, les toits biscornus des lutins murmurent la magie de Noël tandis que le train file vers l’inconnu…";
         },
         getButtons: () => {
           if (!gameState.trainButtonVisible) return [];
@@ -3146,8 +3158,14 @@
               topImg.classList.add('visible');
             }
             gameState.trainSlideIndex = 1;
-            gameState.trainButtonVisible = true;
             renderScene({ preserveCrossfade: true });
+            trainButtonTimerId = setTimeout(() => {
+              trainButtonTimerId = null;
+              if (gameState.currentScene === 'train_voyage') {
+                gameState.trainButtonVisible = true;
+                renderActionsGrid(scenes.train_voyage);
+              }
+            }, 6000);
           }
         }, 6000);
       }
@@ -3313,7 +3331,7 @@
           mediaWrapper.appendChild(cfStage);
         } else if (scene.type === 'refuge_padlock') {
           const lockStage = document.createElement('div');
-          lockStage.className = 'fairground-lock-stage scene-fade-in';
+          lockStage.className = 'fairground-lock-stage';
 
           const wheelsHtml = gameState.refugeLockIndices
             .map((digitIdx, colIdx) => {
@@ -3385,7 +3403,7 @@
           mediaWrapper.appendChild(stage);
         } else if (scene.type === 'alpha_padlock') {
           const lockStage = document.createElement('div');
-          lockStage.className = 'fairground-lock-stage scene-fade-in';
+          lockStage.className = 'fairground-lock-stage';
 
           const wheelsHtml = gameState.alphaLockIndices
             .map((letterIdx, colIdx) => {
