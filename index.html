@@ -552,6 +552,12 @@
       padding: 14px 18px;
       border-left: 4px solid var(--accent-gold);
       border-radius: 8px;
+      transition: opacity 0.45s ease;
+      opacity: 1;
+    }
+
+    .scene-text.text-fading {
+      opacity: 0;
     }
 
     .scene-subnote {
@@ -1432,6 +1438,7 @@
             <button class="action-btn" id="takePhotoBtn" onclick="startPhotoCountdown()" style="display:none;" disabled>📷 Faire la photo</button>
             <button class="action-btn" id="anotherSongBtn" onclick="pickAnotherSongForCurrentPlayer()" disabled>🎵 Autre chanson (chance suivante)</button>
             <button class="action-btn" id="validateChallengeBtn" onclick="validateCurrentPlayerChallenge()" disabled>✅ Défi validé</button>
+            <button class="action-btn danger" id="failQueenChallengeBtn" onclick="failQueenPlayerChallenge()" style="display:none;" disabled>❌ Défi perdu</button>
             <button class="action-btn" id="goChaletsBtn" onclick="goToChaletsFromWheel()" style="display:none;">🏠 Accéder aux chalets</button>
             <button class="action-btn" id="finishQueenWheelBtn" onclick="finishQueenWheelAndContinue()" style="display:none;">✨ Poursuivre l'aventure</button>
             <button class="action-btn" id="finishPhotoWheelBtn" onclick="finishPhotoWheelAndContinue()" style="display:none;">⚒️ Entrer dans l’atelier</button>
@@ -1449,7 +1456,7 @@
         <aside class="photo-booth-panel" id="photoBoothPanel" style="display:none;">
           <div class="magic-words-header">
             <span>📷 Objectif photo</span>
-            <span id="photoCounter">0 / 10</span>
+            <span id="photoCounter">0 / 5</span>
           </div>
           <div class="photo-lens-frame" id="photoLensFrame">
             <div class="photo-lens-flash" id="photoLensFlash"></div>
@@ -1470,7 +1477,7 @@
     <div class="fullscreen-photo-box">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
         <span id="photoModalTitle" style="color:var(--accent-gold); font-weight:800; font-size:1.2rem;">📷 SÉANCE PHOTO DU LUTIN</span>
-        <span id="photoModalCounter" style="color:#fde68a; font-weight:700; font-size:1rem;">0 / 10</span>
+        <span id="photoModalCounter" style="color:#fde68a; font-weight:700; font-size:1rem;">0 / 5</span>
       </div>
 
       <div class="fullscreen-photo-stage" id="fullscreenPhotoStage">
@@ -1594,7 +1601,9 @@
       christopher: 'images/christopher.jpeg'
     };
 
-    const PHOTO_FIXED_ORDER = ['loic', 'jessica', 'lea', 'clara', 'lison'];
+    const WORKSHOP_PHOTO_TARGET_COUNT = 5;
+    const WORKSHOP_PHOTO_ORDER = ['loic', 'jessica', 'lea', 'clara', 'lison'];
+    const REINDEER_PHOTO_ORDER = ['loeline', 'celine', 'xavier', 'claudine', 'christopher'];
 
     const GROTTE_PROTECTION_WORDS = ["galaxie", "paillette", "etoile", "magie"];
     const GROTTE_SECRET_WORD = "etoile";
@@ -1720,10 +1729,13 @@
       inventory: [],
 
       wheelMode: 'marche',
+      photoPhase: 'workshop',
       wheelDoneIds: [],
       queenDoneIds: [],
       photoDoneIds: [],
+      reindeerPhotoDoneIds: [],
       photoChallengeFinished: false,
+      reindeerPhotoFinished: false,
       photoInProgress: false,
       photoTakenForCurrent: false,
       postHyperloopUnlocked: false,
@@ -1791,10 +1803,25 @@
     let photoCountdownIntervalId = null;
     let photoRevealTimerId = null;
     let photoFlashTimerId = null;
+    let textFadeTimerId = null;
     let lastWheelTickSlice = -1;
     let activeVideoKey = null;
     let activeVideoSrc = null;
     const avatarImages = {};
+
+    function applySceneTextWithFade(sceneTextEl, newText) {
+      if (!sceneTextEl) return;
+      if (textFadeTimerId !== null) {
+        clearTimeout(textFadeTimerId);
+        textFadeTimerId = null;
+      }
+      sceneTextEl.classList.add('text-fading');
+      textFadeTimerId = setTimeout(() => {
+        textFadeTimerId = null;
+        sceneTextEl.textContent = newText;
+        sceneTextEl.classList.remove('text-fading');
+      }, 220);
+    }
 
     function clearPhotoTimers() {
       if (photoCountdownIntervalId !== null) {
@@ -2334,6 +2361,7 @@
       video_liberation_marche: {
         type: 'video',
         src: 'videos/marchenoel.mp4',
+        loopVideo: false,
         mapZoneId: 'marche_noel',
         text: "Le chalet qui était fermé s'ouvre sur la libération de nouveaux personnages !",
         getButtons: () => [
@@ -2642,16 +2670,9 @@
         loopVideo: false,
         mapZoneId: 'embarcadere_gele',
         text: "La traversée se poursuit sur la banquise magique dans un tourbillon de lumière et de féerie.",
-        onVideoEnded: (videoEl) => {
-          gameState.tunnelPlayCount += 1;
-          if (gameState.tunnelPlayCount === 1) {
-            gameState.tunnelButtonVisible = true;
-            renderActionsGrid(scenes.tableau_tunnel_video);
-            if (videoEl) {
-              videoEl.currentTime = 0;
-              videoEl.play().catch(() => {});
-            }
-          }
+        onVideoEnded: () => {
+          gameState.tunnelButtonVisible = true;
+          renderActionsGrid(scenes.tableau_tunnel_video);
         },
         getButtons: () => {
           if (!gameState.tunnelButtonVisible) return [];
@@ -2685,7 +2706,7 @@
         mapZoneId: 'embarcadere_gele',
         getText: () => {
           if (gameState.queenChallengeFinished) {
-            return "Les 10 mots magiques sont révélés sur le côté droit de la roue ! Gardez-les en mémoire pour la suite du parcours.";
+            return "Les tours de la roue sont terminés ! Gardez vos mots magiques en mémoire pour la suite du parcours.";
           }
           return "10 joueurs sur la roue (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime aux membres du groupe. Collectez le plus de mot en commun pour trouver le mot secret.";
         },
@@ -2747,12 +2768,7 @@
         loopVideo: false,
         mapZoneId: 'embarcadere_gele',
         delayedWordsMs: 3000,
-        getText: () => {
-          if (gameState.grotteSecretWordArmed) {
-            return "Grâce au mot secret ‘étoile’, les yétis sont engloutis dans une avalanche de neige !";
-          }
-          return "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.";
-        },
+        getText: () => "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.",
         onVideoEnded: () => {
           if (gameState.grotteSecretWordArmed) {
             gameState.grotteFeedbackMessage = "";
@@ -2765,7 +2781,9 @@
           onSelectWord: (word) => {
             if (word === GROTTE_SECRET_WORD) {
               gameState.grotteSecretWordArmed = true;
-              gameState.grotteFeedbackMessage = "Grâce au mot secret ‘étoile’, les yétis sont engloutis dans une avalanche de neige !";
+              gameState.grotteFeedbackMessage = "";
+              const sceneTextEl = document.getElementById('sceneText');
+              applySceneTextWithFade(sceneTextEl, "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.");
               renderScene({ preserveVideo: true });
             } else {
               gameState.grotteFeedbackMessage = `Le mot « ${word} » ne repousse pas les yétis ! Essayez un autre mot secret.`;
@@ -3278,11 +3296,11 @@
         src: 'images/lutinphoto.jpeg',
         alt: 'Un lutin photographe officiel du Père Noël devant l’atelier des forgerons',
         mapZoneId: 'atelier_forgeron',
-        text: "Devant la porte de l’atelier se tient le lutin photographe officiel du Père Noël, son drôle d’appareil photo en bandoulière. Il vous annonce avec un grand sourire qu’il ne laissera les aventuriers entrer dans l’atelier des forgerons que si, et uniquement si, chacun accepte de jouer le jeu d’une séance photo très particulière !",
+        text: "Devant la porte de l’atelier se tient le lutin photographe officiel du Père Noël, son drôle d’appareil photo en bandoulière. Il vous annonce avec un grand sourire qu’il ne laissera les aventuriers entrer dans l’atelier des forgerons que si, et uniquement si, 5 aventuriers jouent le jeu de cette séance photo particulière !",
         getButtons: () => [
           {
-            label: "📸 Commencer la séance photo",
-            action: () => openWheelModal('photo')
+            label: "📸 Commencer la séance photo (5 photos)",
+            action: () => openWheelModal('photo', 'workshop')
           },
           {
             label: "🗺️ Accès à la carte interactive",
@@ -3296,11 +3314,11 @@
         src: 'images/clairiere_rennes.jpg',
         alt: 'La clairière aux rennes',
         mapZoneId: 'clairiere_rennes',
-        text: "Bienvenue dans la Clairière aux Rennes ! Les 8 rennes du Père Noël profitent de la neige paisible autour de la barrière en bois.",
+        text: "La clairière aux rennes dévoile la beauté majestueuse de ces animaux paisibles au milieu de la neige et des sapins. Les aventuriers admirent leur grâce, mais se demandent comment ils pourront s'envoler avec eux…",
         getButtons: () => [
           {
             label: "⚒️ Aller à l’atelier des forgerons",
-            action: () => goToScene('atelier_forgerons_devant')
+            action: () => goToScene('lutin_forgeron')
           },
           {
             label: "🗺️ Accès à la carte interactive",
@@ -4330,13 +4348,30 @@
       }
     }
 
+    function getPhotoTargetCount() {
+      return WORKSHOP_PHOTO_TARGET_COUNT;
+    }
+
+    function getActivePhotoOrder() {
+      return gameState.photoPhase === 'reindeer' ? REINDEER_PHOTO_ORDER : WORKSHOP_PHOTO_ORDER;
+    }
+
     function getActivePlayers() {
-      return (gameState.wheelMode === 'queen' || gameState.wheelMode === 'photo') ? QUEEN_PLAYERS : MARCHE_PLAYERS;
+      if (gameState.wheelMode === 'queen') return QUEEN_PLAYERS;
+      if (gameState.wheelMode === 'photo') {
+        const order = getActivePhotoOrder();
+        return order
+          .map((id) => QUEEN_PLAYERS.find((p) => p.id === id))
+          .filter(Boolean);
+      }
+      return MARCHE_PLAYERS;
     }
 
     function getActiveDoneIds() {
       if (gameState.wheelMode === 'queen') return gameState.queenDoneIds;
-      if (gameState.wheelMode === 'photo') return gameState.photoDoneIds;
+      if (gameState.wheelMode === 'photo') {
+        return gameState.photoPhase === 'reindeer' ? gameState.reindeerPhotoDoneIds : gameState.photoDoneIds;
+      }
       return gameState.wheelDoneIds;
     }
 
@@ -4469,8 +4504,10 @@
       clearPhotoTimers();
       gameState.photoInProgress = false;
       gameState.photoTakenForCurrent = false;
+      const doneCount = getActiveDoneIds().length;
+      const targetCount = getPhotoTargetCount();
       const counterEl = document.getElementById('photoCounter');
-      if (counterEl) counterEl.textContent = `${gameState.photoDoneIds.length} / ${QUEEN_PLAYERS.length}`;
+      if (counterEl) counterEl.textContent = `${doneCount} / ${targetCount}`;
       const contentEl = document.getElementById('photoLensContent');
       if (contentEl) {
         contentEl.className = 'photo-lens-countdown';
@@ -4491,6 +4528,8 @@
 
       const pickedPlayer = gameState.currentSpinPlayer;
       const imgSrc = PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img;
+      const doneCount = getActiveDoneIds().length;
+      const targetCount = getPhotoTargetCount();
 
       const popupEl = document.getElementById('photoBoothModal');
       const titleEl = document.getElementById('photoModalTitle');
@@ -4503,7 +4542,7 @@
       const flashEl = document.getElementById('fullscreenPhotoFlash');
 
       if (titleEl) titleEl.textContent = `📷 SÉANCE PHOTO — ${pickedPlayer.name.toUpperCase()}`;
-      if (modalCounterEl) modalCounterEl.textContent = `${gameState.photoDoneIds.length} / ${QUEEN_PLAYERS.length}`;
+      if (modalCounterEl) modalCounterEl.textContent = `${doneCount} / ${targetCount}`;
       if (validateBtn) validateBtn.disabled = true;
       if (photoImgEl) {
         photoImgEl.style.display = 'none';
@@ -4564,9 +4603,10 @@
       validateCurrentPlayerChallenge();
     }
 
-    function openWheelModal(mode = 'marche') {
+    function openWheelModal(mode = 'marche', photoPhase = 'workshop') {
       clearPhotoTimers();
       gameState.wheelMode = mode;
+      gameState.photoPhase = photoPhase;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
       gameState.queenCardDrawn = false;
@@ -4583,6 +4623,7 @@
       const headerTitle = document.getElementById('wheelModalHeaderTitle');
       const instrText = document.getElementById('wheelInstructionText');
       const photoPanel = document.getElementById('photoBoothPanel');
+      const finishPhotoBtn = document.getElementById('finishPhotoWheelBtn');
 
       layoutEl.classList.remove('queen-mode', 'photo-mode');
       photoPanel.style.display = 'none';
@@ -4590,14 +4631,22 @@
       if (mode === 'photo') {
         layoutEl.classList.add('photo-mode');
         photoPanel.style.display = 'flex';
-        headerTitle.textContent = '📸 ROUE DU LUTIN PHOTOGRAPHE — 10 JOUEURS';
-        instrText.textContent =
-          "Pour valider le défi, la personne qui sera tirée au sort doit faire une grimace consistant à loucher et tirer la langue.";
-        document.getElementById('wheelPickedName').textContent = gameState.photoChallengeFinished
+        const isReindeer = photoPhase === 'reindeer';
+        const isFinished = isReindeer ? gameState.reindeerPhotoFinished : gameState.photoChallengeFinished;
+        headerTitle.textContent = isReindeer
+          ? '📸 ROUE DU LUTIN PHOTOGRAPHE — ENVOL DES RENNES (5 PHOTOS)'
+          : '📸 ROUE DU LUTIN PHOTOGRAPHE — ENTRÉE ATELIER (5 PHOTOS)';
+        instrText.textContent = isReindeer
+          ? "5 photos sont nécessaires juste avant de faire voler les rennes : pour valider le défi, la personne tirée au sort doit faire une grimace consistant à loucher et tirer la langue."
+          : "5 photos permettent de rentrer dans l’atelier des forgerons : pour valider le défi, la personne tirée au sort doit faire une grimace consistant à loucher et tirer la langue.";
+        if (finishPhotoBtn) {
+          finishPhotoBtn.textContent = isReindeer ? '🦌 Faire voler les rennes' : '⚒️ Entrer dans l’atelier';
+        }
+        document.getElementById('wheelPickedName').textContent = isFinished
           ? 'Séance photo terminée !'
           : 'En attente du tirage';
-        document.getElementById('wheelSongPrompt').textContent = gameState.photoChallengeFinished
-          ? "Tous les aventuriers ont joué le jeu !"
+        document.getElementById('wheelSongPrompt').textContent = isFinished
+          ? "Les 5 photos de cette étape sont validées !"
           : "Cliquez sur Lancer la roue pour désigner un joueur.";
         resetPhotoLensUI();
       } else if (mode === 'queen') {
@@ -4684,6 +4733,9 @@
       if (gameState.isSpinning || gameState.photoInProgress) return;
       const players = getActivePlayers();
       const doneIds = getActiveDoneIds();
+      const targetCount = gameState.wheelMode === 'photo' ? getPhotoTargetCount() : players.length;
+      if (doneIds.length >= targetCount) return;
+
       const remaining = players.filter((p) => !doneIds.includes(p.id));
       if (remaining.length === 0) return;
 
@@ -4703,8 +4755,8 @@
 
       let chosen = null;
       if (gameState.wheelMode === 'photo') {
-        const stepIndex = gameState.photoDoneIds.length;
-        const fixedId = PHOTO_FIXED_ORDER[stepIndex];
+        const order = getActivePhotoOrder();
+        const fixedId = order[doneIds.length];
         if (fixedId) {
           chosen = players.find((p) => p.id === fixedId && !doneIds.includes(p.id)) || null;
         }
@@ -4762,6 +4814,35 @@
       requestAnimationFrame(step);
     }
 
+    function failQueenPlayerChallenge() {
+      if (!gameState.currentSpinPlayer || gameState.isSpinning || gameState.wheelMode !== 'queen') return;
+      const pid = gameState.currentSpinPlayer.id;
+      const failedName = gameState.currentSpinPlayer.name;
+
+      if (!gameState.queenDoneIds.includes(pid)) {
+        gameState.queenDoneIds.push(pid);
+      }
+      if (gameState.queenDoneIds.length >= QUEEN_PLAYERS.length) {
+        gameState.queenChallengeFinished = true;
+        if (gameState.revealedMagicWordsCount > 0) {
+          addInventoryItem('magic_words_set');
+        }
+      }
+
+      gameState.currentSpinPlayer = null;
+      gameState.queenCardDrawn = false;
+      gameState.lastAppearedWordIndex = -1;
+      document.getElementById('wheelPickedName').textContent = 'Défi perdu !';
+      document.getElementById('wheelSongPrompt').innerHTML = gameState.queenChallengeFinished
+        ? `Défi perdu pour <strong>${failedName}</strong> : aucun mot magique ajouté. Tous les tours de roue sont terminés !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>`
+        : `Défi perdu pour <strong>${failedName}</strong> : aucun mot magique ne s'affiche pour ce tour.<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>`;
+
+      renderMagicWordsList();
+      renderWheelRoster();
+      drawChallengeWheel();
+      updateWheelButtons();
+    }
+
     function validateCurrentPlayerChallenge() {
       if (!gameState.currentSpinPlayer || gameState.isSpinning || gameState.photoInProgress) return;
       const pid = gameState.currentSpinPlayer.id;
@@ -4769,14 +4850,22 @@
       if (gameState.wheelMode === 'photo') {
         const pickedName = gameState.currentSpinPlayer.name;
         const lastImg = PHOTO_GRIMACE_IMAGES[pid] || gameState.currentSpinPlayer.img;
-        if (!gameState.photoDoneIds.includes(pid)) {
-          gameState.photoDoneIds.push(pid);
+        const doneList = getActiveDoneIds();
+        const targetCount = getPhotoTargetCount();
+        if (!doneList.includes(pid) && doneList.length < targetCount) {
+          doneList.push(pid);
         }
-        if (gameState.photoDoneIds.length >= QUEEN_PLAYERS.length) {
-          gameState.photoChallengeFinished = true;
+        const isReindeer = gameState.photoPhase === 'reindeer';
+        const isNowFinished = doneList.length >= targetCount;
+        if (isNowFinished) {
+          if (isReindeer) {
+            gameState.reindeerPhotoFinished = true;
+          } else {
+            gameState.photoChallengeFinished = true;
+          }
         }
         const counterEl = document.getElementById('photoCounter');
-        if (counterEl) counterEl.textContent = `${gameState.photoDoneIds.length} / ${QUEEN_PLAYERS.length}`;
+        if (counterEl) counterEl.textContent = `${doneList.length} / ${targetCount}`;
         const lensContent = document.getElementById('photoLensContent');
         if (lensContent) {
           lensContent.className = '';
@@ -4789,15 +4878,17 @@
         gameState.currentSpinPlayer = null;
         gameState.photoTakenForCurrent = false;
         document.getElementById('wheelPickedName').textContent = 'Photo validée !';
-        document.getElementById('wheelSongPrompt').textContent = gameState.photoChallengeFinished
-          ? "Tous les portraits sont pris ! Le lutin photographe vous ouvre la porte de l’atelier."
+        document.getElementById('wheelSongPrompt').textContent = isNowFinished
+          ? (isReindeer
+            ? "Les 5 photos sont prises ! Les rennes sont prêts à voler."
+            : "Les 5 photos sont prises ! Le lutin photographe vous ouvre la porte de l’atelier.")
           : "Lancez la roue pour tirer au sort un nouveau personnage.";
       } else if (gameState.wheelMode === 'queen') {
         if (!gameState.queenDoneIds.includes(pid)) {
           gameState.queenDoneIds.push(pid);
           const nextCount = Math.min(
             MAGIC_WORDS.length,
-            gameState.queenDoneIds.length
+            gameState.revealedMagicWordsCount + 1
           );
           if (nextCount > gameState.revealedMagicWordsCount) {
             gameState.lastAppearedWordIndex = nextCount - 1;
@@ -4805,15 +4896,16 @@
           }
         }
         if (gameState.queenDoneIds.length >= QUEEN_PLAYERS.length) {
-          gameState.revealedMagicWordsCount = MAGIC_WORDS.length;
           gameState.queenChallengeFinished = true;
-          addInventoryItem('magic_words_set');
+          if (gameState.revealedMagicWordsCount > 0) {
+            addInventoryItem('magic_words_set');
+          }
         }
         gameState.currentSpinPlayer = null;
         gameState.queenCardDrawn = false;
         document.getElementById('wheelPickedName').textContent = 'Défi validé !';
         document.getElementById('wheelSongPrompt').innerHTML = gameState.queenChallengeFinished
-          ? "Tous les tours de roue sont accomplis et les 10 mots magiques sont révélés à droite !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>"
+          ? "Tous les tours de roue sont accomplis !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>"
           : "Validation effective : un mot magique vient d'apparaître à droite !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>";
         renderMagicWordsList();
       } else {
@@ -4836,7 +4928,8 @@
     function updateWheelButtons() {
       const players = getActivePlayers();
       const doneIds = getActiveDoneIds();
-      const allDone = doneIds.length >= players.length;
+      const targetCount = gameState.wheelMode === 'photo' ? getPhotoTargetCount() : players.length;
+      const allDone = doneIds.length >= targetCount;
       const hasActivePlayer = Boolean(gameState.currentSpinPlayer) && !gameState.isSpinning;
       const isQueen = gameState.wheelMode === 'queen';
       const isPhoto = gameState.wheelMode === 'photo';
@@ -4853,6 +4946,9 @@
 
       document.getElementById('validateChallengeBtn').style.display = isPhoto ? 'none' : 'inline-flex';
       document.getElementById('validateChallengeBtn').disabled = !hasActivePlayer || gameState.photoInProgress;
+
+      document.getElementById('failQueenChallengeBtn').style.display = isQueen ? 'inline-flex' : 'none';
+      document.getElementById('failQueenChallengeBtn').disabled = !isQueen || !hasActivePlayer || gameState.isSpinning;
 
       document.getElementById('finishPhotoWheelBtn').style.display = (isPhoto && allDone) ? 'inline-flex' : 'none';
       document.getElementById('finishQueenWheelBtn').style.display = (isQueen && allDone) ? 'inline-flex' : 'none';
@@ -5089,10 +5185,13 @@
       gameState.teamSize = 3;
       gameState.inventory = [];
       gameState.wheelMode = 'marche';
+      gameState.photoPhase = 'workshop';
       gameState.wheelDoneIds = [];
       gameState.queenDoneIds = [];
       gameState.photoDoneIds = [];
+      gameState.reindeerPhotoDoneIds = [];
       gameState.photoChallengeFinished = false;
+      gameState.reindeerPhotoFinished = false;
       gameState.photoInProgress = false;
       gameState.photoTakenForCurrent = false;
       gameState.postHyperloopUnlocked = false;
