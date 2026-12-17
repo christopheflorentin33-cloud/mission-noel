@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 51</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 52</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1189,7 +1189,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 51</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 52</div>
       </div>
 
       <div class="side-panel-section">
@@ -1659,7 +1659,7 @@
       { id: 'auberge_sapin', name: 'Auberge du Sapin', x: 18.5, y: 69.0, sceneId: 'auberge_hall' },
       { id: 'marche_noel', name: 'Marché de Noël', x: 41.5, y: 76.5, sceneId: 'marche_noel' },
       { id: 'vieux_pont', name: 'Le Pont', x: 35.5, y: 62.5, sceneId: 'pont' },
-      { id: 'gare_telepherique', name: 'Gare du Téléphérique', x: 22.5, y: 47.0, sceneId: 'gare_telepherique' },
+      { id: 'gare_telepherique', name: 'Gare du Téléphérique', x: 22.5, y: 47.0, getSceneId: () => (gameState.staffFreed ? 'gare_fonctionnelle' : 'gare_telepherique') },
       { id: 'chalet_bucherons', name: 'Chalet des Bûcherons', x: 44.5, y: 51.5, sceneId: 'chalet_bucherons' },
       { id: 'embarcadere_gele', name: 'Embarcadère Gelé', x: 64.5, y: 52.5, sceneId: 'embarcadere_barque1' },
       { id: 'atelier_forgeron', name: 'Atelier des Forgerons', x: 78.5, y: 69.5, sceneId: null },
@@ -1668,6 +1668,12 @@
       { id: 'heliport_glaces', name: 'Héliport des Glaces', x: 54.5, y: 21.5, sceneId: null },
       { id: 'chalet_pere_noel', name: 'Chalet du Père Noël', x: 74.5, y: 23.5, sceneId: null }
     ];
+
+    function getZoneTargetScene(zone) {
+      if (!zone) return null;
+      if (typeof zone.getSceneId === 'function') return zone.getSceneId();
+      return zone.sceneId || null;
+    }
 
     function renderInventoryBar() {
       const box = document.getElementById('inventory-items');
@@ -2390,19 +2396,20 @@
           return "10 joueurs sur la roue (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime aux membres du groupe. Collectez le plus de mot en commun pour trouver le mot secret.";
         },
         getButtons: () => {
-          const btns = [
+          if (gameState.queenChallengeFinished) {
+            return [
+              {
+                label: "❄️ Avancer dans la grotte",
+                action: () => goToScene('reine_montre_grotte')
+              }
+            ];
+          }
+          return [
             {
               label: "🎲 Lancer la roue à défis (10 joueurs & mots magiques)",
               action: () => openWheelModal('queen')
             }
           ];
-          if (gameState.queenChallengeFinished) {
-            btns.push({
-              label: "❄️ Avancer dans la grotte",
-              action: () => goToScene('reine_montre_grotte')
-            });
-          }
-          return btns;
         }
       },
 
@@ -2448,7 +2455,7 @@
         delayedWordsMs: 3000,
         getText: () => {
           if (gameState.grotteSecretWordArmed) {
-            return "Mot secret activé : la vidéo continue jusqu'au bout et la neige va tomber sur les yétis !";
+            return "Grâce au mot secret ‘étoile’, les yétis sont engloutis dans une avalanche de neige !";
           }
           return "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.";
         },
@@ -2464,7 +2471,7 @@
           onSelectWord: (word) => {
             if (word === GROTTE_SECRET_WORD) {
               gameState.grotteSecretWordArmed = true;
-              gameState.grotteFeedbackMessage = "Mot secret « etoile » enclenché ! La neige va tomber sur les yétis à la fin de la vidéo.";
+              gameState.grotteFeedbackMessage = "Grâce au mot secret ‘étoile’, les yétis sont engloutis dans une avalanche de neige !";
               renderScene({ preserveVideo: true });
             } else {
               gameState.grotteFeedbackMessage = `Le mot « ${word} » ne repousse pas les yétis ! Essayez un autre mot secret.`;
@@ -4280,7 +4287,11 @@
 
     function finishQueenWheelAndContinue() {
       closeModal('wheelModal');
-      goToScene('reine_montre_grotte');
+      if (gameState.currentScene === 'reine_roue_defis') {
+        renderScene();
+      } else {
+        goToScene('reine_montre_grotte');
+      }
     }
 
     function getZoneStatus(zoneId) {
@@ -4350,6 +4361,7 @@
 
       MAP_ZONES.forEach((zone) => {
         const status = getZoneStatus(zone.id);
+        const targetSceneId = getZoneTargetScene(zone);
         const pin = document.createElement('div');
         pin.className = `hover-map-pin ${status}`;
         pin.style.left = `${zone.x}%`;
@@ -4379,7 +4391,7 @@
             bannerTitle.style.color = '#4ade80';
             banner.style.borderColor = '#22c55e';
             bannerSub.textContent = '🟢 Validé (verrouillé)';
-          } else if (status === 'accessible' && zone.sceneId) {
+          } else if (status === 'accessible' && targetSceneId) {
             bannerTitle.style.color = '#facc15';
             banner.style.borderColor = '#facc15';
             bannerSub.textContent = '🟡 Accessible — Cliquer pour se déplacer';
@@ -4397,9 +4409,9 @@
         });
 
         pin.addEventListener('click', () => {
-          if (status === 'accessible' && zone.sceneId) {
+          if (status === 'accessible' && targetSceneId) {
             closeModal('mapModal');
-            goToScene(zone.sceneId);
+            goToScene(targetSceneId);
           }
         });
 
