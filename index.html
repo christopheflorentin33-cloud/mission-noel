@@ -836,6 +836,17 @@
       border: 2px solid rgba(245, 176, 65, 0.5);
     }
 
+    .padlock-error-msg {
+      text-align: center;
+      font-weight: 800;
+      color: #fca5a5;
+      background: rgba(192, 57, 43, 0.25);
+      border: 1px solid #f87171;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
     .wheel-col {
       display: flex;
       flex-direction: column;
@@ -1086,7 +1097,6 @@
       display: block;
     }
 
-    /* ================= POP-UP PLEINE PAGE OBJECTIF PHOTO ================= */
     .modal-overlay.fullscreen-photo-booth {
       padding: 20px;
       background: rgba(3, 8, 17, 0.97);
@@ -1570,19 +1580,21 @@
       "sherif"
     ];
 
-    /* ================= VISUELS DES PORTRAITS GRIMACES (À COMPLÉTER) ================= */
+    /* ================= VISUELS DES PORTRAITS GRIMACES ================= */
     const PHOTO_GRIMACE_IMAGES = {
-      lea: 'images/lea.jpeg',
-      clara: 'images/clara.jpeg',
+      loic: 'images/loicg.jpeg',
+      jessica: 'images/jessg.jpeg',
+      lea: 'images/leag.jpeg',
+      clara: 'images/clarag.jpeg',
+      lison: 'images/lisong.jpeg',
       loeline: 'images/clodine.jpeg',
-      lison: 'images/lea.jpeg',
       celine: 'images/jessica.jpeg',
-      loic: 'images/christopher.jpeg',
       xavier: 'images/xavier.jpeg',
       claudine: 'images/clodine.jpeg',
-      christopher: 'images/christopher.jpeg',
-      jessica: 'images/jessica.jpeg'
+      christopher: 'images/christopher.jpeg'
     };
+
+    const PHOTO_FIXED_ORDER = ['loic', 'jessica', 'lea', 'clara', 'lison'];
 
     const GROTTE_PROTECTION_WORDS = ["galaxie", "paillette", "etoile", "magie"];
     const GROTTE_SECRET_WORD = "etoile";
@@ -1689,7 +1701,7 @@
         tabLabel: '🔒 Le chalet qui était fermé',
         title: '🔒 Le chalet qui était fermé — Cadenas à 4 molettes',
         img: 'images/chalet_2.jpg',
-        desc: "Le chalet qui était fermé est verrouillé par un cadenas à 4 chiffres (de 0 à 9 sur chaque molette). Trouvez le code 5121 pour déverrouiller la mission."
+        desc: "Le chalet qui était fermé est verrouillé par un cadenas à 4 chiffres (de 0 à 9 sur chaque molette)."
       }
     ];
 
@@ -1760,7 +1772,8 @@
       wheelRotation: 0,
       activeChaletKey: 'lutins',
       padlockDigits: [0, 0, 0, 0],
-      padlockMessage: "Tournez les 4 molettes de 0 à 9 puis validez le code."
+      padlockMessage: "Tournez les 4 molettes de 0 à 9 puis validez le code.",
+      padlockErrorVisible: false
     };
 
     let yetiButtonTimerId = null;
@@ -2919,7 +2932,7 @@
         text: "Vous arrivez à la gare du téléphérique, mais la batterie n'a pas encore été récupérée ni mise en place : le téléphérique ne peut pas démarrer tant que le coffre à la sortie de la grotte n'a pas été ouvert avec la clé.",
         getButtons: () => [
           {
-            label: "🚪 Revenir à la sortie de la grotte",
+            label: "🚪 Revenir à la sortie de la grotte pour ouvrir le coffre",
             action: () => goToScene('sortie_grotte')
           },
           {
@@ -3262,7 +3275,7 @@
 
       lutin_forgeron: {
         type: 'image',
-        src: 'images/lutinforgeron.jpeg',
+        src: 'images/lutinphoto.jpeg',
         alt: 'Un lutin photographe officiel du Père Noël devant l’atelier des forgerons',
         mapZoneId: 'atelier_forgeron',
         text: "Devant la porte de l’atelier se tient le lutin photographe officiel du Père Noël, son drôle d’appareil photo en bandoulière. Il vous annonce avec un grand sourire qu’il ne laissera les aventuriers entrer dans l’atelier des forgerons que si, et uniquement si, chacun accepte de jouer le jeu d’une séance photo très particulière !",
@@ -4186,6 +4199,9 @@
 
     function openChaletModal(chaletKey) {
       gameState.activeChaletKey = chaletKey;
+      if (chaletKey === 'ferme') {
+        gameState.padlockErrorVisible = false;
+      }
       renderChaletModal(chaletKey);
       openModal('chaletModal');
     }
@@ -4263,11 +4279,13 @@
           `)
           .join('');
 
+        const errorHtml = gameState.padlockErrorVisible
+          ? `<div class="padlock-error-msg">❌ Ce code n'est pas bon, essayez-en un autre.</div>`
+          : '';
+
         dynamicArea.innerHTML = `
           <div class="padlock-wheels-box">${drumsHtml}</div>
-          <div id="chaletPadlockStatus" style="text-align:center; font-weight:700; color:#facc15; margin-bottom:12px;">
-            ${gameState.padlockMessage}
-          </div>
+          ${errorHtml}
           <div class="actions-grid">
             <button class="action-btn" onclick="submitChaletPadlock5121()">🔓 Valider le code du cadenas</button>
           </div>
@@ -4283,6 +4301,9 @@
         btn.textContent = item.tabLabel;
         btn.onclick = () => {
           gameState.activeChaletKey = item.key;
+          if (item.key === 'ferme') {
+            gameState.padlockErrorVisible = false;
+          }
           renderChaletModal(item.key);
         };
         switchBar.appendChild(btn);
@@ -4292,19 +4313,19 @@
     function rotatePadlockDigit(index, delta) {
       playClickTick(580, 0.04, 0.07);
       gameState.padlockDigits[index] = (gameState.padlockDigits[index] + delta + 10) % 10;
-      gameState.padlockMessage = "Tournez les 4 molettes de 0 à 9 puis validez le code.";
+      gameState.padlockErrorVisible = false;
       renderChaletModal('ferme');
     }
 
     function submitChaletPadlock5121() {
       const entered = gameState.padlockDigits.join('');
       if (entered === '5121') {
-        gameState.padlockMessage = "Code 5121 validé ! Ouverture du chalet...";
+        gameState.padlockErrorVisible = false;
         renderChaletModal('ferme');
         closeModal('chaletModal');
         goToScene('video_liberation_marche');
       } else {
-        gameState.padlockMessage = "Code incorrect. Continuez de faire tourner les molettes de 0 à 9.";
+        gameState.padlockErrorVisible = true;
         renderChaletModal('ferme');
       }
     }
@@ -4680,7 +4701,17 @@
       renderMagicWordsList();
       updateWheelButtons();
 
-      const chosen = remaining[Math.floor(Math.random() * remaining.length)];
+      let chosen = null;
+      if (gameState.wheelMode === 'photo') {
+        const stepIndex = gameState.photoDoneIds.length;
+        const fixedId = PHOTO_FIXED_ORDER[stepIndex];
+        if (fixedId) {
+          chosen = players.find((p) => p.id === fixedId && !doneIds.includes(p.id)) || null;
+        }
+      }
+      if (!chosen) {
+        chosen = remaining[Math.floor(Math.random() * remaining.length)];
+      }
       const targetIdx = players.findIndex((p) => p.id === chosen.id);
       const sliceCount = players.length;
       const sliceAngle = (Math.PI * 2) / sliceCount;
@@ -5108,6 +5139,7 @@
       gameState.activeChaletKey = 'lutins';
       gameState.padlockDigits = [0, 0, 0, 0];
       gameState.padlockMessage = "Tournez les 4 molettes de 0 à 9 puis validez le code.";
+      gameState.padlockErrorVisible = false;
       updateTeamDisplay();
       renderQuestsPanel();
       renderInventoryBar();
