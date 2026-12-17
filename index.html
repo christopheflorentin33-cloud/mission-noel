@@ -1079,46 +1079,93 @@
       gap: 10px;
     }
 
-    .photo-lens-frame {
-      position: relative;
+    .photo-lens-frame img {
       width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #050a14;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ================= POP-UP PLEINE PAGE OBJECTIF PHOTO ================= */
+    .modal-overlay.fullscreen-photo-booth {
+      padding: 20px;
+      background: rgba(3, 8, 17, 0.97);
+      z-index: 140;
+    }
+
+    .fullscreen-photo-box {
+      width: 100%;
+      height: 100%;
+      max-width: 1360px;
+      max-height: 94vh;
+      background: rgba(11, 25, 44, 0.96);
+      border: 3px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .fullscreen-photo-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 320px;
+      background: #040914;
       border: 3px solid #fde68a;
-      border-radius: 10px;
+      border-radius: 14px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .photo-lens-countdown {
+    .fullscreen-countdown-num {
       color: #ffffff;
-      font-size: 3.4rem;
+      font-size: clamp(5rem, 15vw, 11rem);
       font-weight: 900;
-      text-shadow: 0 0 22px rgba(255, 255, 255, 0.85);
+      line-height: 1;
+      text-shadow: 0 0 36px rgba(255, 255, 255, 0.95), 0 10px 30px rgba(0, 0, 0, 0.85);
+      z-index: 10;
+      user-select: none;
+    }
+
+    .fullscreen-developing-label {
+      color: #ffffff;
+      font-size: clamp(1.3rem, 2.5vw, 2rem);
+      font-weight: 800;
+      text-align: center;
+      padding: 16px;
       z-index: 10;
     }
 
-    .photo-lens-flash {
-      position: absolute;
+    .fullscreen-photo-stage img.captured-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      z-index: 10;
+      animation: sceneFadeIn 0.55s ease-in-out forwards;
+    }
+
+    .fullscreen-photo-flash {
+      position: fixed;
       inset: 0;
       background: #ffffff;
       opacity: 0;
       pointer-events: none;
-      z-index: 20;
-      transition: opacity 0.12s ease;
+      z-index: 250;
+      transition: opacity 0.14s ease-out;
+      box-shadow: inset 0 0 160px #ffffff;
     }
 
-    .photo-lens-flash.active {
+    .fullscreen-photo-flash.active {
       opacity: 1;
-    }
-
-    .photo-lens-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+      transition: none;
     }
 
     #map-modal-stage {
@@ -1259,6 +1306,8 @@
   </style>
 </head>
 <body>
+
+  <div class="fullscreen-photo-flash" id="fullscreenPhotoFlash"></div>
 
   <div class="app-layout">
     <main class="game-container" id="gameContainer">
@@ -1402,6 +1451,34 @@
             Cliquez sur « Faire la photo » une fois le personnage tiré au sort.
           </div>
         </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Pleine Page Prise de Photo -->
+  <div class="modal-overlay fullscreen-photo-booth" id="photoBoothModal">
+    <div class="fullscreen-photo-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <span id="photoModalTitle" style="color:var(--accent-gold); font-weight:800; font-size:1.2rem;">📷 SÉANCE PHOTO DU LUTIN</span>
+        <span id="photoModalCounter" style="color:#fde68a; font-weight:700; font-size:1rem;">0 / 10</span>
+      </div>
+
+      <div class="fullscreen-photo-stage" id="fullscreenPhotoStage">
+        <div class="fullscreen-countdown-num" id="fullscreenCountdownNum">5</div>
+        <div class="fullscreen-developing-label" id="fullscreenDevelopingLabel" style="display:none;">
+          ⚡ Flash déclenché ! Développement de la photo en cours…
+        </div>
+        <img id="fullscreenCapturedPhoto" class="captured-photo" src="" alt="Aperçu du cliché" style="display:none;" />
+      </div>
+
+      <div id="fullscreenPhotoCaption" style="text-align:center; font-size:1.05rem; font-weight:700; color:#fde68a; min-height:26px;">
+        Préparez votre grimace : loucher et tirer la langue !
+      </div>
+
+      <div class="actions-grid">
+        <button class="action-btn" id="validatePhotoPopupBtn" onclick="validatePhotoFromFullscreenPopup()" disabled>
+          ✅ Valider le cliché et passer au personnage suivant
+        </button>
       </div>
     </div>
   </div>
@@ -1700,6 +1777,7 @@
     let trainButtonTimerId = null;
     let photoCountdownIntervalId = null;
     let photoRevealTimerId = null;
+    let photoFlashTimerId = null;
     let lastWheelTickSlice = -1;
     let activeVideoKey = null;
     let activeVideoSrc = null;
@@ -1714,6 +1792,12 @@
         clearTimeout(photoRevealTimerId);
         photoRevealTimerId = null;
       }
+      if (photoFlashTimerId !== null) {
+        clearTimeout(photoFlashTimerId);
+        photoFlashTimerId = null;
+      }
+      const flashEl = document.getElementById('fullscreenPhotoFlash');
+      if (flashEl) flashEl.classList.remove('active');
     }
 
     function clearYetiButtonTimer() {
@@ -4381,64 +4465,82 @@
       if (!gameState.currentSpinPlayer || gameState.isSpinning || gameState.photoInProgress || gameState.wheelMode !== 'photo') return;
       clearPhotoTimers();
       gameState.photoInProgress = true;
+      gameState.photoTakenForCurrent = false;
       updateWheelButtons();
 
-      const contentEl = document.getElementById('photoLensContent');
-      const capEl = document.getElementById('photoStatusCaption');
-      const flashEl = document.getElementById('photoLensFlash');
-      let remaining = 5;
+      const pickedPlayer = gameState.currentSpinPlayer;
+      const imgSrc = PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img;
 
-      if (contentEl) {
-        contentEl.className = 'photo-lens-countdown';
-        contentEl.style.fontSize = '3.6rem';
-        contentEl.style.color = '#ffffff';
-        contentEl.textContent = String(remaining);
+      const popupEl = document.getElementById('photoBoothModal');
+      const titleEl = document.getElementById('photoModalTitle');
+      const modalCounterEl = document.getElementById('photoModalCounter');
+      const countNumEl = document.getElementById('fullscreenCountdownNum');
+      const devLabelEl = document.getElementById('fullscreenDevelopingLabel');
+      const photoImgEl = document.getElementById('fullscreenCapturedPhoto');
+      const captionEl = document.getElementById('fullscreenPhotoCaption');
+      const validateBtn = document.getElementById('validatePhotoPopupBtn');
+      const flashEl = document.getElementById('fullscreenPhotoFlash');
+
+      if (titleEl) titleEl.textContent = `📷 SÉANCE PHOTO — ${pickedPlayer.name.toUpperCase()}`;
+      if (modalCounterEl) modalCounterEl.textContent = `${gameState.photoDoneIds.length} / ${QUEEN_PLAYERS.length}`;
+      if (validateBtn) validateBtn.disabled = true;
+      if (photoImgEl) {
+        photoImgEl.style.display = 'none';
+        photoImgEl.src = imgSrc;
+        photoImgEl.alt = `Cliché de ${pickedPlayer.name}`;
       }
-      if (capEl) {
-        capEl.textContent = 'Gardez la grimace (loucher et tirer la langue) !';
+      if (devLabelEl) devLabelEl.style.display = 'none';
+
+      let remaining = 5;
+      if (countNumEl) {
+        countNumEl.style.display = 'block';
+        countNumEl.textContent = String(remaining);
       }
+      if (captionEl) {
+        captionEl.textContent = `Décompte : ${pickedPlayer.name} doit loucher et tirer la langue !`;
+      }
+
+      if (popupEl) popupEl.classList.add('active');
 
       photoCountdownIntervalId = setInterval(() => {
         remaining -= 1;
         if (remaining > 0) {
-          if (contentEl) contentEl.textContent = String(remaining);
+          if (countNumEl) countNumEl.textContent = String(remaining);
         } else {
           clearInterval(photoCountdownIntervalId);
           photoCountdownIntervalId = null;
 
+          if (countNumEl) countNumEl.style.display = 'none';
           if (flashEl) {
             flashEl.classList.add('active');
-            setTimeout(() => flashEl.classList.remove('active'), 260);
+            photoFlashTimerId = setTimeout(() => {
+              photoFlashTimerId = null;
+              flashEl.classList.remove('active');
+            }, 420);
           }
 
-          if (contentEl) {
-            contentEl.style.fontSize = '1.05rem';
-            contentEl.style.color = '#fde68a';
-            contentEl.textContent = 'Développement du cliché…';
-          }
-          if (capEl) {
-            capEl.textContent = 'Flash déclenché ! Le portrait arrive dans 3 secondes…';
-          }
+          if (devLabelEl) devLabelEl.style.display = 'block';
+          if (captionEl) captionEl.textContent = 'Flash déclenché ! Aperçu dans 3 secondes…';
 
-          const pickedPlayer = gameState.currentSpinPlayer;
           photoRevealTimerId = setTimeout(() => {
             photoRevealTimerId = null;
-            const imgSrc = PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img;
-            if (contentEl) {
-              contentEl.className = '';
-              contentEl.style.width = '100%';
-              contentEl.style.height = '100%';
-              contentEl.innerHTML = `<img src="${imgSrc}" alt="Portrait grimace de ${pickedPlayer.name}" />`;
-            }
-            if (capEl) {
-              capEl.textContent = `Cliché validé pour ${pickedPlayer.name} !`;
-            }
+            if (devLabelEl) devLabelEl.style.display = 'none';
+            if (photoImgEl) photoImgEl.style.display = 'block';
+            if (captionEl) captionEl.textContent = `Aperçu de la photo de ${pickedPlayer.name} — Cliquez sur Valider pour revenir à la roue.`;
+            if (validateBtn) validateBtn.disabled = false;
             gameState.photoInProgress = false;
             gameState.photoTakenForCurrent = true;
             updateWheelButtons();
           }, 3000);
         }
       }, 1000);
+    }
+
+    function validatePhotoFromFullscreenPopup() {
+      if (gameState.photoInProgress || !gameState.currentSpinPlayer) return;
+      const popupEl = document.getElementById('photoBoothModal');
+      if (popupEl) popupEl.classList.remove('active');
+      validateCurrentPlayerChallenge();
     }
 
     function openWheelModal(mode = 'marche') {
@@ -4634,6 +4736,8 @@
       const pid = gameState.currentSpinPlayer.id;
 
       if (gameState.wheelMode === 'photo') {
+        const pickedName = gameState.currentSpinPlayer.name;
+        const lastImg = PHOTO_GRIMACE_IMAGES[pid] || gameState.currentSpinPlayer.img;
         if (!gameState.photoDoneIds.includes(pid)) {
           gameState.photoDoneIds.push(pid);
         }
@@ -4642,12 +4746,21 @@
         }
         const counterEl = document.getElementById('photoCounter');
         if (counterEl) counterEl.textContent = `${gameState.photoDoneIds.length} / ${QUEEN_PLAYERS.length}`;
+        const lensContent = document.getElementById('photoLensContent');
+        if (lensContent) {
+          lensContent.className = '';
+          lensContent.style.width = '100%';
+          lensContent.style.height = '100%';
+          lensContent.innerHTML = `<img src="${lastImg}" alt="Dernier cliché de ${pickedName}" />`;
+        }
+        const capEl = document.getElementById('photoStatusCaption');
+        if (capEl) capEl.textContent = `Dernier cliché validé : ${pickedName}.`;
         gameState.currentSpinPlayer = null;
         gameState.photoTakenForCurrent = false;
         document.getElementById('wheelPickedName').textContent = 'Photo validée !';
         document.getElementById('wheelSongPrompt').textContent = gameState.photoChallengeFinished
           ? "Tous les portraits sont pris ! Le lutin photographe vous ouvre la porte de l’atelier."
-          : "Lancez la roue pour tirer au sort le prochain aventurier.";
+          : "Lancez la roue pour tirer au sort un nouveau personnage.";
       } else if (gameState.wheelMode === 'queen') {
         if (!gameState.queenDoneIds.includes(pid)) {
           gameState.queenDoneIds.push(pid);
@@ -4707,6 +4820,7 @@
       document.getElementById('anotherSongBtn').style.display = (!isQueen && !isPhoto) ? 'inline-flex' : 'none';
       document.getElementById('anotherSongBtn').disabled = isQueen || isPhoto || !hasActivePlayer;
 
+      document.getElementById('validateChallengeBtn').style.display = isPhoto ? 'none' : 'inline-flex';
       document.getElementById('validateChallengeBtn').disabled = !hasActivePlayer || gameState.photoInProgress;
 
       document.getElementById('finishPhotoWheelBtn').style.display = (isPhoto && allDone) ? 'inline-flex' : 'none';
@@ -4891,6 +5005,8 @@
       if (modalId === 'wheelModal') {
         clearPhotoTimers();
         gameState.photoInProgress = false;
+        const popupEl = document.getElementById('photoBoothModal');
+        if (popupEl) popupEl.classList.remove('active');
       }
       if (modalId === 'missionModal') {
         el.classList.remove('fullscreen-mission');
