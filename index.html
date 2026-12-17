@@ -1062,6 +1062,12 @@
       color: #64748b;
     }
 
+    .magic-word-slot.missed-hole {
+      background: rgba(127, 29, 29, 0.26);
+      border: 1px dashed rgba(248, 113, 113, 0.65);
+      color: #fca5a5;
+    }
+
     .magic-word-slot.revealed {
       background: linear-gradient(135deg, rgba(245, 176, 65, 0.24) 0%, rgba(27, 59, 111, 0.9) 100%);
       border: 1px solid #fde68a;
@@ -1739,6 +1745,7 @@
       photoPhase: 'workshop',
       wheelDoneIds: [],
       queenDoneIds: [],
+      queenSlotResults: [],
       photoDoneIds: [],
       reindeerPhotoDoneIds: [],
       photoChallengeFinished: false,
@@ -2745,7 +2752,7 @@
           if (gameState.queenChallengeFinished) {
             return "Les tours de la roue sont terminés ! Gardez vos mots magiques en mémoire pour la suite du parcours.";
           }
-          return "10 joueurs sur la roue (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime aux membres du groupe. Collectez le plus de mot en commun pour trouver le mot secret.";
+          return "Une roue des défis vous attend : il faut qu'un maximum de joueurs gagne son propre défi afin d'avoir le plus de chances de trouver le mot secret. Chaque mot manqué laissera un trou dans la liste.";
         },
         getButtons: () => {
           if (gameState.queenChallengeFinished) {
@@ -4545,16 +4552,21 @@
 
       list.innerHTML = '';
       MAGIC_WORDS.forEach((word, index) => {
-        const revealed = index < gameState.revealedMagicWordsCount;
-        const isJustAppeared = index === gameState.lastAppearedWordIndex;
+        const slotStatus = gameState.queenSlotResults[index]; // 'won' | 'lost' | undefined
+        const revealed = slotStatus === 'won';
+        const missedHole = slotStatus === 'lost';
+        const isJustAppeared = index === gameState.lastAppearedWordIndex && revealed;
         const row = document.createElement('div');
         row.className =
           'magic-word-slot' +
           (revealed ? ' revealed' : '') +
+          (missedHole ? ' missed-hole' : '') +
           (isJustAppeared ? ' just-appeared' : '');
 
         if (revealed) {
           row.innerHTML = `<span>✨ ${word}</span><span style="color:#fde68a;font-size:0.8rem;">#${index + 1}</span>`;
+        } else if (missedHole) {
+          row.innerHTML = `<span>— (mot manqué)</span><span style="color:#fca5a5;font-size:0.8rem;">#${index + 1}</span>`;
         } else {
           row.innerHTML = `<span>•••</span><span style="font-size:0.78rem;">#${index + 1}</span>`;
         }
@@ -4715,7 +4727,7 @@
         layoutEl.classList.add('queen-mode');
         headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE — 10 JOUEURS & MOTS MAGIQUES';
         instrText.textContent =
-          "10 joueurs sur la roue (1 seul tour par joueur) : le joueur désigné fait deviner sa carte mime aux membres du groupe. Collectez le plus de mot en commun pour trouver le mot secret.";
+          "Il faut qu'un maximum de joueurs gagne son propre défi afin d'avoir le plus de chances de trouver le mot secret. Chaque mot manqué laisse un trou dans la liste.";
         document.getElementById('wheelPickedName').textContent = gameState.queenChallengeFinished
           ? 'Tous les tours de roue sont terminés !'
           : 'En attente du tirage';
@@ -4882,7 +4894,9 @@
       const failedName = gameState.currentSpinPlayer.name;
 
       if (!gameState.queenDoneIds.includes(pid)) {
+        const slotIndex = Math.min(MAGIC_WORDS.length - 1, gameState.queenDoneIds.length);
         gameState.queenDoneIds.push(pid);
+        gameState.queenSlotResults[slotIndex] = 'lost';
       }
       if (gameState.queenDoneIds.length >= QUEEN_PLAYERS.length) {
         gameState.queenChallengeFinished = true;
@@ -4896,8 +4910,8 @@
       gameState.lastAppearedWordIndex = -1;
       document.getElementById('wheelPickedName').textContent = 'Défi perdu !';
       document.getElementById('wheelSongPrompt').innerHTML = gameState.queenChallengeFinished
-        ? `Défi perdu pour <strong>${failedName}</strong> : aucun mot magique ajouté. Tous les tours de roue sont terminés !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>`
-        : `Défi perdu pour <strong>${failedName}</strong> : aucun mot magique ne s'affiche pour ce tour.<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>`;
+        ? `Défi perdu pour <strong>${failedName}</strong> : un trou reste marqué dans la liste. Tous les tours de roue sont terminés !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>`
+        : `Défi perdu pour <strong>${failedName}</strong> : un trou reste marqué à cette position.<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>`;
 
       renderMagicWordsList();
       renderWheelRoster();
@@ -4947,15 +4961,11 @@
           : "Lancez la roue pour tirer au sort un nouveau personnage.";
       } else if (gameState.wheelMode === 'queen') {
         if (!gameState.queenDoneIds.includes(pid)) {
+          const slotIndex = Math.min(MAGIC_WORDS.length - 1, gameState.queenDoneIds.length);
           gameState.queenDoneIds.push(pid);
-          const nextCount = Math.min(
-            MAGIC_WORDS.length,
-            gameState.revealedMagicWordsCount + 1
-          );
-          if (nextCount > gameState.revealedMagicWordsCount) {
-            gameState.lastAppearedWordIndex = nextCount - 1;
-            gameState.revealedMagicWordsCount = nextCount;
-          }
+          gameState.queenSlotResults[slotIndex] = 'won';
+          gameState.lastAppearedWordIndex = slotIndex;
+          gameState.revealedMagicWordsCount = gameState.queenSlotResults.filter((s) => s === 'won').length;
         }
         if (gameState.queenDoneIds.length >= QUEEN_PLAYERS.length) {
           gameState.queenChallengeFinished = true;
@@ -5250,6 +5260,7 @@
       gameState.photoPhase = 'workshop';
       gameState.wheelDoneIds = [];
       gameState.queenDoneIds = [];
+      gameState.queenSlotResults = [];
       gameState.photoDoneIds = [];
       gameState.reindeerPhotoDoneIds = [];
       gameState.photoChallengeFinished = false;
