@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 46</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 47</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1150,7 +1150,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 46)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 47)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1285,12 +1285,10 @@
   </div>
 
   <script>
-    /* ================= MOTEUR AUDIO (Web Audio API) ================= */
+    /* ================= MOTEUR AUDIO (Clics roues & molettes uniquement) ================= */
     const audioEngine = {
       ctx: null,
-      muted: false,
-      currentAmbience: null,
-      timerId: null
+      muted: false
     };
 
     function ensureAudioCtx() {
@@ -1313,11 +1311,6 @@
       if (btn) {
         btn.textContent = audioEngine.muted ? '🔇 Son coupé' : '🔊 Son activé';
       }
-      if (audioEngine.muted) {
-        stopAmbience();
-      } else {
-        updateAmbienceForScene(gameState.currentScene);
-      }
     }
 
     function playClickTick(freq = 540, duration = 0.045, gainVal = 0.08) {
@@ -1335,137 +1328,6 @@
       osc.start();
       osc.stop(ctx.currentTime + duration);
     }
-
-    function stopAmbience() {
-      if (audioEngine.timerId !== null) {
-        clearInterval(audioEngine.timerId);
-        audioEngine.timerId = null;
-      }
-      audioEngine.currentAmbience = null;
-    }
-
-    function startAmbience(type) {
-      if (audioEngine.currentAmbience === type) return;
-      stopAmbience();
-      audioEngine.currentAmbience = type;
-      if (audioEngine.muted || !type) return;
-
-      if (type === 'fire') {
-        audioEngine.timerId = setInterval(() => {
-          const ctx = ensureAudioCtx();
-          if (!ctx || audioEngine.muted) return;
-          if (Math.random() > 0.45) {
-            playClickTick(180 + Math.random() * 520, 0.025 + Math.random() * 0.04, 0.025);
-          }
-        }, 160);
-      } else if (type === 'christmas') {
-        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 659.25, 523.25];
-        let step = 0;
-        audioEngine.timerId = setInterval(() => {
-          const ctx = ensureAudioCtx();
-          if (!ctx || audioEngine.muted) return;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(notes[step % notes.length], ctx.currentTime);
-          gain.gain.setValueAtTime(0.001, ctx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.032, ctx.currentTime + 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.7);
-          step++;
-        }, 680);
-      } else if (type === 'water') {
-        audioEngine.timerId = setInterval(() => {
-          const ctx = ensureAudioCtx();
-          if (!ctx || audioEngine.muted) return;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          const baseF = 110 + Math.random() * 80;
-          osc.frequency.setValueAtTime(baseF, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(baseF * 0.65, ctx.currentTime + 0.45);
-          gain.gain.setValueAtTime(0.018, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.55);
-          if (Math.random() > 0.68) {
-            playClickTick(320 + Math.random() * 140, 0.035, 0.02);
-          }
-        }, 420);
-      } else if (type === 'metal') {
-        audioEngine.timerId = setInterval(() => {
-          const ctx = ensureAudioCtx();
-          if (!ctx || audioEngine.muted) return;
-          if (Math.random() > 0.4) {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(140 + Math.random() * 90, ctx.currentTime);
-            gain.gain.setValueAtTime(0.012, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.15);
-          }
-        }, 550);
-      } else if (type === 'choir') {
-        const chords = [
-          [261.63, 329.63, 392.00],
-          [293.66, 369.99, 440.00],
-          [329.63, 392.00, 493.88],
-          [261.63, 329.63, 523.25]
-        ];
-        let cIdx = 0;
-        audioEngine.timerId = setInterval(() => {
-          const ctx = ensureAudioCtx();
-          if (!ctx || audioEngine.muted) return;
-          const chord = chords[cIdx % chords.length];
-          chord.forEach((freq) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, ctx.currentTime);
-            gain.gain.setValueAtTime(0.001, ctx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.022, ctx.currentTime + 0.45);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.1);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 2.2);
-          });
-          cIdx++;
-        }, 2300);
-      }
-    }
-
-    function updateAmbienceForScene(sceneKey) {
-      if (['auberge_hall', 'auberge_bonne_porte', 'auberge_porte_fermee', 'auberge_retour_hall'].includes(sceneKey)) {
-        startAmbience('fire');
-      } else if (['marche_noel', 'marche_noel_roue', 'marche_noel_chalets', 'video_liberation_marche'].includes(sceneKey)) {
-        startAmbience('christmas');
-      } else if (['embarcadere_barque1', 'depart_en_barque'].includes(sceneKey)) {
-        startAmbience('water');
-      } else if (['gare_telepherique', 'gare_fonctionnelle'].includes(sceneKey)) {
-        startAmbience('metal');
-      } else if (['train_voyage'].includes(sceneKey)) {
-        startAmbience('choir');
-      } else {
-        stopAmbience();
-      }
-    }
-
-    document.addEventListener('pointerdown', () => {
-      ensureAudioCtx();
-      if (!audioEngine.currentAmbience) {
-        updateAmbienceForScene(gameState.currentScene);
-      }
-    }, { once: true });
 
     const MAGIC_WORDS = [
       "voeu",
@@ -1571,63 +1433,21 @@
         tabLabel: '🎭 Chalet des marionnettes',
         title: '🎭 Le chalet des marionnettes',
         img: 'images/chalet_marionnettes.jpg',
-        desc: "Le chalet des marionnettes présente des figurines et décors de théâtre de Noël.",
-        loupes: [
-          {
-            left: '34%',
-            top: '50%',
-            title: '🎭 Le lutin marionnettiste',
-            text: "Sur le socle de la figurine principale est gravé le nom d'un lutin : « Gaspard, maître des fils »."
-          },
-          {
-            left: '72%',
-            top: '60%',
-            title: '🎁 Paquets au pied du théâtre',
-            text: "Des paquets ficelés sont posés discrètement au fond du décor… peut-être les cadeaux de Jessica ?"
-          }
-        ]
+        desc: "Le chalet des marionnettes présente des figurines et décors de théâtre de Noël."
       },
       {
         key: 'jouets',
         tabLabel: '🎁 Chalet des jouets',
         title: '🎁 Le chalet des jouets — Sac d’équipements',
         img: 'images/image_chalet_1.jpg',
-        desc: "Dans le chalet des jouets, un sac contient les 4 éléments utiles pour la suite de l'aventure : de l'argent, une couverture, une clé et des jumelles.",
-        loupes: [
-          {
-            left: '26%',
-            top: '54%',
-            title: '🎁 Paquets rubanés',
-            text: "Une pile de paquets porte une étiquette à moitié effacée… ne serait-ce pas les cadeaux de Jessica ?"
-          },
-          {
-            left: '74%',
-            top: '48%',
-            title: '🧸 Établi des jouets',
-            text: "Les jouets sont alignés avec soin : le sac d'équipements vous attend juste en dessous."
-          }
-        ]
+        desc: "Dans le chalet des jouets, un sac contient les 4 éléments utiles pour la suite de l'aventure : de l'argent, une couverture, une clé et des jumelles."
       },
       {
         key: 'ferme',
         tabLabel: '🔒 Le chalet qui était fermé',
         title: '🔒 Le chalet qui était fermé — Cadenas à 4 molettes',
         img: 'images/chalet_2.jpg',
-        desc: "Le chalet qui était fermé est verrouillé par un cadenas à 4 chiffres (de 0 à 9 sur chaque molette). Trouvez le code 5121 pour déverrouiller la mission.",
-        loupes: [
-          {
-            left: '30%',
-            top: '48%',
-            title: '🔒 Serrure renforcée',
-            text: "Le cadenas à 4 chiffres est solide : seule la combinaison exacte permettra d'ouvrir le chalet."
-          },
-          {
-            left: '70%',
-            top: '58%',
-            title: '🎄 Traces devant la porte',
-            text: "Des traces de pas dans la neige montrent que quelqu'un s'est pressé ici peu avant votre arrivée."
-          }
-        ]
+        desc: "Le chalet qui était fermé est verrouillé par un cadenas à 4 chiffres (de 0 à 9 sur chaque molette). Trouvez le code 5121 pour déverrouiller la mission."
       }
     ];
 
@@ -2981,10 +2801,22 @@
         text: "Sous la trappe, au bout d'un long escalier souterrain éclairé de guirlandes, les aventuriers découvrent un train Hyperloop prêt à partir ! Continuons l'aventure…",
         getButtons: () => [
           {
-            label: "🚄 Monter dans le train Hyperloop",
-            action: () => goToScene('train_voyage')
+            label: "🚄 Prendre le train",
+            action: () => goToScene('train_video')
           }
         ]
+      },
+
+      train_video: {
+        type: 'video',
+        src: 'videos/train.mp4',
+        loopVideo: false,
+        mapZoneId: 'refuge_altitude',
+        text: "Les aventuriers embarquent à bord du train Hyperloop qui s'élance dans le tunnel souterrain…",
+        onVideoEnded: () => {
+          goToScene('train_voyage');
+        },
+        getButtons: () => []
       },
 
       train_voyage: {
@@ -3030,7 +2862,7 @@
             left: '20.5%',
             top: '47%',
             title: '🔦 Cabine rouge et lampe torche',
-            text: "Dans la cabine rouge de gauche, Lætitia braque sa lampe torche pour fouiller l'habitacle enneigé."
+            text: "Dans la cabine rouge de gauche, Loéline braque sa lampe torche pour fouiller l'habitacle enneigé."
           },
           {
             left: '38.5%',
@@ -3223,7 +3055,6 @@
       clearLeaButtonTimer();
       clearOpenTrapTimers();
       gameState.currentScene = sceneKey;
-      updateAmbienceForScene(sceneKey);
 
       if (sceneKey === 'auberge_mauvaise_porte') {
         gameState.yetiDoorClosingArmed = false;
@@ -3895,17 +3726,26 @@
           station.loupes.forEach((lCfg) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'hotspot-loupe';
+            btn.className = 'hotspot-loupe loupe-hover-only';
             btn.style.left = lCfg.left;
             btn.style.top = lCfg.top;
             btn.title = lCfg.title;
             btn.innerHTML = '🔍';
-            btn.onclick = () => {
+            const showClue = () => {
               if (clueBanner) {
                 clueBanner.innerHTML = `<strong>${lCfg.title} :</strong> ${lCfg.text}`;
                 clueBanner.style.display = 'block';
               }
             };
+            const hideClue = () => {
+              if (clueBanner) {
+                clueBanner.style.display = 'none';
+              }
+            };
+            btn.addEventListener('mouseenter', showClue);
+            btn.addEventListener('mouseleave', hideClue);
+            btn.addEventListener('focus', showClue);
+            btn.addEventListener('blur', hideClue);
             loupesLayer.appendChild(btn);
           });
         }
@@ -4524,7 +4364,6 @@
       clearTrapCrossfadeTimer();
       clearLeaButtonTimer();
       clearOpenTrapTimers();
-      stopAmbience();
       activeVideoKey = null;
       activeVideoSrc = null;
       gameState.currentScene = 'bureau';
