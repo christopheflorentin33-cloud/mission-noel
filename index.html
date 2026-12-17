@@ -538,18 +538,18 @@
     }
 
     .scene-content {
-      padding: 20px 24px 26px;
+      padding: 16px 24px 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
 
     .scene-text {
-      font-size: 1.1rem;
-      line-height: 1.65;
+      font-size: 1.08rem;
+      line-height: 1.55;
       color: var(--text-light);
       background: rgba(11, 25, 44, 0.55);
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-left: 4px solid var(--accent-gold);
       border-radius: 8px;
       transition: opacity 0.45s ease;
@@ -570,9 +570,9 @@
       background: rgba(245, 176, 65, 0.14);
       border: 2px solid var(--accent-gold);
       border-radius: 10px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       color: #fde68a;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       text-align: center;
     }
@@ -581,9 +581,9 @@
       background: rgba(192, 57, 43, 0.22);
       border: 2px solid #f87171;
       border-radius: 10px;
-      padding: 12px 16px;
+      padding: 10px 14px;
       color: #fecaca;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       text-align: center;
     }
@@ -591,43 +591,43 @@
     .secret-words-heading {
       width: 100%;
       text-align: center;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: #fde68a;
-      margin-bottom: 4px;
-      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+      letter-spacing: 0.3px;
     }
 
     .secret-feedback {
       width: 100%;
       text-align: center;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #fca5a5;
-      min-height: 22px;
+      min-height: 18px;
     }
 
     .actions-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 10px;
       justify-content: center;
-      min-height: 52px;
+      min-height: 44px;
     }
 
     .action-btn {
       background: linear-gradient(135deg, #1f4e78 0%, #163a5f 100%);
       color: #ffffff;
       border: 2px solid rgba(245, 176, 65, 0.6);
-      padding: 13px 20px;
-      font-size: 1.02rem;
+      padding: 11px 18px;
+      font-size: 0.98rem;
       font-weight: 600;
       border-radius: 10px;
       cursor: pointer;
       transition: all 0.2s ease;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
@@ -682,7 +682,7 @@
       width: 100%;
       max-height: 94vh;
       overflow-y: auto;
-      padding: 18px 22px;
+      padding: 14px 20px;
       position: relative;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
     }
@@ -733,8 +733,8 @@
     .chalet-media-stage {
       position: relative;
       width: 100%;
-      max-height: 52vh;
-      margin-top: 12px;
+      max-height: 36vh;
+      margin-top: 8px;
       background: #060e1a;
       border-radius: 8px;
       overflow: hidden;
@@ -745,7 +745,7 @@
 
     .chalet-media-stage img {
       width: 100%;
-      max-height: 52vh;
+      max-height: 36vh;
       object-fit: contain;
       display: block;
     }
@@ -789,8 +789,8 @@
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
-      margin-top: 14px;
-      padding-top: 12px;
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.15);
     }
 
@@ -799,8 +799,8 @@
       color: #f4f6f7;
       border: 1px solid rgba(245, 176, 65, 0.5);
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
+      padding: 7px 11px;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -815,17 +815,24 @@
 
     .bag-preview-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
       gap: 8px;
-      margin: 12px 0;
+      margin: 8px 0;
+    }
+
+    @media (max-width: 680px) {
+      .bag-preview-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .bag-preview-item {
       background: rgba(11, 25, 44, 0.85);
       border: 1px solid rgba(245, 176, 65, 0.55);
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 7px 10px;
       font-weight: 700;
+      font-size: 0.92rem;
       color: #fde68a;
       text-align: center;
     }
@@ -1394,7 +1401,7 @@
         <img id="chaletModalImg" src="" alt="Visuel du chalet" />
         <div id="chaletLoupesLayer"></div>
       </div>
-      <p class="scene-text" id="chaletModalDesc" style="margin-top:12px;"></p>
+      <p class="scene-text" id="chaletModalDesc" style="margin-top:8px; padding:10px 14px; font-size:1rem;"></p>
       <div id="chaletModalDynamicArea"></div>
       <div class="chalet-switch-bar" id="chaletSwitchBar"></div>
     </div>
@@ -1603,7 +1610,7 @@
 
     const WORKSHOP_PHOTO_TARGET_COUNT = 5;
     const WORKSHOP_PHOTO_ORDER = ['loic', 'jessica', 'lea', 'clara', 'lison'];
-    const REINDEER_PHOTO_ORDER = ['loeline', 'celine', 'xavier', 'claudine', 'christopher'];
+    const REINDEER_PHOTO_ORDER = ['christopher', 'loeline', 'claudine', 'xavier', 'celine'];
 
     const GROTTE_PROTECTION_WORDS = ["galaxie", "paillette", "etoile", "magie"];
     const GROTTE_SECRET_WORD = "etoile";
@@ -1703,7 +1710,7 @@
         tabLabel: '🎁 Chalet des jouets',
         title: '🎁 Le chalet des jouets — Sac d’équipements',
         img: 'images/image_chalet_1.jpg',
-        desc: "Dans le chalet des jouets, un sac contient les 4 éléments utiles pour la suite de l'aventure : de l'argent, une couverture, une clé et des jumelles."
+        desc: "Dans le chalet des jouets, un sac contient les 4 éléments utiles pour la suite de l'aventure…"
       },
       {
         key: 'ferme',
@@ -1772,6 +1779,9 @@
       yetiDoorFadeStarted: false,
       pont3FadeStarted: false,
 
+      chaletVideoPlayCount: 0,
+      chaletVideoButtonVisible: false,
+      pontVideoPlayCount: 0,
       tunnelPlayCount: 0,
       tunnelButtonVisible: false,
       trainSlideIndex: 0,
@@ -2196,7 +2206,7 @@
         src: 'images/09_auberge_sapin_bonneporte.jpg',
         alt: 'Libération de Clara, Jessica et Xavier',
         mapZoneId: 'auberge_sapin',
-        text: "Félicitations, vous venez de libérer Clara, Jessica et Xavier… ils vont pouvoir vous accompagner dans votre mission.",
+        text: "Félicitations, vous venez de libérer Clara, Jessica et Xavier… ils vont pouvoir vous accompagner dans votre mission. L’union fait la force, retournons au pont !",
         getButtons: () => [
           {
             label: "🚪 Ouvrir la deuxième porte",
@@ -2364,18 +2374,31 @@
         loopVideo: false,
         mapZoneId: 'marche_noel',
         text: "Le chalet qui était fermé s'ouvre sur la libération de nouveaux personnages !",
-        getButtons: () => [
-          {
-            label: "🌉 Aller au pont",
-            action: () => {
-              gameState.marcheCompleted = true;
-              gameState.teamSize = 10;
-              updateTeamDisplay();
-              renderQuestsPanel();
-              goToScene('pont');
-            }
+        onVideoEnded: (videoEl) => {
+          gameState.chaletVideoPlayCount += 1;
+          if (gameState.chaletVideoPlayCount < 2 && videoEl) {
+            videoEl.currentTime = 0;
+            videoEl.play().catch(() => {});
+          } else {
+            gameState.chaletVideoButtonVisible = true;
+            renderActionsGrid(scenes.video_liberation_marche);
           }
-        ]
+        },
+        getButtons: () => {
+          if (!gameState.chaletVideoButtonVisible) return [];
+          return [
+            {
+              label: "🌉 Aller au pont",
+              action: () => {
+                gameState.marcheCompleted = true;
+                gameState.teamSize = 10;
+                updateTeamDisplay();
+                renderQuestsPanel();
+                goToScene('pont');
+              }
+            }
+          ];
+        }
       },
 
       pont: {
@@ -2445,7 +2468,13 @@
         fadeTargetImg: 'images/06_pont_rencontre_menacee.jpg',
         loopVideo: false,
         mapZoneId: 'vieux_pont',
-        onVideoEnded: () => {
+        onVideoEnded: (videoEl) => {
+          gameState.pontVideoPlayCount += 1;
+          if (gameState.pontVideoPlayCount < 2 && videoEl) {
+            videoEl.currentTime = 0;
+            videoEl.play().catch(() => {});
+            return;
+          }
           gameState.pont3FadeStarted = true;
           const fadeOverlay = document.getElementById('yetiDoorFadeOverlay');
           if (fadeOverlay) {
@@ -2472,7 +2501,15 @@
       pont_forcer_6: {
         type: 'video',
         src: 'videos/pontpeur6.mp4',
+        loopVideo: false,
         mapZoneId: 'vieux_pont',
+        onVideoEnded: (videoEl) => {
+          gameState.pontVideoPlayCount += 1;
+          if (gameState.pontVideoPlayCount < 2 && videoEl) {
+            videoEl.currentTime = 0;
+            videoEl.play().catch(() => {});
+          }
+        },
         text: "Tentative de forcer le passage à 6 personnages : le passage reste bloqué sur le pont !",
         getButtons: () => {
           const list = [
@@ -2768,6 +2805,7 @@
         loopVideo: false,
         mapZoneId: 'embarcadere_gele',
         delayedWordsMs: 3000,
+        wordsAboveButtons: true,
         getText: () => "Protégez-vous de l'arrivée des yétis en utilisant le mot secret.",
         onVideoEnded: () => {
           if (gameState.grotteSecretWordArmed) {
@@ -3511,10 +3549,21 @@
         return;
       }
 
-      secretHeadingEl.style.display = 'block';
-      secretHeadingEl.textContent = scene.secretWordsConfig.heading;
-      secretFeedbackEl.style.display = 'block';
-      secretFeedbackEl.textContent = gameState.grotteFeedbackMessage || '';
+      if (scene.wordsAboveButtons) {
+        secretHeadingEl.style.display = 'none';
+        secretHeadingEl.textContent = '';
+      } else {
+        secretHeadingEl.style.display = 'block';
+        secretHeadingEl.textContent = scene.secretWordsConfig.heading;
+      }
+
+      if (gameState.grotteFeedbackMessage) {
+        secretFeedbackEl.style.display = 'block';
+        secretFeedbackEl.textContent = gameState.grotteFeedbackMessage;
+      } else {
+        secretFeedbackEl.style.display = 'none';
+        secretFeedbackEl.textContent = '';
+      }
 
       scene.secretWordsConfig.words.forEach((word) => {
         const wordBtn = document.createElement('button');
@@ -3531,7 +3580,9 @@
       const actionsGrid = document.getElementById('actionsGrid');
       actionsGrid.innerHTML = '';
 
-      renderGrotteSecretWordsArea(scene);
+      if (scene.wordsAboveButtons) {
+        renderGrotteSecretWordsArea(scene);
+      }
 
       const buttons = scene.getButtons();
       buttons.forEach((btnConfig) => {
@@ -3542,6 +3593,10 @@
         button.onclick = btnConfig.action;
         actionsGrid.appendChild(button);
       });
+
+      if (!scene.wordsAboveButtons) {
+        renderGrotteSecretWordsArea(scene);
+      }
     }
 
     function goToScene(sceneKey) {
@@ -3562,6 +3617,13 @@
       }
       renderQuestsPanel();
 
+      if (sceneKey === 'video_liberation_marche') {
+        gameState.chaletVideoPlayCount = 0;
+        gameState.chaletVideoButtonVisible = false;
+      }
+      if (sceneKey === 'pont_forcer_3' || sceneKey === 'pont_forcer_6') {
+        gameState.pontVideoPlayCount = 0;
+      }
       if (sceneKey === 'auberge_mauvaise_porte') {
         gameState.yetiDoorClosingArmed = false;
         gameState.yetiDoorFadeStarted = false;
@@ -3909,7 +3971,6 @@
           fadeOverlay.alt = 'Image de transition';
 
           let playbackTriggered = false;
-          let endedHandled = false;
           const startPlaybackOnce = () => {
             if (playbackTriggered || gameState.currentScene !== thisSceneKey) return;
             if (!video.paused) {
@@ -3928,8 +3989,7 @@
 
           if (typeof scene.onVideoEnded === 'function') {
             video.addEventListener('ended', () => {
-              if (endedHandled || gameState.currentScene !== thisSceneKey) return;
-              endedHandled = true;
+              if (gameState.currentScene !== thisSceneKey) return;
               scene.onVideoEnded(video);
             });
           }
@@ -4359,10 +4419,12 @@
     function getActivePlayers() {
       if (gameState.wheelMode === 'queen') return QUEEN_PLAYERS;
       if (gameState.wheelMode === 'photo') {
-        const order = getActivePhotoOrder();
-        return order
-          .map((id) => QUEEN_PLAYERS.find((p) => p.id === id))
-          .filter(Boolean);
+        if (gameState.photoPhase === 'reindeer') {
+          return REINDEER_PHOTO_ORDER
+            .map((id) => QUEEN_PLAYERS.find((p) => p.id === id))
+            .filter(Boolean);
+        }
+        return QUEEN_PLAYERS;
       }
       return MARCHE_PLAYERS;
     }
@@ -5226,6 +5288,9 @@
       gameState.openTrapCrossfadeDone = false;
       gameState.openTrapButtonVisible = false;
       gameState.yetiButtonVisible = true;
+      gameState.chaletVideoPlayCount = 0;
+      gameState.chaletVideoButtonVisible = false;
+      gameState.pontVideoPlayCount = 0;
       gameState.tunnelPlayCount = 0;
       gameState.tunnelButtonVisible = false;
       gameState.trainSlideIndex = 0;
