@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 47</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 48</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -683,15 +683,27 @@
     }
 
     .chalet-clue-banner {
-      margin-top: 10px;
-      background: rgba(245, 176, 65, 0.14);
-      border: 1px solid var(--accent-gold);
-      border-radius: 8px;
-      padding: 10px 14px;
-      color: #fde68a;
-      font-size: 0.98rem;
-      line-height: 1.5;
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 860px);
+      background: rgba(11, 25, 44, 0.94);
+      border: 2px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 10px 18px;
+      z-index: 25;
       display: none;
+      pointer-events: none;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+      text-align: center;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .chalet-clue-banner strong {
+      color: var(--accent-gold);
     }
 
     .clue-detail-text {
@@ -1150,7 +1162,7 @@
   </div>
 
   <header>
-    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 47)</h1>
+    <h1>🎄 MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ (Index n° 48)</h1>
   </header>
 
   <main class="game-container" id="gameContainer">
@@ -1192,10 +1204,10 @@
         <button class="modal-close" onclick="closeModal('chaletModal')">✕ Fermer</button>
       </div>
       <div class="chalet-media-stage" id="chaletMediaStage">
+        <div id="chaletClueBanner" class="chalet-clue-banner"></div>
         <img id="chaletModalImg" src="" alt="Visuel du chalet" />
         <div id="chaletLoupesLayer"></div>
       </div>
-      <div id="chaletClueBanner" class="chalet-clue-banner"></div>
       <p class="scene-text" id="chaletModalDesc" style="margin-top:12px;"></p>
       <div id="chaletModalDynamicArea"></div>
       <div class="chalet-switch-bar" id="chaletSwitchBar"></div>
@@ -1672,8 +1684,9 @@
     }
 
     function openChestWithKey() {
-      if (!gameState.inventory.includes('key')) return;
-      removeInventoryItem('key');
+      if (gameState.inventory.includes('key')) {
+        removeInventoryItem('key');
+      }
       addInventoryItem('battery');
       gameState.chestOpened = true;
       gameState.chestLockDiscovered = false;
@@ -2535,7 +2548,7 @@
         text: "À la sortie de la grotte, le groupe se rassemble autour d'un coffre verrouillé et d'une table d'orientation. Inspectez le coffre ou la table d'orientation avec les loupes.",
         getButtons: () => {
           const btns = [];
-          if (gameState.chestLockDiscovered && gameState.inventory.includes('key')) {
+          if (gameState.chestLockDiscovered) {
             btns.push({
               label: "🔑 Utiliser la clé pour ouvrir le coffre",
               action: () => openChestWithKey()
@@ -3733,7 +3746,7 @@
             btn.innerHTML = '🔍';
             const showClue = () => {
               if (clueBanner) {
-                clueBanner.innerHTML = `<strong>${lCfg.title} :</strong> ${lCfg.text}`;
+                clueBanner.innerHTML = `<strong>${lCfg.title}</strong><br />${lCfg.text}`;
                 clueBanner.style.display = 'block';
               }
             };
