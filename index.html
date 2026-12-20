@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 61</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 62</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1476,7 +1476,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 61</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 62</div>
       </div>
 
       <div class="side-panel-section">
@@ -1805,10 +1805,10 @@
     };
 
     const PHOTO_GRIMACE_IMAGES = {
-      loic: PLAYER_AVATARS.loic,
-      jessica: PLAYER_AVATARS.jessica,
-      lea: PLAYER_AVATARS.lea,
-      clara: PLAYER_AVATARS.clara,
+      loic: 'images/loicg.jpeg',
+      jessica: 'images/jessg.jpeg',
+      lea: 'images/leag.jpeg',
+      clara: 'images/clarag.jpeg',
       lison: PLAYER_AVATARS.lison,
       loeline: PLAYER_AVATARS.loeline,
       celine: PLAYER_AVATARS.celine,
@@ -3863,9 +3863,10 @@
       lancer_hache_serie1: {
         type: 'axe_series',
         prepImg: 'images/hache5.jpg',
+        prepFallbackImg: 'images/hache2.jpeg',
         resultImg: 'images/hache3.jpeg',
         prepText: "Préparez-vous à lancer vos haches : Loeline, Loïc, Xavier, Léa et Lison doivent se préparer à lancer leur hache.",
-        countdownText: "Prêts à lancer vos haches ? (Décompte sans flash)",
+        countdownText: "Prêts à lancer vos haches ?",
         launchText: "LANCEZ !",
         resultText: "Les cinq lancers ont touché la cible, dont Loeline qui est la plus proche.",
         mapZoneId: 'atelier_forgeron',
@@ -3883,9 +3884,10 @@
       lancer_hache_serie2: {
         type: 'axe_series',
         prepImg: 'images/hache6.jpeg',
+        prepFallbackImg: 'images/hache2.jpeg',
         resultImg: 'images/hache4.jpeg',
         prepText: "Préparez-vous à lancer vos haches : Christopher, Lison, Clara, Claudine et Jessica doivent venir lancer leur hache.",
-        countdownText: "Prêts à lancer vos haches ? (Décompte sans flash)",
+        countdownText: "Prêts à lancer vos haches ?",
         launchText: "LANCEZ !",
         resultText: "Les cinq lancers ont bien touché la cible, notamment Claudine qui l'a mis dans le centre et qui est la meilleure de la série.",
         mapZoneId: 'atelier_forgeron',
@@ -4492,9 +4494,14 @@
         activeVideoSrc = null;
 
         if (scene.type === 'axe_series') {
+          const fallbackBg = scene.prepFallbackImg || 'images/hache2.jpeg';
           if (gameState.axePhase === 'result') {
             const resImg = document.createElement('img');
             resImg.className = 'scene-fade-in';
+            resImg.onerror = () => {
+              resImg.onerror = null;
+              resImg.src = fallbackBg;
+            };
             resImg.src = scene.resultImg;
             resImg.alt = 'Résultats du lancer de hache';
             mediaWrapper.appendChild(resImg);
@@ -4502,7 +4509,7 @@
             const stage = document.createElement('div');
             stage.className = 'axe-countdown-stage';
             stage.innerHTML = `
-              <img class="axe-bg" src="${scene.prepImg}" alt="Lancer de hache" />
+              <img class="axe-bg" src="${scene.prepImg}" onerror="this.onerror=null;this.src='${fallbackBg}';" alt="Lancer de hache" />
               <div class="axe-countdown-overlay">
                 <div class="axe-launch-banner">${scene.launchText || 'LANCEZ !'}</div>
               </div>
@@ -4512,9 +4519,9 @@
             const stage = document.createElement('div');
             stage.className = 'axe-countdown-stage';
             stage.innerHTML = `
-              <img class="axe-bg" src="${scene.prepImg}" alt="Décompte lancer de hache" />
+              <img class="axe-bg" src="${scene.prepImg}" onerror="this.onerror=null;this.src='${fallbackBg}';" alt="Décompte lancer de hache" />
               <div class="axe-countdown-overlay">
-                <div class="axe-countdown-sub">Décompte sans flash</div>
+                <div class="axe-countdown-sub">Décompte</div>
                 <div class="axe-countdown-num">${gameState.axeCountdownValue}</div>
               </div>
             `;
@@ -4522,6 +4529,10 @@
           } else {
             const prepImg = document.createElement('img');
             prepImg.className = 'scene-fade-in';
+            prepImg.onerror = () => {
+              prepImg.onerror = null;
+              prepImg.src = fallbackBg;
+            };
             prepImg.src = scene.prepImg;
             prepImg.alt = 'Préparation au lancer de hache';
             mediaWrapper.appendChild(prepImg);
