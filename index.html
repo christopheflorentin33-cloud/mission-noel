@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 57</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 58</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1147,14 +1147,19 @@
       gap: 12px;
     }
 
-    #wheelPickedAvatar {
+    .wheel-picked-letter {
       width: 54px;
       height: 54px;
       border-radius: 50%;
-      object-fit: cover;
-      object-position: center 35%;
       border: 2px solid var(--accent-gold);
-      background: #060e1a;
+      background: #0b192c;
+      color: #fde68a;
+      font-size: 1.5rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     #wheelPickedName {
@@ -1529,7 +1534,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 57</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 58</div>
       </div>
 
       <div class="side-panel-section">
@@ -1619,7 +1624,7 @@
 
           <div class="wheel-challenge-box" id="wheelChallengeBox">
             <div class="wheel-picked-row">
-              <img id="wheelPickedAvatar" src="images/clodine_2.jpeg" alt="Personnage tiré" />
+              <div id="wheelPickedAvatar" class="wheel-picked-letter" aria-label="Initiale du personnage tiré">?</div>
               <div>
                 <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase;">PERSONNAGE TIRÉ</div>
                 <div id="wheelPickedName">En attente du tirage</div>
@@ -1860,7 +1865,9 @@
       "sherif"
     ];
 
-    /* ================= PORTRAITS OFFICIELS (_2.jpeg) ================= */
+    /* ================= INITIALES VERROUILLÉES SUR TOUTES LES ROUES ================= */
+    const WHEEL_DISPLAY_MODE = 'initials'; // Verrouillé sur les initiales des prénoms
+
     const PLAYER_AVATARS = {
       claudine: 'images/clodine_2.jpeg',
       lea: 'images/lea_2.jpeg',
@@ -2016,7 +2023,7 @@
       inventory: [],
 
       wheelMode: 'marche',
-      wheelDisplayMode: 'photos',
+      wheelDisplayMode: WHEEL_DISPLAY_MODE,
       photoPhase: 'workshop',
       wheelDoneIds: [],
       queenDoneIds: [],
@@ -2112,7 +2119,22 @@
     let lastWheelTickSlice = -1;
     let activeVideoKey = null;
     let activeVideoSrc = null;
-    const avatarImages = {};
+
+    function setPickedAvatarLetter(player) {
+      const avatarEl = document.getElementById('wheelPickedAvatar');
+      if (!avatarEl) return;
+      if (!player) {
+        avatarEl.textContent = '?';
+        avatarEl.style.background = '#0b192c';
+        avatarEl.style.borderColor = 'var(--accent-gold)';
+        avatarEl.style.color = '#fde68a';
+        return;
+      }
+      avatarEl.textContent = player.initial || player.name.charAt(0).toUpperCase();
+      avatarEl.style.background = player.color || '#1b3b6f';
+      avatarEl.style.borderColor = '#ffffff';
+      avatarEl.style.color = '#ffffff';
+    }
 
     function applySceneTextWithFade(sceneTextEl, newText) {
       if (!sceneTextEl) return;
@@ -2270,27 +2292,6 @@
           }
         }, 1000);
       }, 5500);
-    }
-
-    function preloadWheelAvatars() {
-      const uniquePlayers = new Map();
-      [...MARCHE_PLAYERS, ...QUEEN_PLAYERS].forEach((p) => {
-        if (!uniquePlayers.has(p.img)) {
-          uniquePlayers.set(p.img, p);
-        }
-      });
-
-      uniquePlayers.forEach((p, imgSrc) => {
-        const img = new Image();
-        img.onload = () => {
-          avatarImages[imgSrc] = img;
-          drawChallengeWheel();
-        };
-        img.onerror = () => {
-          avatarImages[imgSrc] = null;
-        };
-        img.src = imgSrc;
-      });
     }
 
     function getPostCaveTelepheriqueScene() {
@@ -2684,15 +2685,7 @@
         alt: 'Entrée du Marché de Noël',
         mapZoneId: 'marche_noel',
         hasMarcheLoupe: true,
-        getText: () => {
-          if (gameState.marcheCompleted) {
-            return "Avec l'ensemble des personnages retrouvés, vous arrivez sur le pont devant le lutin. Donnons-leur l'argent pour pouvoir passer.";
-          }
-          if (gameState.aubergeCompleted) {
-            return "Le groupe réuni s'approche du pont et fait face au passage gardé.";
-          }
-          return "Claudine, Léa et Christopher arrivent au pont et font face au passage gardé.";
-        },
+        text: "Le groupe arrive sur la fête foraine : chalets illuminés, guirlandes, jouets et décorations donnent envie de parcourir ce marché de Noël, où une roue attend nos aventuriers à l'entrée.",
         getButtons: () => [
           {
             label: "🎡 Se rapprocher de la roue",
@@ -2707,12 +2700,21 @@
         alt: 'Zoom sur la roue des défis du Marché de Noël',
         mapZoneId: 'marche_noel',
         htmlText: "Chaque personnage semble avoir son portrait identifié sur la roue, un peu comme si le jeu nous attendait.<div class='scene-subnote'>🎁 Cette roue des défis permettra aux aventuriers de gagner un cadeau qui sera à retirer dans l'un des chalets du marché de Noël.</div>",
-        getButtons: () => [
-          {
-            label: "🎲 Lancer la roue",
-            action: () => openWheelModal('marche')
+        getButtons: () => {
+          const btns = [
+            {
+              label: "🎲 Lancer la roue",
+              action: () => openWheelModal('marche')
+            }
+          ];
+          if (gameState.aubergeCompleted) {
+            btns.push({
+              label: "🌉 L'union fait la force, osons revenir sur le pont",
+              action: () => goToScene('pont')
+            });
           }
-        ]
+          return btns;
+        }
       },
 
       marche_noel_chalets: {
@@ -5136,27 +5138,17 @@
         ctx.beginPath();
         ctx.arc(ax, ay, avatarR, 0, Math.PI * 2);
         ctx.closePath();
-        ctx.fillStyle = '#0b192c';
+        ctx.fillStyle = isDone ? '#1e293b' : '#0b192c';
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = isDone ? '#2ecc71' : '#ffffff';
         ctx.stroke();
-        ctx.clip();
 
-        const img = avatarImages[player.img];
-        if (gameState.wheelDisplayMode === 'photos' && img && img.complete && img.naturalWidth > 0) {
-          const cropW = img.naturalWidth * 0.54;
-          const cropH = cropW;
-          const sx = (img.naturalWidth - cropW) / 2;
-          const sy = Math.max(0, img.naturalHeight * 0.25);
-          ctx.drawImage(img, sx, sy, cropW, cropH, ax - avatarR, ay - avatarR, avatarR * 2, avatarR * 2);
-        } else {
-          ctx.fillStyle = '#fde68a';
-          ctx.font = `900 ${sliceCount > 6 ? 16 : 22}px Segoe UI, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(player.initial || player.name.charAt(0).toUpperCase(), ax, ay);
-        }
+        ctx.fillStyle = isDone ? '#86efac' : '#fde68a';
+        ctx.font = `900 ${sliceCount > 6 ? 16 : 22}px Segoe UI, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(player.initial || player.name.charAt(0).toUpperCase(), ax, ay);
         ctx.restore();
 
         ctx.save();
@@ -5374,7 +5366,7 @@
 
     function retakeXavierPhotoCountdown() {
       if (gameState.photoInProgress) return;
-      const xavierPlayer = QUEEN_PLAYERS.find((p) => p.id === 'xavier') || { id: 'xavier', name: 'Xavier', img: PLAYER_AVATARS.xavier };
+      const xavierPlayer = QUEEN_PLAYERS.find((p) => p.id === 'xavier') || { id: 'xavier', name: 'Xavier', initial: 'X', color: '#0f766e', img: PLAYER_AVATARS.xavier };
       gameState.currentSpinPlayer = xavierPlayer;
       gameState.xavierRetakeRequired = false;
       runPhotoCountdownSequence(xavierPlayer, false);
@@ -5390,6 +5382,7 @@
     function openWheelModal(mode = 'marche', photoPhase = 'workshop') {
       clearPhotoTimers();
       gameState.wheelMode = mode;
+      gameState.wheelDisplayMode = WHEEL_DISPLAY_MODE;
       gameState.photoPhase = photoPhase;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
@@ -5412,6 +5405,7 @@
 
       layoutEl.classList.remove('queen-mode', 'photo-mode');
       photoPanel.style.display = 'none';
+      setPickedAvatarLetter(null);
 
       if (mode === 'photo') {
         layoutEl.classList.add('photo-mode');
@@ -5487,7 +5481,7 @@
 
     function updateSongDisplay() {
       if (!gameState.currentSpinPlayer) return;
-      document.getElementById('wheelPickedAvatar').src = gameState.currentSpinPlayer.img;
+      setPickedAvatarLetter(gameState.currentSpinPlayer);
       document.getElementById('wheelPickedName').textContent = gameState.currentSpinPlayer.name;
 
       if (gameState.wheelMode === 'photo') {
@@ -5535,6 +5529,7 @@
       gameState.lastAppearedWordIndex = -1;
       gameState.songAttemptCount = 0;
       lastWheelTickSlice = -1;
+      setPickedAvatarLetter(null);
       renderMagicWordsList();
       updateWheelButtons();
 
@@ -5619,6 +5614,7 @@
       gameState.currentSpinPlayer = null;
       gameState.queenCardDrawn = false;
       gameState.lastAppearedWordIndex = -1;
+      setPickedAvatarLetter(null);
       document.getElementById('wheelPickedName').textContent = 'Défi perdu !';
       document.getElementById('wheelSongPrompt').innerHTML = gameState.queenChallengeFinished
         ? `Défi perdu pour <strong>${failedName}</strong> : un trou reste marqué dans la liste. Tous les tours de roue sont terminés !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>`
@@ -5668,6 +5664,7 @@
         }
         gameState.currentSpinPlayer = null;
         gameState.photoTakenForCurrent = false;
+        setPickedAvatarLetter(null);
         document.getElementById('wheelPickedName').textContent = 'Photo validée !';
         document.getElementById('wheelSongPrompt').textContent = isNowFinished
           ? (isReindeer
@@ -5690,6 +5687,7 @@
         }
         gameState.currentSpinPlayer = null;
         gameState.queenCardDrawn = false;
+        setPickedAvatarLetter(null);
         document.getElementById('wheelPickedName').textContent = 'Défi validé !';
         document.getElementById('wheelSongPrompt').innerHTML = gameState.queenChallengeFinished
           ? "Tous les tours de roue sont accomplis !<div class='common-word-hint'>Retrouvez le mot commun à toutes ces propositions</div>"
@@ -5702,6 +5700,7 @@
         gameState.currentSpinPlayer = null;
         gameState.currentSong = null;
         gameState.songAttemptCount = 0;
+        setPickedAvatarLetter(null);
         document.getElementById('wheelPickedName').textContent = 'Défi validé !';
         document.getElementById('wheelSongPrompt').textContent =
           'Lancez la roue pour tirer au sort un autre personnage.';
@@ -5742,6 +5741,7 @@
       document.getElementById('goChaletsBtn').style.display = (!isQueen && !isPhoto && allDone) ? 'inline-flex' : 'none';
 
       if (!isQueen && !isPhoto && allDone) {
+        setPickedAvatarLetter(null);
         document.getElementById('wheelPickedName').textContent = 'Tous les défis sont validés !';
         document.getElementById('wheelSongPrompt').textContent =
           "Vous pouvez maintenant accéder aux chalets du Marché de Noël pour récupérer votre sac d'équipements.";
@@ -5978,7 +5978,7 @@
       gameState.teamSize = 3;
       gameState.inventory = [];
       gameState.wheelMode = 'marche';
-      gameState.wheelDisplayMode = 'photos';
+      gameState.wheelDisplayMode = WHEEL_DISPLAY_MODE;
       gameState.photoPhase = 'workshop';
       gameState.wheelDoneIds = [];
       gameState.queenDoneIds = [];
@@ -6051,7 +6051,6 @@
       renderScene();
     }
 
-    preloadWheelAvatars();
     startGlobalCountdown();
     renderQuestsPanel();
     renderInventoryBar();
