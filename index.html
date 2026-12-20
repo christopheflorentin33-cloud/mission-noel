@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 56</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 57</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1529,7 +1529,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 56</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 57</div>
       </div>
 
       <div class="side-panel-section">
@@ -1619,7 +1619,7 @@
 
           <div class="wheel-challenge-box" id="wheelChallengeBox">
             <div class="wheel-picked-row">
-              <img id="wheelPickedAvatar" src="images/clodine.jpeg" alt="Personnage tiré" />
+              <img id="wheelPickedAvatar" src="images/clodine_2.jpeg" alt="Personnage tiré" />
               <div>
                 <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase;">PERSONNAGE TIRÉ</div>
                 <div id="wheelPickedName">En attente du tirage</div>
@@ -1860,31 +1860,31 @@
       "sherif"
     ];
 
-    /* ================= PORTRAITS OFFICIELS DES ROUES & GRIMACES ================= */
+    /* ================= PORTRAITS OFFICIELS (_2.jpeg) ================= */
     const PLAYER_AVATARS = {
-      claudine: 'images/clodine.jpeg',
-      lea: 'images/lea.jpeg',
-      christopher: 'images/christopher.jpeg',
-      clara: 'images/clara.jpeg',
-      jessica: 'images/jessica.jpeg',
-      xavier: 'images/xavier.jpeg',
-      loeline: 'images/loeline.jpeg',
-      lison: 'images/lison.jpeg',
-      celine: 'images/celine.jpeg',
-      loic: 'images/loic.jpeg'
+      claudine: 'images/clodine_2.jpeg',
+      lea: 'images/lea_2.jpeg',
+      christopher: 'images/christopher_2.jpeg',
+      clara: 'images/clara_2.jpeg',
+      jessica: 'images/jessica_2.jpeg',
+      xavier: 'images/xavier_2.jpeg',
+      loeline: 'images/loeline_2.jpeg',
+      lison: 'images/lison_2.jpeg',
+      celine: 'images/celine_2.jpeg',
+      loic: 'images/loic_2.jpeg'
     };
 
     const PHOTO_GRIMACE_IMAGES = {
-      loic: 'images/loic.jpeg',
-      jessica: 'images/jessica.jpeg',
-      lea: 'images/lea.jpeg',
-      clara: 'images/clara.jpeg',
-      lison: 'images/lison.jpeg',
-      loeline: 'images/loeline.jpeg',
-      celine: 'images/celine.jpeg',
-      xavier: 'images/xavier.jpeg',
-      claudine: 'images/clodine.jpeg',
-      christopher: 'images/christopher.jpeg'
+      loic: PLAYER_AVATARS.loic,
+      jessica: PLAYER_AVATARS.jessica,
+      lea: PLAYER_AVATARS.lea,
+      clara: PLAYER_AVATARS.clara,
+      lison: PLAYER_AVATARS.lison,
+      loeline: PLAYER_AVATARS.loeline,
+      celine: PLAYER_AVATARS.celine,
+      xavier: 'images/xavierg.jpeg',
+      claudine: PLAYER_AVATARS.claudine,
+      christopher: PLAYER_AVATARS.christopher
     };
 
     const WORKSHOP_PHOTO_TARGET_COUNT = 5;
@@ -2016,7 +2016,7 @@
       inventory: [],
 
       wheelMode: 'marche',
-      wheelDisplayMode: 'photos', // 'photos' | 'initials'
+      wheelDisplayMode: 'photos',
       photoPhase: 'workshop',
       wheelDoneIds: [],
       queenDoneIds: [],
@@ -2684,7 +2684,15 @@
         alt: 'Entrée du Marché de Noël',
         mapZoneId: 'marche_noel',
         hasMarcheLoupe: true,
-        text: "Le marché de Noël semble ouvert. Les échoppes sont bien garnies. Il y a à l'entrée une sorte de roue. Approchons-nous voir à quoi elle ressemble.",
+        getText: () => {
+          if (gameState.marcheCompleted) {
+            return "Avec l'ensemble des personnages retrouvés, vous arrivez sur le pont devant le lutin. Donnons-leur l'argent pour pouvoir passer.";
+          }
+          if (gameState.aubergeCompleted) {
+            return "Le groupe réuni s'approche du pont et fait face au passage gardé.";
+          }
+          return "Claudine, Léa et Christopher arrivent au pont et font face au passage gardé.";
+        },
         getButtons: () => [
           {
             label: "🎡 Se rapprocher de la roue",
@@ -5137,10 +5145,10 @@
 
         const img = avatarImages[player.img];
         if (gameState.wheelDisplayMode === 'photos' && img && img.complete && img.naturalWidth > 0) {
-          const cropW = img.naturalWidth * 0.56;
+          const cropW = img.naturalWidth * 0.54;
           const cropH = cropW;
           const sx = (img.naturalWidth - cropW) / 2;
-          const sy = Math.max(0, img.naturalHeight * 0.24);
+          const sy = Math.max(0, img.naturalHeight * 0.25);
           ctx.drawImage(img, sx, sy, cropW, cropH, ax - avatarR, ay - avatarR, avatarR * 2, avatarR * 2);
         } else {
           ctx.fillStyle = '#fde68a';
