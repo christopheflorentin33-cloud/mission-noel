@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 62</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 63</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1476,7 +1476,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 62</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 63</div>
       </div>
 
       <div class="side-panel-section">
@@ -2057,6 +2057,7 @@
     let photoFlashTimerId = null;
     let photoBadToAngryTimerId = null;
     let photoBadToAngryFadeTimerId = null;
+    let photoXavgTimerId = null;
     let textFadeTimerId = null;
     let lastWheelTickSlice = -1;
     let activeVideoKey = null;
@@ -2112,6 +2113,10 @@
       if (photoBadToAngryFadeTimerId !== null) {
         clearTimeout(photoBadToAngryFadeTimerId);
         photoBadToAngryFadeTimerId = null;
+      }
+      if (photoXavgTimerId !== null) {
+        clearTimeout(photoXavgTimerId);
+        photoXavgTimerId = null;
       }
       const flashEl = document.getElementById('fullscreenPhotoFlash');
       if (flashEl) flashEl.classList.remove('active');
@@ -3862,7 +3867,7 @@
 
       lancer_hache_serie1: {
         type: 'axe_series',
-        prepImg: 'images/hache5.jpg',
+        prepImg: 'images/hache5.jpeg',
         prepFallbackImg: 'images/hache2.jpeg',
         resultImg: 'images/hache3.jpeg',
         prepText: "Préparez-vous à lancer vos haches : Loeline, Loïc, Xavier, Léa et Lison doivent se préparer à lancer leur hache.",
@@ -3921,7 +3926,7 @@
         src: 'images/fersmagique.jpeg',
         alt: 'Les forgerons et les 10 personnages devant l’armoire à fers magiques',
         mapZoneId: 'atelier_forgeron',
-        text: "Les forgerons et les 10 personnages se réunissent devant l'armoire à fers magiques, prêts à prêter main-forte pour la suite de l'aventure.",
+        text: "Pour vous remercier de les avoir délivrés et pour valider votre défi, les forgerons vous laissent accès aux fers magiques et vous proposent de vous accompagner jusqu’à la clairière des rennes où vous pourrez vous-mêmes chausser les rennes et les mener au Père Noël.",
         getButtons: () => [
           {
             label: "🦌 Aller à la clairière des rennes",
@@ -3929,10 +3934,6 @@
               gameState.magicHorseshoesUnlocked = true;
               goToScene('clairiere_rennes');
             }
-          },
-          {
-            label: "🗺️ Accès à la carte interactive",
-            action: () => openMapModal()
           }
         ]
       },
@@ -5319,7 +5320,10 @@
                   photoImgEl.classList.add('fade-out-photo');
                   photoBadToAngryFadeTimerId = setTimeout(() => {
                     photoBadToAngryFadeTimerId = null;
-                    photoImgEl.onerror = null;
+                    photoImgEl.onerror = () => {
+                      photoImgEl.onerror = null;
+                      photoImgEl.src = PLAYER_AVATARS.xavier;
+                    };
                     photoImgEl.src = 'images/lutinpacontent.jpeg';
                     photoImgEl.alt = 'Le lutin photographe mécontent';
                     photoImgEl.classList.remove('fade-out-photo');
@@ -5329,11 +5333,27 @@
                   captionEl.textContent =
                     "Tant que les 5 clichés ne sont pas conformes, vous ne pourrez pas entrer dans l’atelier des forgerons et le temps tourne ! On reprend la photo de Xavier !";
                 }
-                if (retakeBtn) retakeBtn.style.display = 'inline-flex';
-                if (validateBtn) validateBtn.style.display = 'none';
-                gameState.xavierRetakeRequired = true;
-                gameState.photoInProgress = false;
-                updateWheelButtons();
+
+                photoXavgTimerId = setTimeout(() => {
+                  photoXavgTimerId = null;
+                  if (photoImgEl) {
+                    photoImgEl.classList.add('fade-out-photo');
+                    setTimeout(() => {
+                      photoImgEl.onerror = () => {
+                        photoImgEl.onerror = null;
+                        photoImgEl.src = PLAYER_AVATARS.xavier;
+                      };
+                      photoImgEl.src = 'images/xavg.jpeg';
+                      photoImgEl.alt = 'Aperçu de reprise de Xavier';
+                      photoImgEl.classList.remove('fade-out-photo');
+                    }, 650);
+                  }
+                  if (retakeBtn) retakeBtn.style.display = 'inline-flex';
+                  if (validateBtn) validateBtn.style.display = 'none';
+                  gameState.xavierRetakeRequired = true;
+                  gameState.photoInProgress = false;
+                  updateWheelButtons();
+                }, 2400);
               }, 5000);
             } else {
               const primaryImg = PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img;
