@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 59 (avec raccourci test)</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 60</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1476,7 +1476,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 59 (Test)</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 60</div>
       </div>
 
       <div class="side-panel-section">
@@ -1817,6 +1817,19 @@
       christopher: PLAYER_AVATARS.christopher
     };
 
+    const PHOTO_GRIMACE_FALLBACKS = {
+      loic: PLAYER_AVATARS.loic,
+      jessica: PLAYER_AVATARS.jessica,
+      lea: PLAYER_AVATARS.lea,
+      clara: PLAYER_AVATARS.clara,
+      lison: PLAYER_AVATARS.lison,
+      loeline: PLAYER_AVATARS.loeline,
+      celine: PLAYER_AVATARS.celine,
+      xavier: PLAYER_AVATARS.xavier,
+      claudine: PLAYER_AVATARS.claudine,
+      christopher: PLAYER_AVATARS.christopher
+    };
+
     const WORKSHOP_PHOTO_TARGET_COUNT = 5;
     const WORKSHOP_PHOTO_ORDER = ['loic', 'jessica', 'lea', 'clara', 'xavier'];
     const REINDEER_PHOTO_ORDER = ['christopher', 'loeline', 'claudine', 'xavier', 'celine'];
@@ -1965,6 +1978,7 @@
       xavierRetakeDone: false,
       postHyperloopUnlocked: false,
       workshopEntered: false,
+      magicHorseshoesUnlocked: false,
       exitedCave: false,
       reachedSantaChalet: false,
       reindeerDeliveredToSanta: false,
@@ -2042,6 +2056,7 @@
     let photoRevealTimerId = null;
     let photoFlashTimerId = null;
     let photoBadToAngryTimerId = null;
+    let photoBadToAngryFadeTimerId = null;
     let textFadeTimerId = null;
     let lastWheelTickSlice = -1;
     let activeVideoKey = null;
@@ -2093,6 +2108,10 @@
       if (photoBadToAngryTimerId !== null) {
         clearTimeout(photoBadToAngryTimerId);
         photoBadToAngryTimerId = null;
+      }
+      if (photoBadToAngryFadeTimerId !== null) {
+        clearTimeout(photoBadToAngryFadeTimerId);
+        photoBadToAngryFadeTimerId = null;
       }
       const flashEl = document.getElementById('fullscreenPhotoFlash');
       if (flashEl) flashEl.classList.remove('active');
@@ -2375,6 +2394,8 @@
       gameState.exitedCave = true;
       gameState.batteryInstalled = true;
       gameState.postHyperloopUnlocked = true;
+      gameState.workshopEntered = false;
+      gameState.magicHorseshoesUnlocked = false;
       gameState.teamSize = 10;
       updateTeamDisplay();
       renderQuestsPanel();
@@ -3694,7 +3715,7 @@
             label: "⚒️ Aller à l’atelier des forgerons",
             action: () => {
               gameState.postHyperloopUnlocked = true;
-              goToScene('atelier_forgerons_devant');
+              goToScene(gameState.workshopEntered ? 'atelier_forgerons_interieur' : 'atelier_forgerons_devant');
             }
           },
           {
@@ -3720,14 +3741,6 @@
         },
         text: "Les 10 aventuriers arrivent devant l’atelier des forgerons. La forge crépite chaleureusement dans la neige, et un panneau de carte interactive du village se trouve juste à droite.",
         getButtons: () => [
-          {
-            label: "🧝 S’approcher du lutin devant l’atelier",
-            action: () => goToScene('lutin_forgeron')
-          },
-          {
-            label: "🦌 Aller à la clairière des rennes",
-            action: () => goToScene('clairiere_rennes')
-          },
           {
             label: "🗺️ Accès à la carte interactive",
             action: () => openMapModal()
@@ -3812,15 +3825,15 @@
             top: '74%',
             title: '🚄 Rails de l’Hyperloop',
             text: "Les forgerons préparent consciencieusement les rails qui permettent de faire circuler le train Hyperloop en sécurité, avec un alignement millimétré et des attaches renforcées."
+          },
+          {
+            left: '86%',
+            top: '85%',
+            title: '🕰️ Horloges & engrenages de précision',
+            text: "Dans la caisse en bas à droite, des horloges et rouages d'horlogerie sont révisés pour synchroniser les mécanismes du village."
           }
         ],
-        tableMapLoupe: {
-          left: '89.5%',
-          top: '62.5%',
-          title: '🗺️ Loupe sur la carte interactive',
-          action: () => openMapModal()
-        },
-        text: "Bravo, vous avez réussi le défi du lutin photographe. Survolez les loupes (forge, fers magiques, traîneaux, rails Hyperloop) et la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.",
+        text: "Bravo, vous avez réussi le défi du lutin photographe. Survolez les loupes (forge, fers magiques, traîneaux, rails Hyperloop, horloges) et la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.",
         getButtons: () => [
           {
             label: "🦌 Aller à la clairière des rennes",
@@ -3852,7 +3865,7 @@
         prepImg: 'images/hache5.jpg',
         resultImg: 'images/hache3.jpeg',
         prepText: "Préparez-vous à lancer vos haches : Loeline, Loïc, Xavier, Léa et Lison doivent se préparer à lancer leur hache.",
-        countdownText: "Prêts à lancer vos haches ?",
+        countdownText: "Prêts à lancer vos haches ? (Décompte sans flash)",
         launchText: "LANCEZ !",
         resultText: "Les cinq lancers ont touché la cible, dont Loeline qui est la plus proche.",
         mapZoneId: 'atelier_forgeron',
@@ -3872,7 +3885,7 @@
         prepImg: 'images/hache6.jpeg',
         resultImg: 'images/hache4.jpeg',
         prepText: "Préparez-vous à lancer vos haches : Christopher, Lison, Clara, Claudine et Jessica doivent venir lancer leur hache.",
-        countdownText: "Prêts à lancer vos haches ?",
+        countdownText: "Prêts à lancer vos haches ? (Décompte sans flash)",
         launchText: "LANCEZ !",
         resultText: "Les cinq lancers ont bien touché la cible, notamment Claudine qui l'a mis dans le centre et qui est la meilleure de la série.",
         mapZoneId: 'atelier_forgeron',
@@ -3910,7 +3923,10 @@
         getButtons: () => [
           {
             label: "🦌 Aller à la clairière des rennes",
-            action: () => goToScene('clairiere_rennes')
+            action: () => {
+              gameState.magicHorseshoesUnlocked = true;
+              goToScene('clairiere_rennes');
+            }
           },
           {
             label: "🗺️ Accès à la carte interactive",
@@ -3925,25 +3941,29 @@
         alt: 'La clairière aux rennes',
         mapZoneId: 'clairiere_rennes',
         text: "La clairière aux rennes dévoile la beauté majestueuse de ces animaux paisibles au milieu de la neige et des sapins. Les aventuriers admirent leur grâce, mais se demandent comment ils pourront s'envoler avec eux…",
-        getButtons: () => [
-          {
-            label: "🎅 Amener les rennes au Chalet du Père Noël",
-            action: () => {
-              gameState.reindeerDeliveredToSanta = true;
-              gameState.reachedSantaChalet = true;
-              renderQuestsPanel();
-              goToScene('chalet_pere_noel');
-            }
-          },
-          {
+        getButtons: () => {
+          const btns = [];
+          if (gameState.magicHorseshoesUnlocked) {
+            btns.push({
+              label: "🎅 Amener les rennes au Chalet du Père Noël",
+              action: () => {
+                gameState.reindeerDeliveredToSanta = true;
+                gameState.reachedSantaChalet = true;
+                renderQuestsPanel();
+                goToScene('chalet_pere_noel');
+              }
+            });
+          }
+          btns.push({
             label: "⚒️ Aller à l’atelier des forgerons",
-            action: () => goToScene('atelier_forgerons_interieur')
-          },
-          {
+            action: () => goToScene(gameState.workshopEntered ? 'atelier_forgerons_interieur' : 'atelier_forgerons_devant')
+          });
+          btns.push({
             label: "🗺️ Accès à la carte interactive",
             action: () => openMapModal()
-          }
-        ]
+          });
+          return btns;
+        }
       },
 
       chalet_pere_noel: {
@@ -4494,7 +4514,7 @@
             stage.innerHTML = `
               <img class="axe-bg" src="${scene.prepImg}" alt="Décompte lancer de hache" />
               <div class="axe-countdown-overlay">
-                <div class="axe-countdown-sub">Sans flash</div>
+                <div class="axe-countdown-sub">Décompte sans flash</div>
                 <div class="axe-countdown-num">${gameState.axeCountdownValue}</div>
               </div>
             `;
@@ -5272,6 +5292,10 @@
 
             if (isRetakeXavier) {
               if (photoImgEl) {
+                photoImgEl.onerror = () => {
+                  photoImgEl.onerror = null;
+                  photoImgEl.src = PLAYER_AVATARS.xavier;
+                };
                 photoImgEl.src = 'images/fotoxav1.jpeg';
                 photoImgEl.alt = 'Premier cliché raté de Xavier';
                 photoImgEl.style.display = 'block';
@@ -5282,11 +5306,13 @@
                 photoBadToAngryTimerId = null;
                 if (photoImgEl) {
                   photoImgEl.classList.add('fade-out-photo');
-                  setTimeout(() => {
+                  photoBadToAngryFadeTimerId = setTimeout(() => {
+                    photoBadToAngryFadeTimerId = null;
+                    photoImgEl.onerror = null;
                     photoImgEl.src = 'images/lutinpacontent.jpeg';
                     photoImgEl.alt = 'Le lutin photographe mécontent';
                     photoImgEl.classList.remove('fade-out-photo');
-                  }, 650);
+                  }, 700);
                 }
                 if (captionEl) {
                   captionEl.textContent =
@@ -5297,11 +5323,16 @@
                 gameState.xavierRetakeRequired = true;
                 gameState.photoInProgress = false;
                 updateWheelButtons();
-              }, 2600);
+              }, 5000);
             } else {
-              const imgSrc = PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img;
+              const primaryImg = PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img;
+              const fallbackImg = PHOTO_GRIMACE_FALLBACKS[pickedPlayer.id] || pickedPlayer.img;
               if (photoImgEl) {
-                photoImgEl.src = imgSrc;
+                photoImgEl.onerror = () => {
+                  photoImgEl.onerror = null;
+                  photoImgEl.src = fallbackImg;
+                };
+                photoImgEl.src = primaryImg;
                 photoImgEl.alt = `Cliché de ${pickedPlayer.name}`;
                 photoImgEl.style.display = 'block';
               }
@@ -5322,7 +5353,7 @@
               gameState.photoTakenForCurrent = true;
               updateWheelButtons();
             }
-          }, 2200);
+          }, 1800);
         }
       }, 1000);
     }
@@ -5754,8 +5785,11 @@
         if (['place_centrale', 'auberge_sapin', 'marche_noel', 'vieux_pont', 'embarcadere_gele', 'chalet_bucherons', 'gare_telepherique', 'refuge_altitude'].includes(zoneId)) {
           return 'validated';
         }
-        if (zoneId === 'atelier_forgeron' || zoneId === 'clairiere_rennes') {
+        if (zoneId === 'clairiere_rennes') {
           return 'accessible';
+        }
+        if (zoneId === 'atelier_forgeron') {
+          return gameState.workshopEntered ? 'accessible' : 'blocked';
         }
         return 'blocked';
       }
@@ -5967,6 +6001,7 @@
       gameState.xavierRetakeDone = false;
       gameState.postHyperloopUnlocked = false;
       gameState.workshopEntered = false;
+      gameState.magicHorseshoesUnlocked = false;
       gameState.exitedCave = false;
       gameState.reachedSantaChalet = false;
       gameState.reindeerDeliveredToSanta = false;
