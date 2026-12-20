@@ -1875,14 +1875,14 @@
     };
 
     const PHOTO_GRIMACE_IMAGES = {
-      loic: 'images/loicg.jpeg',
-      jessica: 'images/jessg.jpeg',
-      lea: 'images/leag.jpeg',
-      clara: 'images/clarag.jpeg',
-      lison: 'images/lisong.jpeg',
+      loic: 'images/loic.jpeg',
+      jessica: 'images/jessica.jpeg',
+      lea: 'images/lea.jpeg',
+      clara: 'images/clara.jpeg',
+      lison: 'images/lison.jpeg',
       loeline: 'images/loeline.jpeg',
       celine: 'images/celine.jpeg',
-      xavier: 'images/xavierg.jpeg',
+      xavier: 'images/xavier.jpeg',
       claudine: 'images/clodine.jpeg',
       christopher: 'images/christopher.jpeg'
     };
@@ -1924,25 +1924,25 @@
     };
 
     const MARCHE_PLAYERS = [
-      { id: 'claudine', name: 'Claudine', img: PLAYER_AVATARS.claudine, color: '#b91c1c' },
-      { id: 'lea', name: 'Léa', img: PLAYER_AVATARS.lea, color: '#15803d' },
-      { id: 'christopher', name: 'Christopher', img: PLAYER_AVATARS.christopher, color: '#1d4ed8' },
-      { id: 'clara', name: 'Clara', img: PLAYER_AVATARS.clara, color: '#9333ea' },
-      { id: 'jessica', name: 'Jessica', img: PLAYER_AVATARS.jessica, color: '#d97706' },
-      { id: 'xavier', name: 'Xavier', img: PLAYER_AVATARS.xavier, color: '#0f766e' }
+      { id: 'claudine', name: 'Claudine', initial: 'C', img: PLAYER_AVATARS.claudine, color: '#b91c1c' },
+      { id: 'lea', name: 'Léa', initial: 'L', img: PLAYER_AVATARS.lea, color: '#15803d' },
+      { id: 'christopher', name: 'Christopher', initial: 'C', img: PLAYER_AVATARS.christopher, color: '#1d4ed8' },
+      { id: 'clara', name: 'Clara', initial: 'C', img: PLAYER_AVATARS.clara, color: '#9333ea' },
+      { id: 'jessica', name: 'Jessica', initial: 'J', img: PLAYER_AVATARS.jessica, color: '#d97706' },
+      { id: 'xavier', name: 'Xavier', initial: 'X', img: PLAYER_AVATARS.xavier, color: '#0f766e' }
     ];
 
     const QUEEN_PLAYERS = [
-      { id: 'lea', name: 'Léa', img: PLAYER_AVATARS.lea, color: '#15803d' },
-      { id: 'clara', name: 'Clara', img: PLAYER_AVATARS.clara, color: '#9333ea' },
-      { id: 'loeline', name: 'Loeline', img: PLAYER_AVATARS.loeline, color: '#0284c7' },
-      { id: 'lison', name: 'Lison', img: PLAYER_AVATARS.lison, color: '#db2777' },
-      { id: 'celine', name: 'Céline', img: PLAYER_AVATARS.celine, color: '#4f46e5' },
-      { id: 'loic', name: 'Loïc', img: PLAYER_AVATARS.loic, color: '#0d9488' },
-      { id: 'xavier', name: 'Xavier', img: PLAYER_AVATARS.xavier, color: '#0f766e' },
-      { id: 'claudine', name: 'Claudine', img: PLAYER_AVATARS.claudine, color: '#b91c1c' },
-      { id: 'christopher', name: 'Christopher', img: PLAYER_AVATARS.christopher, color: '#1d4ed8' },
-      { id: 'jessica', name: 'Jessica', img: PLAYER_AVATARS.jessica, color: '#d97706' }
+      { id: 'lea', name: 'Léa', initial: 'L', img: PLAYER_AVATARS.lea, color: '#15803d' },
+      { id: 'clara', name: 'Clara', initial: 'C', img: PLAYER_AVATARS.clara, color: '#9333ea' },
+      { id: 'loeline', name: 'Loeline', initial: 'L', img: PLAYER_AVATARS.loeline, color: '#0284c7' },
+      { id: 'lison', name: 'Lison', initial: 'L', img: PLAYER_AVATARS.lison, color: '#db2777' },
+      { id: 'celine', name: 'Céline', initial: 'C', img: PLAYER_AVATARS.celine, color: '#4f46e5' },
+      { id: 'loic', name: 'Loïc', initial: 'L', img: PLAYER_AVATARS.loic, color: '#0d9488' },
+      { id: 'xavier', name: 'Xavier', initial: 'X', img: PLAYER_AVATARS.xavier, color: '#0f766e' },
+      { id: 'claudine', name: 'Claudine', initial: 'C', img: PLAYER_AVATARS.claudine, color: '#b91c1c' },
+      { id: 'christopher', name: 'Christopher', initial: 'C', img: PLAYER_AVATARS.christopher, color: '#1d4ed8' },
+      { id: 'jessica', name: 'Jessica', initial: 'J', img: PLAYER_AVATARS.jessica, color: '#d97706' }
     ];
 
     const SONGS_TO_GUESS = [
@@ -2016,6 +2016,7 @@
       inventory: [],
 
       wheelMode: 'marche',
+      wheelDisplayMode: 'photos', // 'photos' | 'initials'
       photoPhase: 'workshop',
       wheelDoneIds: [],
       queenDoneIds: [],
@@ -2426,7 +2427,7 @@
         src: 'images/01_bureau_mission.jpg',
         alt: 'Briefing dans les bureaux de Mission Noël',
         mapZoneId: null,
-        text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Une mission réussie, mais l’agence les recontacte pour mener à bien une nouvelle mission : Noël est encore en danger !",
+        text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Une mission réussie, mais l’agence les recontacte pour mener à bien une nouvelle mission : Noël est encore en danger ! Pour réussir, osez ouvrir toutes les portes, osez vous confronter au danger même une seconde fois de suite, et observez attentivement chaque détail qui est à noter : tout est important. Courage, observation, travail d’équipe et concertation seront indispensables pour mener l’aventure à son terme.",
         getButtons: () => [
           {
             label: "✈️ Prendre l’avion, direction le village du Père Noël !",
@@ -2652,9 +2653,13 @@
         alt: 'Les 6 aventuriers réunis dans le hall de l’Auberge',
         mapZoneId: 'auberge_sapin',
         hasMapZoom: true,
-        text: "Le village est vraiment dangereux ! Il va falloir être vigilant, regardons la carte ou revenons sur la Grande Place avec les 6 personnages.",
+        text: "Courage, revenons au pont avec les 6 aventuriers ! Le village est vraiment dangereux, restons vigilants.",
         getButtons: () => {
           const list = [
+            {
+              label: "🌉 Courage, revenons au pont",
+              action: () => goToScene('pont')
+            },
             {
               label: "🎄 Revenir sur la Grande Place",
               action: () => {
@@ -2669,10 +2674,6 @@
               action: () => goToScene('marche_noel')
             });
           }
-          list.push({
-            label: "🌉 Aller sur le pont",
-            action: () => goToScene('pont')
-          });
           return list;
         }
       },
@@ -3599,7 +3600,6 @@
         ]
       },
 
-      /* Vidéo train2.mp4 -> fondu automatique vers la gare (train3.jpg) avec bouton Sortir de la gare */
       train_video: {
         type: 'video_fade_out',
         src: 'videos/train2.mp4',
@@ -3754,7 +3754,6 @@
         ]
       },
 
-      /* Intérieur de l'atelier des forgerons (intforgerons.jpeg) avec loupes pop-up + porte hover-only */
       atelier_forgerons_interieur: {
         type: 'image',
         src: 'images/intforgerons.jpeg',
@@ -4686,7 +4685,6 @@
           mediaWrapper.appendChild(img);
         }
 
-        /* Loupe porte atelier : bouton accessible uniquement au survol / focus */
         if (scene.doorTrainingLoupe) {
           const doorLoupe = document.createElement('div');
           doorLoupe.className = 'hotspot-loupe loupe-hover-only';
@@ -5138,18 +5136,18 @@
         ctx.clip();
 
         const img = avatarImages[player.img];
-        if (img && img.complete && img.naturalWidth > 0) {
+        if (gameState.wheelDisplayMode === 'photos' && img && img.complete && img.naturalWidth > 0) {
           const cropW = img.naturalWidth * 0.56;
           const cropH = cropW;
           const sx = (img.naturalWidth - cropW) / 2;
           const sy = Math.max(0, img.naturalHeight * 0.24);
           ctx.drawImage(img, sx, sy, cropW, cropH, ax - avatarR, ay - avatarR, avatarR * 2, avatarR * 2);
         } else {
-          ctx.fillStyle = '#ffffff';
-          ctx.font = `bold ${sliceCount > 6 ? 14 : 19}px sans-serif`;
+          ctx.fillStyle = '#fde68a';
+          ctx.font = `900 ${sliceCount > 6 ? 16 : 22}px Segoe UI, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(player.name.charAt(0), ax, ay);
+          ctx.fillText(player.initial || player.name.charAt(0).toUpperCase(), ax, ay);
         }
         ctx.restore();
 
@@ -5972,6 +5970,7 @@
       gameState.teamSize = 3;
       gameState.inventory = [];
       gameState.wheelMode = 'marche';
+      gameState.wheelDisplayMode = 'photos';
       gameState.photoPhase = 'workshop';
       gameState.wheelDoneIds = [];
       gameState.queenDoneIds = [];
