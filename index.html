@@ -226,6 +226,56 @@
       opacity: 1;
     }
 
+    .axe-countdown-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #060e1a;
+    }
+
+    .axe-countdown-stage img.axe-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.55) contrast(1.05);
+    }
+
+    .axe-countdown-overlay {
+      position: relative;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 34px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0b192c;
+      border: 3px solid var(--accent-gold);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .axe-countdown-num {
+      font-size: clamp(4.2rem, 11vw, 8rem);
+      font-weight: 900;
+      line-height: 1;
+      color: #0b192c;
+    }
+
+    .axe-countdown-sub {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #132743;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
     .visual-riddle-stage {
       width: 100%;
       height: 100%;
@@ -463,7 +513,6 @@
       color: #f8fafc;
     }
 
-    /* Loupe hotspot (unifié avec le style demandé sur l'atelier + compatibilité positions) */
     .hotspot-loupe {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -505,7 +554,6 @@
       color: #0b192c;
     }
 
-    /* Infobulle + bouton au survol d'une loupe (porte de l'atelier / salle d'entraînement) */
     .loupe-tooltip {
       position: absolute;
       bottom: 58px;
@@ -1695,6 +1743,7 @@
     const REFUGE_DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
     const TARGET_CAVE_WORD = "SAPIN";
     const TARGET_REFUGE_CODE = "9347";
+    const CHALET_PADLOCK_CODE = "2512";
     const PRISONERS_BARS_IMAGE = "images/grotteprison.jpeg";
     const CHEST_HANDS_BATTERY_PRIMARY = "images/coffre_mains_batterie.jpg";
     const CHEST_HANDS_BATTERY_FALLBACK = "images/coffre_batterie.jpg";
@@ -1865,6 +1914,12 @@
       tunnelButtonVisible: false,
       trainSlideIndex: 0,
       trainButtonVisible: false,
+      trainVideoEnded: false,
+
+      /* États Lancer de Hache (Série 1 & Série 2) */
+      axePhase: 'prep', // 'prep' | 'countdown' | 'result'
+      axeCountdownValue: 5,
+      axeSeries2Completed: false,
 
       currentSpinPlayer: null,
       currentSong: null,
@@ -1889,6 +1944,9 @@
     let openTrapButtonTimerId = null;
     let trainSequenceTimerId = null;
     let trainButtonTimerId = null;
+    let axePrepTimerId = null;
+    let axeCountdownIntervalId = null;
+    let axeTransitionTimerId = null;
     let photoCountdownIntervalId = null;
     let photoRevealTimerId = null;
     let photoFlashTimerId = null;
@@ -1927,6 +1985,21 @@
       }
       const flashEl = document.getElementById('fullscreenPhotoFlash');
       if (flashEl) flashEl.classList.remove('active');
+    }
+
+    function clearAxeTimers() {
+      if (axePrepTimerId !== null) {
+        clearTimeout(axePrepTimerId);
+        axePrepTimerId = null;
+      }
+      if (axeCountdownIntervalId !== null) {
+        clearInterval(axeCountdownIntervalId);
+        axeCountdownIntervalId = null;
+      }
+      if (axeTransitionTimerId !== null) {
+        clearTimeout(axeTransitionTimerId);
+        axeTransitionTimerId = null;
+      }
     }
 
     function clearYetiButtonTimer() {
@@ -1992,6 +2065,47 @@
       }
     }
 
+    function startAxeSeriesSequence(seriesKey) {
+      clearAxeTimers();
+      gameState.axePhase = 'prep';
+      gameState.axeCountdownValue = 5;
+      renderScene();
+
+      axePrepTimerId = setTimeout(() => {
+        axePrepTimerId = null;
+        if (gameState.currentScene !== seriesKey) return;
+        gameState.axePhase = 'countdown';
+        gameState.axeCountdownValue = 5;
+        playClickTick(680, 0.06, 0.07);
+        renderScene();
+
+        axeCountdownIntervalId = setInterval(() => {
+          if (gameState.currentScene !== seriesKey) {
+            clearAxeTimers();
+            return;
+          }
+          gameState.axeCountdownValue -= 1;
+          if (gameState.axeCountdownValue > 0) {
+            playClickTick(680, 0.06, 0.07);
+            renderScene();
+          } else {
+            clearInterval(axeCountdownIntervalId);
+            axeCountdownIntervalId = null;
+            playClickTick(880, 0.09, 0.09);
+            axeTransitionTimerId = setTimeout(() => {
+              axeTransitionTimerId = null;
+              if (gameState.currentScene !== seriesKey) return;
+              gameState.axePhase = 'result';
+              if (seriesKey === 'lancer_hache_serie2') {
+                gameState.axeSeries2Completed = true;
+              }
+              renderScene();
+            }, 1200);
+          }
+        }, 1000);
+      }, 5500);
+    }
+
     function preloadWheelAvatars() {
       const uniquePlayers = new Map();
       [...MARCHE_PLAYERS, ...QUEEN_PLAYERS].forEach((p) => {
@@ -2031,7 +2145,7 @@
       },
       { id: 'chalet_bucherons', name: 'Chalet des Bûcherons', x: 44.5, y: 51.5, sceneId: 'chalet_bucherons' },
       { id: 'embarcadere_gele', name: 'Embarcadère Gelé', x: 64.5, y: 52.5, sceneId: 'embarcadere_barque1' },
-      { id: 'atelier_forgeron', name: 'Atelier des Forgerons', x: 78.5, y: 69.5, getSceneId: () => (gameState.postHyperloopUnlocked ? 'atelier_forgerons_devant' : null) },
+      { id: 'atelier_forgeron', name: 'Atelier des Forgerons', x: 78.5, y: 69.5, getSceneId: () => (gameState.postHyperloopUnlocked ? 'atelier_forgerons_interieur' : null) },
       { id: 'clairiere_rennes', name: 'Clairière aux Rennes', x: 83.5, y: 49.0, getSceneId: () => (gameState.postHyperloopUnlocked ? 'clairiere_rennes' : null) },
       { id: 'refuge_altitude', name: "Refuge d'Altitude", x: 36.5, y: 23.5, sceneId: 'accueil_refuge' },
       { id: 'heliport_glaces', name: 'Héliport des Glaces', x: 54.5, y: 21.5, sceneId: null },
@@ -3320,16 +3434,33 @@
         ]
       },
 
+      /* Vidéo train2.mp4 avec transition en fondu vers train3.jpg et texte conservé */
       train_video: {
-        type: 'video',
-        src: 'videos/train.mp4',
+        type: 'video_fade_out',
+        src: 'videos/train2.mp4',
+        fadeTargetImg: 'images/train3.jpg',
         loopVideo: false,
         mapZoneId: 'refuge_altitude',
-        text: "Les aventuriers embarquent à bord du train Hyperloop qui s'élance dans le tunnel souterrain…",
+        text: "L’Hyperloop glisse dans son halo de lumière au-dessus d’un monde secret où scintillent mille lanternes. En contrebas, les toits biscornus des lutins murmurent la magie de Noël tandis que le train file vers l’inconnu…",
         onVideoEnded: () => {
-          goToScene('train_voyage');
+          gameState.trainVideoEnded = true;
+          const fadeOverlay = document.getElementById('yetiDoorFadeOverlay');
+          if (fadeOverlay) {
+            requestAnimationFrame(() => {
+              fadeOverlay.classList.add('visible');
+            });
+          }
+          renderActionsGrid(scenes.train_video);
         },
-        getButtons: () => []
+        getButtons: () => {
+          if (!gameState.trainVideoEnded) return [];
+          return [
+            {
+              label: "🚉 Entrer dans la gare souterraine",
+              action: () => goToScene('train_voyage')
+            }
+          ];
+        }
       },
 
       train_voyage: {
@@ -3416,12 +3547,12 @@
         text: "Devant la porte de l’atelier se tient le lutin photographe officiel du Père Noël, son drôle d’appareil photo en bandoulière. Il vous annonce avec un grand sourire qu’il ne laissera les aventuriers entrer dans l’atelier des forgerons que si, et uniquement si, 5 aventuriers jouent le jeu de cette séance photo particulière !",
         getButtons: () => [
           {
-            label: "📸 Commencer la séance photo (5 photos)",
-            action: () => openWheelModal('photo', 'workshop')
+            label: "😜 Voir la démonstration de grimace du lutin",
+            action: () => goToScene('lutin_demo_grimace')
           },
           {
-            label: "⚒️ Entrer dans l’atelier des forgerons",
-            action: () => goToScene('atelier_forgerons_interieur')
+            label: "📸 Commencer la séance photo (5 photos)",
+            action: () => openWheelModal('photo', 'workshop')
           },
           {
             label: "🗺️ Accès à la carte interactive",
@@ -3430,11 +3561,30 @@
         ]
       },
 
-      /* Scène Atelier des Forgerons (10 personnages, haches près de la porte du fond, loupe interactive) */
+      /* Démonstration du lutin (lutintest1.jpeg) juste avant la série de photos */
+      lutin_demo_grimace: {
+        type: 'image',
+        src: 'images/lutintest1.jpeg',
+        alt: 'Le lutin photographe montre comment faire la grimace',
+        mapZoneId: 'atelier_forgeron',
+        text: "Le lutin photographe montre l’exemple : pour réussir le défi, il faut loucher et tirer la langue ! Prêts à passer devant l’objectif ?",
+        getButtons: () => [
+          {
+            label: "📸 Lancer la séance photo (5 photos)",
+            action: () => openWheelModal('photo', 'workshop')
+          },
+          {
+            label: "↩️ Revenir devant l’atelier",
+            action: () => goToScene('lutin_forgeron')
+          }
+        ]
+      },
+
+      /* Intérieur de l'atelier des forgerons (intforgerons.jpeg) */
       atelier_forgerons_interieur: {
         type: 'image',
-        src: 'images/atelier_forgerons.jpg',
-        alt: 'Atelier des forgerons avec les 10 personnages et les haches près de la porte du fond',
+        src: 'images/intforgerons.jpeg',
+        alt: 'Intérieur de l’atelier des forgerons',
         mapZoneId: 'atelier_forgeron',
         doorTrainingLoupe: {
           left: '74%',
@@ -3443,10 +3593,30 @@
           ctaLabel: "Entrer dans la salle d'entraînement",
           targetScene: 'salle_entrainement_haches'
         },
-        text: "À l'intérieur de l'atelier des forgerons, les 10 aventuriers observent les enclumes, la vitrine des fers à cheval lumineux et les haches rangées juste à côté de la porte du fond. Survolez la loupe sur la porte pour entrer dans la salle d'entraînement.",
+        clueLoupes: [
+          {
+            left: '26%',
+            top: '56%',
+            title: '🔥 Enclumes & forge active',
+            desc: "Les forgerons façonnent des fers renforcés pour les traîneaux et les rennes."
+          },
+          {
+            left: '51%',
+            top: '63%',
+            title: '🛠️ Établi des artisans',
+            desc: "Des haches d'équilibrage et des gants de cuir sont prêts pour l'entraînement."
+          }
+        ],
+        tableMapLoupe: {
+          left: '89.5%',
+          top: '62.5%',
+          title: '🗺️ Loupe sur la carte interactive',
+          action: () => openMapModal()
+        },
+        text: "Bienvenue à l'intérieur de l'atelier des forgerons ! Inspectez les loupes sur la forge et l'établi, ou survolez la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.",
         getButtons: () => [
           {
-            label: "🪓 Entrer dans la salle d'entraînement",
+            label: "🪓 Entrer dans l'espace d'entraînement des haches",
             action: () => goToScene('salle_entrainement_haches')
           },
           {
@@ -3460,22 +3630,71 @@
         ]
       },
 
+      /* Espace d'entraînement aux haches (hache2.jpeg) */
       salle_entrainement_haches: {
         type: 'image',
-        src: 'images/salle_entrainement_haches.jpg',
-        alt: "Salle d'entraînement au lancer de hache",
+        src: 'images/hache2.jpeg',
+        alt: "Espace d'entraînement au lancer de hache des forgerons",
         mapZoneId: 'atelier_forgeron',
-        text: "Bienvenue dans la salle d'entraînement au lancer de hache ! Les cibles en bois et les haches d'équilibrage sont prêtes pour la suite de la mission.",
+        text: "Les forgerons ont un espace d'entraînement de haches avec plusieurs cibles. Si nous réussissons le défi de cet entraînement, c'est-à-dire mettre le plus de haches dans les cibles, peut-être seront-ils reconnaissants et pourront-ils nous aider dans notre quête.",
         getButtons: () => [
+          {
+            label: "🪓 Lancer la 1re série de haches (Loeline, Loïc, Xavier, Léa, Lison)",
+            action: () => goToScene('lancer_hache_serie1')
+          },
           {
             label: "⚒️ Revenir dans l'atelier des forgerons",
             action: () => goToScene('atelier_forgerons_interieur')
-          },
-          {
-            label: "🦌 Aller à la clairière des rennes",
-            action: () => goToScene('clairiere_rennes')
           }
         ]
+      },
+
+      /* Série 1 : hache5.jpg (préparation + décompte 5-4-3-2-1 sans flash) -> hache3.jpeg */
+      lancer_hache_serie1: {
+        type: 'axe_series',
+        prepImg: 'images/hache5.jpg',
+        resultImg: 'images/hache3.jpeg',
+        prepText: "Préparez-vous à lancer vos haches : Loeline, Loïc, Xavier, Léa et Lison doivent se préparer à lancer leur hache.",
+        countdownText: "Décompte en cours (sans flash) : Loeline, Loïc, Xavier, Léa et Lison, lancez vos haches !",
+        resultText: "Les cinq lancers ont touché la cible, dont Loeline qui est la plus proche.",
+        mapZoneId: 'atelier_forgeron',
+        getButtons: () => {
+          if (gameState.axePhase !== 'result') return [];
+          return [
+            {
+              label: "🪓 Proposer aux autres joueurs de venir lancer la hache (Série 2)",
+              action: () => goToScene('lancer_hache_serie2')
+            },
+            {
+              label: "⚒️ Revenir dans l'atelier des forgerons",
+              action: () => goToScene('atelier_forgerons_interieur')
+            }
+          ];
+        }
+      },
+
+      /* Série 2 : hache6.jpeg (préparation + décompte 5-4-3-2-1 sans flash) -> hache4.jpeg */
+      lancer_hache_serie2: {
+        type: 'axe_series',
+        prepImg: 'images/hache6.jpeg',
+        resultImg: 'images/hache4.jpeg',
+        prepText: "Préparez-vous à lancer vos haches : Christopher, Lison, Clara, Claudine et Jessica doivent venir lancer leur hache.",
+        countdownText: "Décompte en cours (sans flash) : Christopher, Lison, Clara, Claudine et Jessica, lancez vos haches !",
+        resultText: "Les cinq lancers ont bien touché la cible, notamment Claudine qui l'a mis dans le centre et qui est la meilleure de la série.",
+        mapZoneId: 'atelier_forgeron',
+        getButtons: () => {
+          if (gameState.axePhase !== 'result') return [];
+          return [
+            {
+              label: "🦌 Aller à la clairière des rennes",
+              action: () => goToScene('clairiere_rennes')
+            },
+            {
+              label: "⚒️ Revenir dans l'atelier des forgerons",
+              action: () => goToScene('atelier_forgerons_interieur')
+            }
+          ];
+        }
       },
 
       clairiere_rennes: {
@@ -3745,6 +3964,7 @@
       clearTrapCrossfadeTimer();
       clearLeaButtonTimer();
       clearOpenTrapTimers();
+      clearAxeTimers();
       gameState.currentScene = sceneKey;
 
       if (sceneKey === 'sortie_grotte') {
@@ -3775,6 +3995,9 @@
       if (sceneKey === 'tableau_tunnel_video') {
         gameState.tunnelPlayCount = 0;
         gameState.tunnelButtonVisible = false;
+      }
+      if (sceneKey === 'train_video') {
+        gameState.trainVideoEnded = false;
       }
       if (sceneKey === 'video_grotte_yetis') {
         gameState.grotteSecretWordArmed = false;
@@ -3822,6 +4045,12 @@
           }
         }, 6000);
       }
+
+      if (sceneKey === 'lancer_hache_serie1' || sceneKey === 'lancer_hache_serie2') {
+        startAxeSeriesSequence(sceneKey);
+        return;
+      }
+
       const nextScene = scenes[sceneKey];
 
       if (nextScene && sceneKey === 'lea_livre_refuge') {
@@ -3956,7 +4185,32 @@
         activeVideoKey = null;
         activeVideoSrc = null;
 
-        if (scene.type === 'crossfade') {
+        if (scene.type === 'axe_series') {
+          if (gameState.axePhase === 'result') {
+            const resImg = document.createElement('img');
+            resImg.className = 'scene-fade-in';
+            resImg.src = scene.resultImg;
+            resImg.alt = 'Résultats du lancer de hache';
+            mediaWrapper.appendChild(resImg);
+          } else if (gameState.axePhase === 'countdown') {
+            const stage = document.createElement('div');
+            stage.className = 'axe-countdown-stage';
+            stage.innerHTML = `
+              <img class="axe-bg" src="${scene.prepImg}" alt="Décompte lancer de hache" />
+              <div class="axe-countdown-overlay">
+                <div class="axe-countdown-sub">Décompte (sans flash)</div>
+                <div class="axe-countdown-num">${gameState.axeCountdownValue}</div>
+              </div>
+            `;
+            mediaWrapper.appendChild(stage);
+          } else {
+            const prepImg = document.createElement('img');
+            prepImg.className = 'scene-fade-in';
+            prepImg.src = scene.prepImg;
+            prepImg.alt = 'Préparation au lancer de hache';
+            mediaWrapper.appendChild(prepImg);
+          }
+        } else if (scene.type === 'crossfade') {
           const cfStage = document.createElement('div');
           cfStage.className = 'crossfade-stage';
 
@@ -4100,14 +4354,15 @@
           video.preload = 'auto';
           video.style.cssText = 'position:relative;z-index:1;width:100%;height:100%;object-fit:cover;';
 
-          const isFadeStarted = thisSceneKey === 'pont_forcer_3'
-            ? gameState.pont3FadeStarted
-            : gameState.yetiDoorFadeStarted;
+          const isFadeStarted =
+            thisSceneKey === 'pont_forcer_3'
+              ? gameState.pont3FadeStarted
+              : (thisSceneKey === 'train_video' ? gameState.trainVideoEnded : gameState.yetiDoorFadeStarted);
 
           const fadeOverlay = document.createElement('img');
           fadeOverlay.id = 'yetiDoorFadeOverlay';
           fadeOverlay.className = 'fade-top' + (isFadeStarted ? ' visible' : '');
-          fadeOverlay.style.transition = 'opacity 1.1s ease-in-out';
+          fadeOverlay.style.transition = 'opacity 1.6s ease-in-out';
           fadeOverlay.src = scene.fadeTargetImg;
           fadeOverlay.alt = 'Image de transition';
 
@@ -4219,7 +4474,6 @@
           mediaWrapper.appendChild(img);
         }
 
-        /* Loupe interactive sur la porte du fond de l'atelier (bouton au survol) */
         if (scene.doorTrainingLoupe) {
           const doorLoupe = document.createElement('div');
           doorLoupe.className = 'hotspot-loupe loupe-priority';
@@ -4382,6 +4636,14 @@
 
       if (scene.htmlText) {
         sceneText.innerHTML = scene.htmlText;
+      } else if (scene.type === 'axe_series') {
+        if (gameState.axePhase === 'result') {
+          sceneText.textContent = scene.resultText;
+        } else if (gameState.axePhase === 'countdown') {
+          sceneText.textContent = scene.countdownText;
+        } else {
+          sceneText.textContent = scene.prepText;
+        }
       } else {
         sceneText.textContent = typeof scene.getText === 'function' ? scene.getText() : scene.text;
       }
@@ -4536,7 +4798,7 @@
           <div class="padlock-wheels-box">${drumsHtml}</div>
           ${errorHtml}
           <div class="actions-grid">
-            <button class="action-btn" onclick="submitChaletPadlock5121()">🔓 Valider le code du cadenas</button>
+            <button class="action-btn" onclick="submitChaletPadlock2512()">🔓 Valider le code du cadenas</button>
           </div>
         `;
       }
@@ -4566,9 +4828,9 @@
       renderChaletModal('ferme');
     }
 
-    function submitChaletPadlock5121() {
+    function submitChaletPadlock2512() {
       const entered = gameState.padlockDigits.join('');
-      if (entered === '5121') {
+      if (entered === CHALET_PADLOCK_CODE) {
         gameState.padlockErrorVisible = false;
         renderChaletModal('ferme');
         closeModal('chaletModal');
@@ -5409,6 +5671,7 @@
       clearTrapCrossfadeTimer();
       clearLeaButtonTimer();
       clearOpenTrapTimers();
+      clearAxeTimers();
       clearPhotoTimers();
       activeVideoKey = null;
       activeVideoSrc = null;
@@ -5475,6 +5738,10 @@
       gameState.tunnelButtonVisible = false;
       gameState.trainSlideIndex = 0;
       gameState.trainButtonVisible = false;
+      gameState.trainVideoEnded = false;
+      gameState.axePhase = 'prep';
+      gameState.axeCountdownValue = 5;
+      gameState.axeSeries2Completed = false;
       gameState.currentSpinPlayer = null;
       gameState.currentSong = null;
       gameState.songAttemptCount = 0;
