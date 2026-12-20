@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 55</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 56</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -86,6 +86,54 @@
       line-height: 1.35;
       color: var(--accent-gold);
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .countdown-box {
+      background: rgba(19, 39, 67, 0.85);
+      border: 2px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .countdown-display {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fde68a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-display.warning {
+      color: #facc15;
+    }
+
+    .countdown-display.danger {
+      color: #f87171;
+      animation: pulseLoupe 1.2s infinite;
+    }
+
+    .countdown-controls {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .countdown-mini-btn {
+      background: #1b3b6f;
+      border: 1px solid rgba(245, 176, 65, 0.7);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .countdown-mini-btn:hover {
+      background: var(--accent-gold);
+      color: #0b192c;
     }
 
     .quests-list {
@@ -1104,7 +1152,7 @@
       height: 54px;
       border-radius: 50%;
       object-fit: cover;
-      object-position: center 20%;
+      object-position: center 35%;
       border: 2px solid var(--accent-gold);
       background: #060e1a;
     }
@@ -1292,12 +1340,19 @@
     }
 
     .fullscreen-photo-stage img.captured-photo {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
       z-index: 10;
-      animation: sceneFadeIn 0.55s ease-in-out forwards;
+      transition: opacity 1.3s ease-in-out;
+      opacity: 1;
+    }
+
+    .fullscreen-photo-stage img.captured-photo.fade-out-photo {
+      opacity: 0;
     }
 
     .fullscreen-photo-flash {
@@ -1474,7 +1529,18 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 55</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 56</div>
+      </div>
+
+      <div class="side-panel-section">
+        <span class="side-panel-title">⏳ Temps restant</span>
+        <div class="countdown-box">
+          <div class="countdown-display" id="globalCountdownDisplay">60:00</div>
+          <div class="countdown-controls">
+            <button type="button" class="countdown-mini-btn" id="countdownPauseBtn" onclick="toggleGlobalCountdown()">⏸ Pause</button>
+            <button type="button" class="countdown-mini-btn" onclick="resetGlobalCountdown()">↺ Reset</button>
+          </div>
+        </div>
       </div>
 
       <div class="side-panel-section">
@@ -1625,6 +1691,9 @@
       </div>
 
       <div class="actions-grid">
+        <button class="action-btn" id="retakeXavierPhotoBtn" onclick="retakeXavierPhotoCountdown()" style="display:none;">
+          📸 Reprendre la photo de Xavier
+        </button>
         <button class="action-btn" id="validatePhotoPopupBtn" onclick="validatePhotoFromFullscreenPopup()" disabled>
           ✅ Valider le cliché et passer au personnage suivant
         </button>
@@ -1662,6 +1731,78 @@
   </div>
 
   <script>
+    /* ================= COMPTE À REBOURS GLOBAL (60 MINUTES) ================= */
+    const GLOBAL_COUNTDOWN_DURATION_SEC = 60 * 60;
+
+    const countdownState = {
+      remainingSec: GLOBAL_COUNTDOWN_DURATION_SEC,
+      paused: false,
+      expiredHandled: false,
+      intervalId: null
+    };
+
+    function formatCountdown(sec) {
+      const safe = Math.max(0, sec);
+      const mins = Math.floor(safe / 60);
+      const rem = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function renderGlobalCountdown() {
+      const el = document.getElementById('globalCountdownDisplay');
+      const pauseBtn = document.getElementById('countdownPauseBtn');
+      if (!el) return;
+
+      el.textContent = formatCountdown(countdownState.remainingSec);
+      el.classList.remove('warning', 'danger');
+
+      if (countdownState.remainingSec <= 120) {
+        el.classList.add('danger');
+      } else if (countdownState.remainingSec <= 600) {
+        el.classList.add('warning');
+      }
+
+      if (pauseBtn) {
+        pauseBtn.textContent = countdownState.paused ? '▶ Reprendre' : '⏸ Pause';
+      }
+    }
+
+    function toggleGlobalCountdown() {
+      countdownState.paused = !countdownState.paused;
+      renderGlobalCountdown();
+    }
+
+    function resetGlobalCountdown() {
+      countdownState.remainingSec = GLOBAL_COUNTDOWN_DURATION_SEC;
+      countdownState.paused = false;
+      countdownState.expiredHandled = false;
+      renderGlobalCountdown();
+    }
+
+    function startGlobalCountdown() {
+      if (countdownState.intervalId !== null) {
+        clearInterval(countdownState.intervalId);
+      }
+      renderGlobalCountdown();
+
+      countdownState.intervalId = setInterval(() => {
+        if (countdownState.paused) return;
+
+        if (countdownState.remainingSec > 0) {
+          countdownState.remainingSec -= 1;
+          renderGlobalCountdown();
+        } else if (!countdownState.expiredHandled) {
+          countdownState.expiredHandled = true;
+          renderGlobalCountdown();
+          openVisualModal(
+            'images/01_bureau_mission.jpg',
+            '⏰ TEMPS ÉCOULÉ !',
+            "Le compte à rebours de la mission est terminé. Vous pouvez recommencer l'aventure ou continuer en mode libre."
+          );
+        }
+      }, 1000);
+    }
+
     /* ================= MOTEUR AUDIO (Clics roues & molettes uniquement) ================= */
     const audioEngine = {
       ctx: null,
@@ -1719,22 +1860,35 @@
       "sherif"
     ];
 
-    /* ================= VISUELS DES PORTRAITS GRIMACES ================= */
+    /* ================= PORTRAITS OFFICIELS DES ROUES & GRIMACES ================= */
+    const PLAYER_AVATARS = {
+      claudine: 'images/clodine.jpeg',
+      lea: 'images/lea.jpeg',
+      christopher: 'images/christopher.jpeg',
+      clara: 'images/clara.jpeg',
+      jessica: 'images/jessica.jpeg',
+      xavier: 'images/xavier.jpeg',
+      loeline: 'images/loeline.jpeg',
+      lison: 'images/lison.jpeg',
+      celine: 'images/celine.jpeg',
+      loic: 'images/loic.jpeg'
+    };
+
     const PHOTO_GRIMACE_IMAGES = {
       loic: 'images/loicg.jpeg',
       jessica: 'images/jessg.jpeg',
       lea: 'images/leag.jpeg',
       clara: 'images/clarag.jpeg',
       lison: 'images/lisong.jpeg',
-      loeline: 'images/clodine.jpeg',
-      celine: 'images/jessica.jpeg',
-      xavier: 'images/xavier.jpeg',
+      loeline: 'images/loeline.jpeg',
+      celine: 'images/celine.jpeg',
+      xavier: 'images/xavierg.jpeg',
       claudine: 'images/clodine.jpeg',
       christopher: 'images/christopher.jpeg'
     };
 
     const WORKSHOP_PHOTO_TARGET_COUNT = 5;
-    const WORKSHOP_PHOTO_ORDER = ['loic', 'jessica', 'lea', 'clara', 'lison'];
+    const WORKSHOP_PHOTO_ORDER = ['loic', 'jessica', 'lea', 'clara', 'xavier'];
     const REINDEER_PHOTO_ORDER = ['christopher', 'loeline', 'claudine', 'xavier', 'celine'];
 
     const GROTTE_PROTECTION_WORDS = ["galaxie", "paillette", "etoile", "magie"];
@@ -1770,25 +1924,25 @@
     };
 
     const MARCHE_PLAYERS = [
-      { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
-      { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
-      { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
-      { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
-      { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' },
-      { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' }
+      { id: 'claudine', name: 'Claudine', img: PLAYER_AVATARS.claudine, color: '#b91c1c' },
+      { id: 'lea', name: 'Léa', img: PLAYER_AVATARS.lea, color: '#15803d' },
+      { id: 'christopher', name: 'Christopher', img: PLAYER_AVATARS.christopher, color: '#1d4ed8' },
+      { id: 'clara', name: 'Clara', img: PLAYER_AVATARS.clara, color: '#9333ea' },
+      { id: 'jessica', name: 'Jessica', img: PLAYER_AVATARS.jessica, color: '#d97706' },
+      { id: 'xavier', name: 'Xavier', img: PLAYER_AVATARS.xavier, color: '#0f766e' }
     ];
 
     const QUEEN_PLAYERS = [
-      { id: 'lea', name: 'Léa', img: 'images/lea.jpeg', color: '#15803d' },
-      { id: 'clara', name: 'Clara', img: 'images/clara.jpeg', color: '#9333ea' },
-      { id: 'loeline', name: 'Loeline', img: 'images/clodine.jpeg', color: '#0284c7' },
-      { id: 'lison', name: 'Lison', img: 'images/lea.jpeg', color: '#db2777' },
-      { id: 'celine', name: 'Céline', img: 'images/jessica.jpeg', color: '#4f46e5' },
-      { id: 'loic', name: 'Loïc', img: 'images/christopher.jpeg', color: '#0d9488' },
-      { id: 'xavier', name: 'Xavier', img: 'images/xavier.jpeg', color: '#0f766e' },
-      { id: 'claudine', name: 'Claudine', img: 'images/clodine.jpeg', color: '#b91c1c' },
-      { id: 'christopher', name: 'Christopher', img: 'images/christopher.jpeg', color: '#1d4ed8' },
-      { id: 'jessica', name: 'Jessica', img: 'images/jessica.jpeg', color: '#d97706' }
+      { id: 'lea', name: 'Léa', img: PLAYER_AVATARS.lea, color: '#15803d' },
+      { id: 'clara', name: 'Clara', img: PLAYER_AVATARS.clara, color: '#9333ea' },
+      { id: 'loeline', name: 'Loeline', img: PLAYER_AVATARS.loeline, color: '#0284c7' },
+      { id: 'lison', name: 'Lison', img: PLAYER_AVATARS.lison, color: '#db2777' },
+      { id: 'celine', name: 'Céline', img: PLAYER_AVATARS.celine, color: '#4f46e5' },
+      { id: 'loic', name: 'Loïc', img: PLAYER_AVATARS.loic, color: '#0d9488' },
+      { id: 'xavier', name: 'Xavier', img: PLAYER_AVATARS.xavier, color: '#0f766e' },
+      { id: 'claudine', name: 'Claudine', img: PLAYER_AVATARS.claudine, color: '#b91c1c' },
+      { id: 'christopher', name: 'Christopher', img: PLAYER_AVATARS.christopher, color: '#1d4ed8' },
+      { id: 'jessica', name: 'Jessica', img: PLAYER_AVATARS.jessica, color: '#d97706' }
     ];
 
     const SONGS_TO_GUESS = [
@@ -1872,6 +2026,8 @@
       reindeerPhotoFinished: false,
       photoInProgress: false,
       photoTakenForCurrent: false,
+      xavierRetakeRequired: false,
+      xavierRetakeDone: false,
       postHyperloopUnlocked: false,
       exitedCave: false,
       reachedSantaChalet: false,
@@ -1916,8 +2072,7 @@
       trainButtonVisible: false,
       trainVideoEnded: false,
 
-      /* États Lancer de Hache (Série 1 & Série 2) */
-      axePhase: 'prep', // 'prep' | 'countdown' | 'result'
+      axePhase: 'prep',
       axeCountdownValue: 5,
       axeSeries2Completed: false,
 
@@ -1944,12 +2099,14 @@
     let openTrapButtonTimerId = null;
     let trainSequenceTimerId = null;
     let trainButtonTimerId = null;
+    let trainAutoFadeTimerId = null;
     let axePrepTimerId = null;
     let axeCountdownIntervalId = null;
     let axeTransitionTimerId = null;
     let photoCountdownIntervalId = null;
     let photoRevealTimerId = null;
     let photoFlashTimerId = null;
+    let photoBadToAngryTimerId = null;
     let textFadeTimerId = null;
     let lastWheelTickSlice = -1;
     let activeVideoKey = null;
@@ -1982,6 +2139,10 @@
       if (photoFlashTimerId !== null) {
         clearTimeout(photoFlashTimerId);
         photoFlashTimerId = null;
+      }
+      if (photoBadToAngryTimerId !== null) {
+        clearTimeout(photoBadToAngryTimerId);
+        photoBadToAngryTimerId = null;
       }
       const flashEl = document.getElementById('fullscreenPhotoFlash');
       if (flashEl) flashEl.classList.remove('active');
@@ -2062,6 +2223,10 @@
       if (trainButtonTimerId !== null) {
         clearTimeout(trainButtonTimerId);
         trainButtonTimerId = null;
+      }
+      if (trainAutoFadeTimerId !== null) {
+        clearTimeout(trainAutoFadeTimerId);
+        trainAutoFadeTimerId = null;
       }
     }
 
@@ -3434,14 +3599,19 @@
         ]
       },
 
-      /* Vidéo train2.mp4 avec transition en fondu vers train3.jpg et texte conservé */
+      /* Vidéo train2.mp4 -> fondu automatique vers la gare (train3.jpg) avec bouton Sortir de la gare */
       train_video: {
         type: 'video_fade_out',
         src: 'videos/train2.mp4',
         fadeTargetImg: 'images/train3.jpg',
         loopVideo: false,
         mapZoneId: 'refuge_altitude',
-        text: "L’Hyperloop glisse dans son halo de lumière au-dessus d’un monde secret où scintillent mille lanternes. En contrebas, les toits biscornus des lutins murmurent la magie de Noël tandis que le train file vers l’inconnu…",
+        getText: () => {
+          if (gameState.trainVideoEnded) {
+            return "Les portes s’ouvrent doucement sur un rêve éveillé : une cathédrale de pierre et de sapins illuminés, où le temps semble suspendu au son de la grande horloge et des pas feutrés des lutins voyageurs.";
+          }
+          return "L’Hyperloop glisse dans son halo de lumière au-dessus d’un monde secret où scintillent mille lanternes. En contrebas, les toits biscornus des lutins murmurent la magie de Noël tandis que le train file vers l’inconnu…";
+        },
         onVideoEnded: () => {
           gameState.trainVideoEnded = true;
           const fadeOverlay = document.getElementById('yetiDoorFadeOverlay');
@@ -3450,14 +3620,19 @@
               fadeOverlay.classList.add('visible');
             });
           }
+          const sceneTextEl = document.getElementById('sceneText');
+          applySceneTextWithFade(
+            sceneTextEl,
+            "Les portes s’ouvrent doucement sur un rêve éveillé : une cathédrale de pierre et de sapins illuminés, où le temps semble suspendu au son de la grande horloge et des pas feutrés des lutins voyageurs."
+          );
           renderActionsGrid(scenes.train_video);
         },
         getButtons: () => {
           if (!gameState.trainVideoEnded) return [];
           return [
             {
-              label: "🚉 Entrer dans la gare souterraine",
-              action: () => goToScene('train_voyage')
+              label: "🚪 Sortir de la gare",
+              action: () => goToScene('sortie_hyperloop')
             }
           ];
         }
@@ -3480,7 +3655,7 @@
           if (!gameState.trainButtonVisible) return [];
           return [
             {
-              label: "🚪 Sortir du train",
+              label: "🚪 Sortir de la gare",
               action: () => goToScene('sortie_hyperloop')
             }
           ];
@@ -3561,7 +3736,6 @@
         ]
       },
 
-      /* Démonstration du lutin (lutintest1.jpeg) juste avant la série de photos */
       lutin_demo_grimace: {
         type: 'image',
         src: 'images/lutintest1.jpeg',
@@ -3580,7 +3754,7 @@
         ]
       },
 
-      /* Intérieur de l'atelier des forgerons (intforgerons.jpeg) */
+      /* Intérieur de l'atelier des forgerons (intforgerons.jpeg) avec loupes pop-up + porte hover-only */
       atelier_forgerons_interieur: {
         type: 'image',
         src: 'images/intforgerons.jpeg',
@@ -3589,22 +3763,35 @@
         doorTrainingLoupe: {
           left: '74%',
           top: '48%',
+          hoverOnly: true,
           title: 'Entraînement lancer de hache',
           ctaLabel: "Entrer dans la salle d'entraînement",
           targetScene: 'salle_entrainement_haches'
         },
         clueLoupes: [
           {
-            left: '26%',
-            top: '56%',
-            title: '🔥 Enclumes & forge active',
-            desc: "Les forgerons façonnent des fers renforcés pour les traîneaux et les rennes."
+            left: '20%',
+            top: '42%',
+            title: '🔥 Forge & enclumes des forgerons',
+            desc: "Les forgerons chauffent le métal à blanc pour façonner des pièces robustes destinées au village."
           },
           {
-            left: '51%',
-            top: '63%',
-            title: '🛠️ Établi des artisans',
-            desc: "Des haches d'équilibrage et des gants de cuir sont prêts pour l'entraînement."
+            left: '76%',
+            top: '46%',
+            title: '🧲 Fers magiques des rennes',
+            desc: "Ces fers magiques brillent dans l'armoire vitrée : il faudrait demander aux forgerons comment ouvrir cette armoire."
+          },
+          {
+            left: '39%',
+            top: '48%',
+            title: '🛷 Traîneaux de Noël',
+            desc: "Les patins et structures des traîneaux sont en cours d'ajustement pour résister aux pistes gelées."
+          },
+          {
+            left: '56%',
+            top: '74%',
+            title: '🚄 Rails de l’Hyperloop',
+            desc: "Des segments de rails et engrenages de précision rappellent la maintenance du réseau souterrain Hyperloop."
           }
         ],
         tableMapLoupe: {
@@ -3613,12 +3800,13 @@
           title: '🗺️ Loupe sur la carte interactive',
           action: () => openMapModal()
         },
-        text: "Bienvenue à l'intérieur de l'atelier des forgerons ! Inspectez les loupes sur la forge et l'établi, ou survolez la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.",
+        getText: () => {
+          if (gameState.xavierRetakeDone) {
+            return "Merci pour votre participation, vous pouvez désormais avoir accès à l’atelier des forgerons. Survolez la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.";
+          }
+          return "Bienvenue à l'intérieur de l'atelier des forgerons ! Inspectez les loupes (forge, fers magiques, traîneaux, rails Hyperloop) et survolez la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.";
+        },
         getButtons: () => [
-          {
-            label: "🪓 Entrer dans l'espace d'entraînement des haches",
-            action: () => goToScene('salle_entrainement_haches')
-          },
           {
             label: "🦌 Aller à la clairière des rennes",
             action: () => goToScene('clairiere_rennes')
@@ -3630,7 +3818,6 @@
         ]
       },
 
-      /* Espace d'entraînement aux haches (hache2.jpeg) */
       salle_entrainement_haches: {
         type: 'image',
         src: 'images/hache2.jpeg',
@@ -3649,7 +3836,6 @@
         ]
       },
 
-      /* Série 1 : hache5.jpg (préparation + décompte 5-4-3-2-1 sans flash) -> hache3.jpeg */
       lancer_hache_serie1: {
         type: 'axe_series',
         prepImg: 'images/hache5.jpg',
@@ -3673,7 +3859,6 @@
         }
       },
 
-      /* Série 2 : hache6.jpeg (préparation + décompte 5-4-3-2-1 sans flash) -> hache4.jpeg */
       lancer_hache_serie2: {
         type: 'axe_series',
         prepImg: 'images/hache6.jpeg',
@@ -4362,9 +4547,23 @@
           const fadeOverlay = document.createElement('img');
           fadeOverlay.id = 'yetiDoorFadeOverlay';
           fadeOverlay.className = 'fade-top' + (isFadeStarted ? ' visible' : '');
-          fadeOverlay.style.transition = 'opacity 1.6s ease-in-out';
+          fadeOverlay.style.transition = 'opacity 1.8s ease-in-out';
           fadeOverlay.src = scene.fadeTargetImg;
           fadeOverlay.alt = 'Image de transition';
+
+          const triggerTrainEndTransition = () => {
+            if (thisSceneKey !== 'train_video' || gameState.trainVideoEnded) return;
+            gameState.trainVideoEnded = true;
+            requestAnimationFrame(() => {
+              fadeOverlay.classList.add('visible');
+            });
+            const sceneTextEl = document.getElementById('sceneText');
+            applySceneTextWithFade(
+              sceneTextEl,
+              "Les portes s’ouvrent doucement sur un rêve éveillé : une cathédrale de pierre et de sapins illuminés, où le temps semble suspendu au son de la grande horloge et des pas feutrés des lutins voyageurs."
+            );
+            renderActionsGrid(scenes.train_video);
+          };
 
           let playbackTriggered = false;
           const startPlaybackOnce = () => {
@@ -4383,6 +4582,15 @@
             }
           };
 
+          if (thisSceneKey === 'train_video') {
+            video.addEventListener('timeupdate', () => {
+              if (gameState.currentScene !== thisSceneKey || gameState.trainVideoEnded) return;
+              if (video.duration && video.duration - video.currentTime <= 1.6) {
+                triggerTrainEndTransition();
+              }
+            });
+          }
+
           if (typeof scene.onVideoEnded === 'function') {
             video.addEventListener('ended', () => {
               if (gameState.currentScene !== thisSceneKey) return;
@@ -4392,6 +4600,10 @@
 
           video.addEventListener('error', () => {
             if (gameState.currentScene !== thisSceneKey) return;
+            if (thisSceneKey === 'train_video') {
+              triggerTrainEndTransition();
+              return;
+            }
             const errBox = document.createElement('div');
             errBox.style.cssText = 'padding:20px;color:#f87171;font-weight:700;text-align:center;';
             errBox.textContent = `Vidéo introuvable ou non lisible : ${scene.src}. Vérifiez le chemin du fichier MP4.`;
@@ -4474,9 +4686,10 @@
           mediaWrapper.appendChild(img);
         }
 
+        /* Loupe porte atelier : bouton accessible uniquement au survol / focus */
         if (scene.doorTrainingLoupe) {
           const doorLoupe = document.createElement('div');
-          doorLoupe.className = 'hotspot-loupe loupe-priority';
+          doorLoupe.className = 'hotspot-loupe loupe-hover-only';
           doorLoupe.style.left = scene.doorTrainingLoupe.left;
           doorLoupe.style.top = scene.doorTrainingLoupe.top;
           doorLoupe.setAttribute('tabindex', '0');
@@ -4496,10 +4709,6 @@
               goToScene(scene.doorTrainingLoupe.targetScene);
             });
           }
-          doorLoupe.addEventListener('click', () => {
-            const tip = doorLoupe.querySelector('.loupe-tooltip');
-            if (tip) tip.classList.toggle('pinned');
-          });
           mediaWrapper.appendChild(doorLoupe);
         }
 
@@ -4930,10 +5139,11 @@
 
         const img = avatarImages[player.img];
         if (img && img.complete && img.naturalWidth > 0) {
-          const srcSize = Math.min(img.naturalWidth, img.naturalHeight) * 0.7;
-          const sx = (img.naturalWidth - srcSize) / 2;
-          const sy = Math.max(0, img.naturalHeight * 0.05);
-          ctx.drawImage(img, sx, sy, srcSize, srcSize, ax - avatarR, ay - avatarR, avatarR * 2, avatarR * 2);
+          const cropW = img.naturalWidth * 0.56;
+          const cropH = cropW;
+          const sx = (img.naturalWidth - cropW) / 2;
+          const sy = Math.max(0, img.naturalHeight * 0.24);
+          ctx.drawImage(img, sx, sy, cropW, cropH, ax - avatarR, ay - avatarR, avatarR * 2, avatarR * 2);
         } else {
           ctx.fillStyle = '#ffffff';
           ctx.font = `bold ${sliceCount > 6 ? 14 : 19}px sans-serif`;
@@ -5004,6 +5214,7 @@
       clearPhotoTimers();
       gameState.photoInProgress = false;
       gameState.photoTakenForCurrent = false;
+      gameState.xavierRetakeRequired = false;
       const doneCount = getActiveDoneIds().length;
       const targetCount = getPhotoTargetCount();
       const counterEl = document.getElementById('photoCounter');
@@ -5019,15 +5230,12 @@
       if (capEl) capEl.textContent = 'Cliquez sur « Faire la photo » une fois le personnage tiré au sort.';
     }
 
-    function startPhotoCountdown() {
-      if (!gameState.currentSpinPlayer || gameState.isSpinning || gameState.photoInProgress || gameState.wheelMode !== 'photo') return;
+    function runPhotoCountdownSequence(pickedPlayer, isRetakeXavier) {
       clearPhotoTimers();
       gameState.photoInProgress = true;
       gameState.photoTakenForCurrent = false;
       updateWheelButtons();
 
-      const pickedPlayer = gameState.currentSpinPlayer;
-      const imgSrc = PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img;
       const doneCount = getActiveDoneIds().length;
       const targetCount = getPhotoTargetCount();
 
@@ -5039,15 +5247,20 @@
       const photoImgEl = document.getElementById('fullscreenCapturedPhoto');
       const captionEl = document.getElementById('fullscreenPhotoCaption');
       const validateBtn = document.getElementById('validatePhotoPopupBtn');
+      const retakeBtn = document.getElementById('retakeXavierPhotoBtn');
       const flashEl = document.getElementById('fullscreenPhotoFlash');
 
       if (titleEl) titleEl.textContent = `📷 SÉANCE PHOTO — ${pickedPlayer.name.toUpperCase()}`;
       if (modalCounterEl) modalCounterEl.textContent = `${doneCount} / ${targetCount}`;
-      if (validateBtn) validateBtn.disabled = true;
+      if (validateBtn) {
+        validateBtn.disabled = true;
+        validateBtn.style.display = 'inline-flex';
+      }
+      if (retakeBtn) retakeBtn.style.display = 'none';
       if (photoImgEl) {
         photoImgEl.style.display = 'none';
-        photoImgEl.src = imgSrc;
-        photoImgEl.alt = `Cliché de ${pickedPlayer.name}`;
+        photoImgEl.classList.remove('fade-out-photo');
+        photoImgEl.src = '';
       }
       if (devLabelEl) devLabelEl.style.display = 'none';
 
@@ -5080,20 +5293,85 @@
           }
 
           if (devLabelEl) devLabelEl.style.display = 'block';
-          if (captionEl) captionEl.textContent = 'Flash déclenché ! Aperçu dans 3 secondes…';
+          if (captionEl) captionEl.textContent = 'Flash déclenché ! Développement de la photo…';
 
           photoRevealTimerId = setTimeout(() => {
             photoRevealTimerId = null;
             if (devLabelEl) devLabelEl.style.display = 'none';
-            if (photoImgEl) photoImgEl.style.display = 'block';
-            if (captionEl) captionEl.textContent = `Aperçu de la photo de ${pickedPlayer.name} — Cliquez sur Valider pour revenir à la roue.`;
-            if (validateBtn) validateBtn.disabled = false;
-            gameState.photoInProgress = false;
-            gameState.photoTakenForCurrent = true;
-            updateWheelButtons();
-          }, 3000);
+
+            if (isRetakeXavier) {
+              if (photoImgEl) {
+                photoImgEl.src = 'images/fotoxav1.jpeg';
+                photoImgEl.alt = 'Premier cliché raté de Xavier';
+                photoImgEl.style.display = 'block';
+              }
+              if (captionEl) captionEl.textContent = 'Cliché de Xavier…';
+
+              photoBadToAngryTimerId = setTimeout(() => {
+                photoBadToAngryTimerId = null;
+                if (photoImgEl) {
+                  photoImgEl.classList.add('fade-out-photo');
+                  setTimeout(() => {
+                    photoImgEl.src = 'images/lutinpacontent.jpeg';
+                    photoImgEl.alt = 'Le lutin photographe mécontent';
+                    photoImgEl.classList.remove('fade-out-photo');
+                  }, 650);
+                }
+                if (captionEl) {
+                  captionEl.textContent =
+                    "Tant que les 5 clichés ne sont pas conformes, vous ne pourrez pas entrer dans l’atelier des forgerons et le temps tourne ! On reprend la photo de Xavier !";
+                }
+                if (retakeBtn) retakeBtn.style.display = 'inline-flex';
+                if (validateBtn) validateBtn.style.display = 'none';
+                gameState.xavierRetakeRequired = true;
+                gameState.photoInProgress = false;
+                updateWheelButtons();
+              }, 2600);
+            } else {
+              const imgSrc = PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img;
+              if (photoImgEl) {
+                photoImgEl.src = imgSrc;
+                photoImgEl.alt = `Cliché de ${pickedPlayer.name}`;
+                photoImgEl.style.display = 'block';
+              }
+              if (pickedPlayer.id === 'xavier' && gameState.photoPhase === 'workshop') {
+                gameState.xavierRetakeDone = true;
+                if (captionEl) {
+                  captionEl.textContent =
+                    "Merci pour votre participation, vous pouvez désormais avoir accès à l’atelier des forgerons.";
+                }
+              } else if (captionEl) {
+                captionEl.textContent = `Aperçu de la photo de ${pickedPlayer.name} — Cliquez sur Valider pour revenir à la roue.`;
+              }
+              if (validateBtn) {
+                validateBtn.style.display = 'inline-flex';
+                validateBtn.disabled = false;
+              }
+              gameState.photoInProgress = false;
+              gameState.photoTakenForCurrent = true;
+              updateWheelButtons();
+            }
+          }, 2200);
         }
       }, 1000);
+    }
+
+    function startPhotoCountdown() {
+      if (!gameState.currentSpinPlayer || gameState.isSpinning || gameState.photoInProgress || gameState.wheelMode !== 'photo') return;
+      const pickedPlayer = gameState.currentSpinPlayer;
+      const isRetakeXavier =
+        gameState.photoPhase === 'workshop' &&
+        pickedPlayer.id === 'xavier' &&
+        !gameState.xavierRetakeDone;
+      runPhotoCountdownSequence(pickedPlayer, isRetakeXavier);
+    }
+
+    function retakeXavierPhotoCountdown() {
+      if (gameState.photoInProgress) return;
+      const xavierPlayer = QUEEN_PLAYERS.find((p) => p.id === 'xavier') || { id: 'xavier', name: 'Xavier', img: PLAYER_AVATARS.xavier };
+      gameState.currentSpinPlayer = xavierPlayer;
+      gameState.xavierRetakeRequired = false;
+      runPhotoCountdownSequence(xavierPlayer, false);
     }
 
     function validatePhotoFromFullscreenPopup() {
@@ -5112,6 +5390,7 @@
       gameState.queenCardDrawn = false;
       gameState.photoInProgress = false;
       gameState.photoTakenForCurrent = false;
+      gameState.xavierRetakeRequired = false;
       gameState.lastAppearedWordIndex = -1;
       gameState.songAttemptCount = 0;
 
@@ -5376,14 +5655,18 @@
           lensContent.innerHTML = `<img src="${lastImg}" alt="Dernier cliché de ${pickedName}" />`;
         }
         const capEl = document.getElementById('photoStatusCaption');
-        if (capEl) capEl.textContent = `Dernier cliché validé : ${pickedName}.`;
+        if (capEl) {
+          capEl.textContent = (pid === 'xavier' && !isReindeer)
+            ? "Merci pour votre participation, vous pouvez désormais avoir accès à l’atelier des forgerons."
+            : `Dernier cliché validé : ${pickedName}.`;
+        }
         gameState.currentSpinPlayer = null;
         gameState.photoTakenForCurrent = false;
         document.getElementById('wheelPickedName').textContent = 'Photo validée !';
         document.getElementById('wheelSongPrompt').textContent = isNowFinished
           ? (isReindeer
             ? "Les 5 photos sont prises ! Les rennes sont prêts à voler."
-            : "Les 5 photos sont prises ! Le lutin photographe vous ouvre la porte de l’atelier.")
+            : "Merci pour votre participation, vous pouvez désormais avoir accès à l’atelier des forgerons.")
           : "Lancez la roue pour tirer au sort un nouveau personnage.";
       } else if (gameState.wheelMode === 'queen') {
         if (!gameState.queenDoneIds.includes(pid)) {
@@ -5673,6 +5956,7 @@
       clearOpenTrapTimers();
       clearAxeTimers();
       clearPhotoTimers();
+      resetGlobalCountdown();
       activeVideoKey = null;
       activeVideoSrc = null;
       gameState.currentScene = 'bureau';
@@ -5698,6 +5982,8 @@
       gameState.reindeerPhotoFinished = false;
       gameState.photoInProgress = false;
       gameState.photoTakenForCurrent = false;
+      gameState.xavierRetakeRequired = false;
+      gameState.xavierRetakeDone = false;
       gameState.postHyperloopUnlocked = false;
       gameState.exitedCave = false;
       gameState.reachedSantaChalet = false;
@@ -5759,6 +6045,7 @@
     }
 
     preloadWheelAvatars();
+    startGlobalCountdown();
     renderQuestsPanel();
     renderInventoryBar();
     drawChallengeWheel();
