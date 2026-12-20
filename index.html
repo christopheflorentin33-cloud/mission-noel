@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 58</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 59</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -301,9 +301,9 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      padding: 20px 34px;
+      padding: 22px 38px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: #0b192c;
       border: 3px solid var(--accent-gold);
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
@@ -314,6 +314,15 @@
       font-weight: 900;
       line-height: 1;
       color: #0b192c;
+    }
+
+    .axe-launch-banner {
+      font-size: clamp(3.4rem, 9vw, 6.2rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #b91c1c;
+      letter-spacing: 3px;
+      text-transform: uppercase;
     }
 
     .axe-countdown-sub {
@@ -885,50 +894,6 @@
       object-fit: contain;
     }
 
-    .chalet-media-stage {
-      position: relative;
-      width: 100%;
-      max-height: 36vh;
-      margin-top: 8px;
-      background: #060e1a;
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .chalet-media-stage img {
-      width: 100%;
-      max-height: 36vh;
-      object-fit: contain;
-      display: block;
-    }
-
-    .chalet-clue-banner {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(92%, 860px);
-      background: rgba(11, 25, 44, 0.94);
-      border: 2px solid var(--accent-gold);
-      border-radius: 12px;
-      padding: 10px 18px;
-      z-index: 25;
-      display: none;
-      pointer-events: none;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
-      text-align: center;
-      color: #f8fafc;
-      font-size: 0.95rem;
-      line-height: 1.45;
-    }
-
-    .chalet-clue-banner strong {
-      color: var(--accent-gold);
-    }
-
     .clue-detail-text {
       margin-top: 14px;
       font-size: 1.05rem;
@@ -939,40 +904,11 @@
       border-radius: 8px;
     }
 
-    .chalet-switch-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .chalet-tab-btn {
-      background: rgba(11, 25, 44, 0.85);
-      color: #f4f6f7;
-      border: 1px solid rgba(245, 176, 65, 0.5);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .chalet-tab-btn:hover,
-    .chalet-tab-btn.active {
-      background: var(--accent-gold);
-      color: #0b192c;
-      border-color: #ffffff;
-    }
-
     .bag-preview-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(110px, 1fr));
       gap: 8px;
-      margin: 8px 0;
+      margin: 4px 0;
     }
 
     @media (max-width: 680px) {
@@ -997,7 +933,7 @@
       gap: 14px;
       justify-content: center;
       flex-wrap: wrap;
-      margin: 16px 0;
+      margin: 12px 0;
       padding: 14px;
       border-radius: 12px;
       background: rgba(11, 25, 44, 0.85);
@@ -1012,7 +948,7 @@
       border: 1px solid #f87171;
       border-radius: 8px;
       padding: 8px 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .wheel-col {
@@ -1527,6 +1463,7 @@
         <div id="trapErrorBanner" class="trap-error-banner" style="display:none;"></div>
         <div id="secretWordsHeading" class="secret-words-heading" style="display:none;"></div>
         <div id="secretWordsFeedback" class="secret-feedback" style="display:none;"></div>
+        <div id="sceneDynamicArea"></div>
         <div class="actions-grid" id="actionsGrid"></div>
       </div>
     </main>
@@ -1534,7 +1471,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 58</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 59</div>
       </div>
 
       <div class="side-panel-section">
@@ -1582,24 +1519,6 @@
       <img id="missionModalImg" class="mission-img" src="images/missionnoel.jpg" alt="Dossier classifié Mission Noël" />
       <p class="clue-detail-text" id="missionModalDesc" style="display:none;"></p>
       <div id="missionModalActionArea" class="actions-grid" style="margin-top:14px; display:none;"></div>
-    </div>
-  </div>
-
-  <!-- Modale Chalets du Marché de Noël -->
-  <div class="modal-overlay" id="chaletModal" onclick="closeModalOnBg(event, 'chaletModal')">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span id="chaletModalTitle" style="color:var(--accent-gold); font-weight:700; font-size:1.1rem;">🏠 CHALET DU MARCHÉ DE NOËL</span>
-        <button class="modal-close" onclick="closeModal('chaletModal')">✕ Fermer</button>
-      </div>
-      <div class="chalet-media-stage" id="chaletMediaStage">
-        <div id="chaletClueBanner" class="chalet-clue-banner"></div>
-        <img id="chaletModalImg" src="" alt="Visuel du chalet" />
-        <div id="chaletLoupesLayer"></div>
-      </div>
-      <p class="scene-text" id="chaletModalDesc" style="margin-top:8px; padding:10px 14px; font-size:1rem;"></p>
-      <div id="chaletModalDynamicArea"></div>
-      <div class="chalet-switch-bar" id="chaletSwitchBar"></div>
     </div>
   </div>
 
@@ -1865,8 +1784,7 @@
       "sherif"
     ];
 
-    /* ================= INITIALES VERROUILLÉES SUR TOUTES LES ROUES ================= */
-    const WHEEL_DISPLAY_MODE = 'initials'; // Verrouillé sur les initiales des prénoms
+    const WHEEL_DISPLAY_MODE = 'initials';
 
     const PLAYER_AVATARS = {
       claudine: 'images/clodine_2.jpeg',
@@ -1966,6 +1884,7 @@
     const CHALET_STATIONS = [
       {
         key: 'lutins',
+        sceneId: 'chalet_lutins',
         tabLabel: '🧝 Chalet des lutins',
         title: '🧝 Le chalet des lutins',
         img: 'images/chalet_lutins.jpg',
@@ -1987,6 +1906,7 @@
       },
       {
         key: 'marionnettes',
+        sceneId: 'chalet_marionnettes',
         tabLabel: '🎭 Chalet des marionnettes',
         title: '🎭 Le chalet des marionnettes',
         img: 'images/chalet_marionnettes.jpg',
@@ -1994,6 +1914,7 @@
       },
       {
         key: 'jouets',
+        sceneId: 'chalet_jouets',
         tabLabel: '🎁 Chalet des jouets',
         title: '🎁 Le chalet des jouets — Sac d’équipements',
         img: 'images/image_chalet_1.jpg',
@@ -2001,6 +1922,7 @@
       },
       {
         key: 'ferme',
+        sceneId: 'chalet_ferme',
         tabLabel: '🔒 Le chalet qui était fermé',
         title: '🔒 Le chalet qui était fermé — Cadenas à 4 molettes',
         img: 'images/chalet_2.jpg',
@@ -2037,6 +1959,7 @@
       xavierRetakeRequired: false,
       xavierRetakeDone: false,
       postHyperloopUnlocked: false,
+      workshopEntered: false,
       exitedCave: false,
       reachedSantaChalet: false,
       reindeerDeliveredToSanta: false,
@@ -2080,7 +2003,7 @@
       trainButtonVisible: false,
       trainVideoEnded: false,
 
-      axePhase: 'prep',
+      axePhase: 'prep', // 'prep' | 'countdown' | 'launch' | 'result'
       axeCountdownValue: 5,
       axeSeries2Completed: false,
 
@@ -2107,10 +2030,9 @@
     let openTrapButtonTimerId = null;
     let trainSequenceTimerId = null;
     let trainButtonTimerId = null;
-    let trainAutoFadeTimerId = null;
     let axePrepTimerId = null;
     let axeCountdownIntervalId = null;
-    let axeTransitionTimerId = null;
+    let axeLaunchTimerId = null;
     let photoCountdownIntervalId = null;
     let photoRevealTimerId = null;
     let photoFlashTimerId = null;
@@ -2180,9 +2102,9 @@
         clearInterval(axeCountdownIntervalId);
         axeCountdownIntervalId = null;
       }
-      if (axeTransitionTimerId !== null) {
-        clearTimeout(axeTransitionTimerId);
-        axeTransitionTimerId = null;
+      if (axeLaunchTimerId !== null) {
+        clearTimeout(axeLaunchTimerId);
+        axeLaunchTimerId = null;
       }
     }
 
@@ -2247,10 +2169,6 @@
         clearTimeout(trainButtonTimerId);
         trainButtonTimerId = null;
       }
-      if (trainAutoFadeTimerId !== null) {
-        clearTimeout(trainAutoFadeTimerId);
-        trainAutoFadeTimerId = null;
-      }
     }
 
     function startAxeSeriesSequence(seriesKey) {
@@ -2279,16 +2197,19 @@
           } else {
             clearInterval(axeCountdownIntervalId);
             axeCountdownIntervalId = null;
-            playClickTick(880, 0.09, 0.09);
-            axeTransitionTimerId = setTimeout(() => {
-              axeTransitionTimerId = null;
+            gameState.axePhase = 'launch';
+            playClickTick(920, 0.12, 0.1);
+            renderScene();
+
+            axeLaunchTimerId = setTimeout(() => {
+              axeLaunchTimerId = null;
               if (gameState.currentScene !== seriesKey) return;
               gameState.axePhase = 'result';
               if (seriesKey === 'lancer_hache_serie2') {
                 gameState.axeSeries2Completed = true;
               }
               renderScene();
-            }, 1200);
+            }, 1500);
           }
         }, 1000);
       }, 5500);
@@ -2312,7 +2233,16 @@
       },
       { id: 'chalet_bucherons', name: 'Chalet des Bûcherons', x: 44.5, y: 51.5, sceneId: 'chalet_bucherons' },
       { id: 'embarcadere_gele', name: 'Embarcadère Gelé', x: 64.5, y: 52.5, sceneId: 'embarcadere_barque1' },
-      { id: 'atelier_forgeron', name: 'Atelier des Forgerons', x: 78.5, y: 69.5, getSceneId: () => (gameState.postHyperloopUnlocked ? 'atelier_forgerons_interieur' : null) },
+      {
+        id: 'atelier_forgeron',
+        name: 'Atelier des Forgerons',
+        x: 78.5,
+        y: 69.5,
+        getSceneId: () => {
+          if (!gameState.postHyperloopUnlocked) return null;
+          return gameState.workshopEntered ? 'atelier_forgerons_interieur' : 'atelier_forgerons_devant';
+        }
+      },
       { id: 'clairiere_rennes', name: 'Clairière aux Rennes', x: 83.5, y: 49.0, getSceneId: () => (gameState.postHyperloopUnlocked ? 'clairiere_rennes' : null) },
       { id: 'refuge_altitude', name: "Refuge d'Altitude", x: 36.5, y: 23.5, sceneId: 'accueil_refuge' },
       { id: 'heliport_glaces', name: 'Héliport des Glaces', x: 54.5, y: 21.5, sceneId: null },
@@ -2386,7 +2316,7 @@
 
     function takeBagItems() {
       ['money', 'blanket', 'key', 'binoculars'].forEach((item) => addInventoryItem(item));
-      renderChaletModal(gameState.activeChaletKey);
+      renderScene();
     }
 
     function removeInventoryItem(itemKey) {
@@ -2420,6 +2350,15 @@
       gameState.chestOpened = true;
       gameState.chestLockDiscovered = false;
       goToScene('coffre_batterie');
+    }
+
+    function buildChaletNavButtons() {
+      return [
+        { label: "🧝 Le chalet des lutins", action: () => goToScene('chalet_lutins') },
+        { label: "🎭 Le chalet des marionnettes", action: () => goToScene('chalet_marionnettes') },
+        { label: "🎁 Le chalet des jouets", action: () => goToScene('chalet_jouets') },
+        { label: "🔒 Le chalet qui était fermé", action: () => goToScene('chalet_ferme') }
+      ];
     }
 
     const scenes = {
@@ -2722,19 +2661,67 @@
         src: 'images/09_marche_noel_chalets.jpg',
         alt: 'Les 4 chalets du Marché de Noël',
         mapZoneId: 'marche_noel',
-        chaletLoupes: [
-          { left: '14%', top: '46%', title: 'Loupe — Le chalet des lutins', chaletKey: 'lutins' },
-          { left: '34%', top: '43%', title: 'Loupe — Le chalet des marionnettes', chaletKey: 'marionnettes' },
-          { left: '54%', top: '46%', title: 'Loupe — Le chalet des jouets', chaletKey: 'jouets' },
-          { left: '78%', top: '48%', title: 'Loupe — Le chalet qui était fermé', chaletKey: 'ferme' }
+        chaletSceneLoupes: [
+          { left: '14%', top: '46%', title: 'Loupe — Le chalet des lutins', targetScene: 'chalet_lutins' },
+          { left: '34%', top: '43%', title: 'Loupe — Le chalet des marionnettes', targetScene: 'chalet_marionnettes' },
+          { left: '54%', top: '46%', title: 'Loupe — Le chalet des jouets', targetScene: 'chalet_jouets' },
+          { left: '78%', top: '48%', title: 'Loupe — Le chalet qui était fermé', targetScene: 'chalet_ferme' }
         ],
-        text: "Les défis de la roue sont relevés ! Utilisez les loupes sur les 4 chalets (ou les boutons ci-dessous) pour inspecter le chalet des lutins, le chalet des marionnettes, le chalet des jouets et le chalet qui était fermé.",
-        getButtons: () => [
-          { label: "🧝 Le chalet des lutins", action: () => openChaletModal('lutins') },
-          { label: "🎭 Le chalet des marionnettes", action: () => openChaletModal('marionnettes') },
-          { label: "🎁 Le chalet des jouets", action: () => openChaletModal('jouets') },
-          { label: "🔒 Le chalet qui était fermé", action: () => openChaletModal('ferme') }
-        ]
+        text: "Les défis de la roue du marché de Noël sont finalisés ! Utilisez les loupes sur les 4 chalets (ou les boutons ci-dessous) pour visiter chaque chalet en pleine image.",
+        getButtons: () => buildChaletNavButtons()
+      },
+
+      /* Scènes chalets en PLEINE IMAGE (sans modale pop-up) */
+      chalet_lutins: {
+        type: 'image',
+        src: 'images/chalet_lutins.jpg',
+        alt: 'Le chalet des lutins',
+        mapZoneId: 'marche_noel',
+        hoverLoupes: [
+          {
+            left: '28%',
+            top: '56%',
+            title: '🧝 Étiquette d’atelier',
+            text: "Une petite plaque en bois mentionne l'équipe du lutin Barnabé, chargé des finitions dorées."
+          },
+          {
+            left: '70%',
+            top: '62%',
+            title: '📦 Paquets soigneusement emballés',
+            text: "Ces rubans scintillants intriguent tout le groupe… s'agirait-il des cadeaux préparés spécialement pour Jessica ?"
+          }
+        ],
+        text: "Le chalet des lutins regorge de décorations et de surprises préparées par les lutins du village.",
+        getButtons: () => buildChaletNavButtons()
+      },
+
+      chalet_marionnettes: {
+        type: 'image',
+        src: 'images/chalet_marionnettes.jpg',
+        alt: 'Le chalet des marionnettes',
+        mapZoneId: 'marche_noel',
+        text: "Le chalet des marionnettes présente des figurines et décors de théâtre de Noël.",
+        getButtons: () => buildChaletNavButtons()
+      },
+
+      chalet_jouets: {
+        type: 'image',
+        src: 'images/image_chalet_1.jpg',
+        alt: 'Le chalet des jouets — Sac d’équipements',
+        mapZoneId: 'marche_noel',
+        chaletDynamicType: 'bag',
+        text: "Dans le chalet des jouets, un sac contient les 4 éléments utiles pour la suite de l'aventure…",
+        getButtons: () => buildChaletNavButtons()
+      },
+
+      chalet_ferme: {
+        type: 'image',
+        src: 'images/chalet_2.jpg',
+        alt: 'Le chalet qui était fermé — Cadenas à 4 molettes',
+        mapZoneId: 'marche_noel',
+        chaletDynamicType: 'padlock',
+        text: "Le chalet qui était fermé est verrouillé par un cadenas à 4 chiffres (de 0 à 9 sur chaque molette).",
+        getButtons: () => buildChaletNavButtons()
       },
 
       video_liberation_marche: {
@@ -3777,30 +3764,30 @@
           ctaLabel: "Entrer dans la salle d'entraînement",
           targetScene: 'salle_entrainement_haches'
         },
-        clueLoupes: [
+        hoverLoupes: [
           {
             left: '20%',
             top: '42%',
             title: '🔥 Forge & enclumes des forgerons',
-            desc: "Les forgerons chauffent le métal à blanc pour façonner des pièces robustes destinées au village."
+            text: "Les forgerons chauffent le métal à blanc pour façonner des pièces robustes destinées au village."
           },
           {
             left: '76%',
             top: '46%',
             title: '🧲 Fers magiques des rennes',
-            desc: "Ces fers magiques brillent dans l'armoire vitrée : il faudrait demander aux forgerons comment ouvrir cette armoire."
+            text: "Ces fers magiques brillent dans l'armoire vitrée : il faudrait demander aux forgerons comment ouvrir cette armoire."
           },
           {
             left: '39%',
             top: '48%',
             title: '🛷 Traîneaux de Noël',
-            desc: "Les patins et structures des traîneaux sont en cours d'ajustement pour résister aux pistes gelées."
+            text: "Les patins et structures des traîneaux sont en cours d'ajustement pour résister aux pistes gelées."
           },
           {
             left: '56%',
             top: '74%',
             title: '🚄 Rails de l’Hyperloop',
-            desc: "Des segments de rails et engrenages de précision rappellent la maintenance du réseau souterrain Hyperloop."
+            text: "Les forgerons préparent consciencieusement les rails qui permettent de faire circuler le train Hyperloop en sécurité, avec un alignement millimétré et des attaches renforcées."
           }
         ],
         tableMapLoupe: {
@@ -3809,12 +3796,7 @@
           title: '🗺️ Loupe sur la carte interactive',
           action: () => openMapModal()
         },
-        getText: () => {
-          if (gameState.xavierRetakeDone) {
-            return "Merci pour votre participation, vous pouvez désormais avoir accès à l’atelier des forgerons. Survolez la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.";
-          }
-          return "Bienvenue à l'intérieur de l'atelier des forgerons ! Inspectez les loupes (forge, fers magiques, traîneaux, rails Hyperloop) et survolez la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.";
-        },
+        text: "Bravo, vous avez réussi le défi du lutin photographe. Survolez les loupes (forge, fers magiques, traîneaux, rails Hyperloop) et la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.",
         getButtons: () => [
           {
             label: "🦌 Aller à la clairière des rennes",
@@ -3832,15 +3814,11 @@
         src: 'images/hache2.jpeg',
         alt: "Espace d'entraînement au lancer de hache des forgerons",
         mapZoneId: 'atelier_forgeron',
-        text: "Les forgerons ont un espace d'entraînement de haches avec plusieurs cibles. Si nous réussissons le défi de cet entraînement, c'est-à-dire mettre le plus de haches dans les cibles, peut-être seront-ils reconnaissants et pourront-ils nous aider dans notre quête.",
+        text: "Les forgerons ont un espace d'entraînement de haches avec plusieurs cibles. Si nous réussissons le défi de cet entraînement, c'est-à-dire mettre le plus de haches dans les cibles, peut-être seront-ils reconnaissants et pourront-ils nous aider dans notre quête et accompagner l'équipe dans l'aventure.",
         getButtons: () => [
           {
             label: "🪓 Lancer la 1re série de haches (Loeline, Loïc, Xavier, Léa, Lison)",
             action: () => goToScene('lancer_hache_serie1')
-          },
-          {
-            label: "⚒️ Revenir dans l'atelier des forgerons",
-            action: () => goToScene('atelier_forgerons_interieur')
           }
         ]
       },
@@ -3850,7 +3828,8 @@
         prepImg: 'images/hache5.jpg',
         resultImg: 'images/hache3.jpeg',
         prepText: "Préparez-vous à lancer vos haches : Loeline, Loïc, Xavier, Léa et Lison doivent se préparer à lancer leur hache.",
-        countdownText: "Décompte en cours (sans flash) : Loeline, Loïc, Xavier, Léa et Lison, lancez vos haches !",
+        countdownText: "Prêts à lancer vos haches ?",
+        launchText: "LANCEZ !",
         resultText: "Les cinq lancers ont touché la cible, dont Loeline qui est la plus proche.",
         mapZoneId: 'atelier_forgeron',
         getButtons: () => {
@@ -3859,10 +3838,6 @@
             {
               label: "🪓 Proposer aux autres joueurs de venir lancer la hache (Série 2)",
               action: () => goToScene('lancer_hache_serie2')
-            },
-            {
-              label: "⚒️ Revenir dans l'atelier des forgerons",
-              action: () => goToScene('atelier_forgerons_interieur')
             }
           ];
         }
@@ -3873,22 +3848,51 @@
         prepImg: 'images/hache6.jpeg',
         resultImg: 'images/hache4.jpeg',
         prepText: "Préparez-vous à lancer vos haches : Christopher, Lison, Clara, Claudine et Jessica doivent venir lancer leur hache.",
-        countdownText: "Décompte en cours (sans flash) : Christopher, Lison, Clara, Claudine et Jessica, lancez vos haches !",
+        countdownText: "Prêts à lancer vos haches ?",
+        launchText: "LANCEZ !",
         resultText: "Les cinq lancers ont bien touché la cible, notamment Claudine qui l'a mis dans le centre et qui est la meilleure de la série.",
         mapZoneId: 'atelier_forgeron',
         getButtons: () => {
           if (gameState.axePhase !== 'result') return [];
           return [
             {
-              label: "🦌 Aller à la clairière des rennes",
-              action: () => goToScene('clairiere_rennes')
-            },
-            {
-              label: "⚒️ Revenir dans l'atelier des forgerons",
-              action: () => goToScene('atelier_forgerons_interieur')
+              label: "🏆 Valider l'entraînement et voir le résultat",
+              action: () => goToScene('hache_defi_valide')
             }
           ];
         }
+      },
+
+      hache_defi_valide: {
+        type: 'image',
+        src: 'images/hache1.jpeg',
+        alt: 'Défi du lancer de hache validé',
+        mapZoneId: 'atelier_forgeron',
+        text: "Défi validé ! Rapprochons-nous des forgerons pour voir ce qu’ils peuvent faire pour nous.",
+        getButtons: () => [
+          {
+            label: "🧲 Rejoindre les forgerons devant l'armoire à fers magiques",
+            action: () => goToScene('fers_magiques_forgerons')
+          }
+        ]
+      },
+
+      fers_magiques_forgerons: {
+        type: 'image',
+        src: 'images/fersmagique.jpeg',
+        alt: 'Les forgerons et les 10 personnages devant l’armoire à fers magiques',
+        mapZoneId: 'atelier_forgeron',
+        text: "Les forgerons et les 10 personnages se réunissent devant l'armoire à fers magiques, prêts à prêter main-forte pour la suite de l'aventure.",
+        getButtons: () => [
+          {
+            label: "🦌 Aller à la clairière des rennes",
+            action: () => goToScene('clairiere_rennes')
+          },
+          {
+            label: "🗺️ Accès à la carte interactive",
+            action: () => openMapModal()
+          }
+        ]
       },
 
       clairiere_rennes: {
@@ -4081,6 +4085,67 @@
       renderScene();
     }
 
+    function rotatePadlockDigit(index, delta) {
+      playClickTick(580, 0.04, 0.07);
+      gameState.padlockDigits[index] = (gameState.padlockDigits[index] + delta + 10) % 10;
+      gameState.padlockErrorVisible = false;
+      renderScene();
+    }
+
+    function submitChaletPadlock2512() {
+      const entered = gameState.padlockDigits.join('');
+      if (entered === CHALET_PADLOCK_CODE) {
+        gameState.padlockErrorVisible = false;
+        goToScene('video_liberation_marche');
+      } else {
+        gameState.padlockErrorVisible = true;
+        renderScene();
+      }
+    }
+
+    function renderSceneDynamicArea(scene) {
+      const dynEl = document.getElementById('sceneDynamicArea');
+      if (!dynEl) return;
+      dynEl.innerHTML = '';
+
+      if (scene.chaletDynamicType === 'bag') {
+        const allTaken = ['money', 'blanket', 'key', 'binoculars'].every((k) => gameState.inventory.includes(k));
+        dynEl.innerHTML = `
+          <div class="bag-preview-grid">
+            <div class="bag-preview-item">💶 Argent</div>
+            <div class="bag-preview-item">🧣 Couverture</div>
+            <div class="bag-preview-item">🔑 Clé</div>
+            <div class="bag-preview-item">🔭 Jumelles</div>
+          </div>
+          <div class="actions-grid" style="margin-top:8px;">
+            <button class="action-btn" onclick="takeBagItems()" ${allTaken ? 'disabled' : ''}>
+              ${allTaken ? '✓ Les 4 objets sont dans votre inventaire' : '🎒 Récupérer les 4 objets du sac'}
+            </button>
+          </div>
+        `;
+      } else if (scene.chaletDynamicType === 'padlock') {
+        const drumsHtml = gameState.padlockDigits
+          .map((digit, idx) => `
+            <div class="wheel-col">
+              <button type="button" class="wheel-step-btn" onclick="rotatePadlockDigit(${idx}, 1)">▲</button>
+              <div class="wheel-digit-drum">${digit}</div>
+              <button type="button" class="wheel-step-btn" onclick="rotatePadlockDigit(${idx}, -1)">▼</button>
+            </div>
+          `)
+          .join('');
+        const errorHtml = gameState.padlockErrorVisible
+          ? `<div class="padlock-error-msg">❌ Ce code n'est pas bon, essayez-en un autre.</div>`
+          : '';
+        dynEl.innerHTML = `
+          <div class="padlock-wheels-box">${drumsHtml}</div>
+          ${errorHtml}
+          <div class="actions-grid" style="margin-bottom:8px;">
+            <button class="action-btn" onclick="submitChaletPadlock2512()">🔓 Valider le code du cadenas</button>
+          </div>
+        `;
+      }
+    }
+
     function renderGrotteSecretWordsArea(scene) {
       const secretHeadingEl = document.getElementById('secretWordsHeading');
       const secretFeedbackEl = document.getElementById('secretWordsFeedback');
@@ -4161,6 +4226,9 @@
       clearAxeTimers();
       gameState.currentScene = sceneKey;
 
+      if (sceneKey === 'atelier_forgerons_interieur') {
+        gameState.workshopEntered = true;
+      }
       if (sceneKey === 'sortie_grotte') {
         gameState.exitedCave = true;
         removeInventoryItem('magic_words_set');
@@ -4386,13 +4454,23 @@
             resImg.src = scene.resultImg;
             resImg.alt = 'Résultats du lancer de hache';
             mediaWrapper.appendChild(resImg);
+          } else if (gameState.axePhase === 'launch') {
+            const stage = document.createElement('div');
+            stage.className = 'axe-countdown-stage';
+            stage.innerHTML = `
+              <img class="axe-bg" src="${scene.prepImg}" alt="Lancer de hache" />
+              <div class="axe-countdown-overlay">
+                <div class="axe-launch-banner">${scene.launchText || 'LANCEZ !'}</div>
+              </div>
+            `;
+            mediaWrapper.appendChild(stage);
           } else if (gameState.axePhase === 'countdown') {
             const stage = document.createElement('div');
             stage.className = 'axe-countdown-stage';
             stage.innerHTML = `
               <img class="axe-bg" src="${scene.prepImg}" alt="Décompte lancer de hache" />
               <div class="axe-countdown-overlay">
-                <div class="axe-countdown-sub">Décompte (sans flash)</div>
+                <div class="axe-countdown-sub">Sans flash</div>
                 <div class="axe-countdown-num">${gameState.axeCountdownValue}</div>
               </div>
             `;
@@ -4829,15 +4907,16 @@
           });
         }
 
-        if (Array.isArray(scene.chaletLoupes)) {
-          scene.chaletLoupes.forEach((loupeCfg) => {
+        if (Array.isArray(scene.chaletSceneLoupes)) {
+          scene.chaletSceneLoupes.forEach((loupeCfg) => {
             const loupeBtn = document.createElement('button');
+            loupeBtn.type = 'button';
             loupeBtn.className = 'hotspot-loupe';
             loupeBtn.style.left = loupeCfg.left;
             loupeBtn.style.top = loupeCfg.top;
             loupeBtn.title = loupeCfg.title;
             loupeBtn.innerHTML = '🔍';
-            loupeBtn.onclick = () => openChaletModal(loupeCfg.chaletKey);
+            loupeBtn.onclick = () => goToScene(loupeCfg.targetScene);
             mediaWrapper.appendChild(loupeBtn);
           });
         }
@@ -4856,6 +4935,8 @@
       } else if (scene.type === 'axe_series') {
         if (gameState.axePhase === 'result') {
           sceneText.textContent = scene.resultText;
+        } else if (gameState.axePhase === 'launch') {
+          sceneText.textContent = scene.launchText || 'LANCEZ !';
         } else if (gameState.axePhase === 'countdown') {
           sceneText.textContent = scene.countdownText;
         } else {
@@ -4889,6 +4970,7 @@
         }
       }
 
+      renderSceneDynamicArea(scene);
       renderActionsGrid(scene);
     }
 
@@ -4923,139 +5005,6 @@
       }
 
       openModal('missionModal');
-    }
-
-    function openChaletModal(chaletKey) {
-      gameState.activeChaletKey = chaletKey;
-      if (chaletKey === 'ferme') {
-        gameState.padlockErrorVisible = false;
-      }
-      renderChaletModal(chaletKey);
-      openModal('chaletModal');
-    }
-
-    function renderChaletModal(chaletKey) {
-      const station = CHALET_STATIONS.find((c) => c.key === chaletKey) || CHALET_STATIONS[0];
-      document.getElementById('chaletModalTitle').textContent = station.title;
-      document.getElementById('chaletModalImg').src = station.img;
-      document.getElementById('chaletModalDesc').textContent = station.desc;
-
-      const clueBanner = document.getElementById('chaletClueBanner');
-      if (clueBanner) {
-        clueBanner.style.display = 'none';
-        clueBanner.textContent = '';
-      }
-
-      const loupesLayer = document.getElementById('chaletLoupesLayer');
-      if (loupesLayer) {
-        loupesLayer.innerHTML = '';
-        if (Array.isArray(station.loupes)) {
-          station.loupes.forEach((lCfg) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'hotspot-loupe loupe-hover-only';
-            btn.style.left = lCfg.left;
-            btn.style.top = lCfg.top;
-            btn.title = lCfg.title;
-            btn.innerHTML = '🔍';
-            const showClue = () => {
-              if (clueBanner) {
-                clueBanner.innerHTML = `<strong>${lCfg.title}</strong><br />${lCfg.text}`;
-                clueBanner.style.display = 'block';
-              }
-            };
-            const hideClue = () => {
-              if (clueBanner) {
-                clueBanner.style.display = 'none';
-              }
-            };
-            btn.addEventListener('mouseenter', showClue);
-            btn.addEventListener('mouseleave', hideClue);
-            btn.addEventListener('focus', showClue);
-            btn.addEventListener('blur', hideClue);
-            loupesLayer.appendChild(btn);
-          });
-        }
-      }
-
-      const dynamicArea = document.getElementById('chaletModalDynamicArea');
-      dynamicArea.innerHTML = '';
-
-      if (station.key === 'jouets') {
-        const allTaken = ['money', 'blanket', 'key', 'binoculars'].every((k) => gameState.inventory.includes(k));
-        dynamicArea.innerHTML = `
-          <div class="bag-preview-grid">
-            <div class="bag-preview-item">💶 Argent</div>
-            <div class="bag-preview-item">🧣 Couverture</div>
-            <div class="bag-preview-item">🔑 Clé</div>
-            <div class="bag-preview-item">🔭 Jumelles</div>
-          </div>
-          <div class="actions-grid">
-            <button class="action-btn" onclick="takeBagItems()" ${allTaken ? 'disabled' : ''}>
-              ${allTaken ? '✓ Les 4 objets sont dans votre inventaire' : '🎒 Récupérer les 4 objets du sac'}
-            </button>
-          </div>
-        `;
-      } else if (station.key === 'ferme') {
-        const drumsHtml = gameState.padlockDigits
-          .map((digit, idx) => `
-            <div class="wheel-col">
-              <button type="button" class="wheel-step-btn" onclick="rotatePadlockDigit(${idx}, 1)">▲</button>
-              <div class="wheel-digit-drum">${digit}</div>
-              <button type="button" class="wheel-step-btn" onclick="rotatePadlockDigit(${idx}, -1)">▼</button>
-            </div>
-          `)
-          .join('');
-
-        const errorHtml = gameState.padlockErrorVisible
-          ? `<div class="padlock-error-msg">❌ Ce code n'est pas bon, essayez-en un autre.</div>`
-          : '';
-
-        dynamicArea.innerHTML = `
-          <div class="padlock-wheels-box">${drumsHtml}</div>
-          ${errorHtml}
-          <div class="actions-grid">
-            <button class="action-btn" onclick="submitChaletPadlock2512()">🔓 Valider le code du cadenas</button>
-          </div>
-        `;
-      }
-
-      const switchBar = document.getElementById('chaletSwitchBar');
-      switchBar.innerHTML = '';
-      CHALET_STATIONS.forEach((item) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'chalet-tab-btn' + (item.key === station.key ? ' active' : '');
-        btn.textContent = item.tabLabel;
-        btn.onclick = () => {
-          gameState.activeChaletKey = item.key;
-          if (item.key === 'ferme') {
-            gameState.padlockErrorVisible = false;
-          }
-          renderChaletModal(item.key);
-        };
-        switchBar.appendChild(btn);
-      });
-    }
-
-    function rotatePadlockDigit(index, delta) {
-      playClickTick(580, 0.04, 0.07);
-      gameState.padlockDigits[index] = (gameState.padlockDigits[index] + delta + 10) % 10;
-      gameState.padlockErrorVisible = false;
-      renderChaletModal('ferme');
-    }
-
-    function submitChaletPadlock2512() {
-      const entered = gameState.padlockDigits.join('');
-      if (entered === CHALET_PADLOCK_CODE) {
-        gameState.padlockErrorVisible = false;
-        renderChaletModal('ferme');
-        closeModal('chaletModal');
-        goToScene('video_liberation_marche');
-      } else {
-        gameState.padlockErrorVisible = true;
-        renderChaletModal('ferme');
-      }
     }
 
     function getPhotoTargetCount() {
@@ -5765,6 +5714,7 @@
     function finishPhotoWheelAndContinue() {
       closeModal('wheelModal');
       if (gameState.wheelMode === 'photo' && gameState.photoPhase === 'workshop') {
+        gameState.workshopEntered = true;
         goToScene('atelier_forgerons_interieur');
       } else {
         renderScene();
@@ -5992,6 +5942,7 @@
       gameState.xavierRetakeRequired = false;
       gameState.xavierRetakeDone = false;
       gameState.postHyperloopUnlocked = false;
+      gameState.workshopEntered = false;
       gameState.exitedCave = false;
       gameState.reachedSantaChalet = false;
       gameState.reindeerDeliveredToSanta = false;
