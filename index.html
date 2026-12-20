@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 54</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 55</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -463,21 +463,22 @@
       color: #f8fafc;
     }
 
+    /* Loupe hotspot (unifié avec le style demandé sur l'atelier + compatibilité positions) */
     .hotspot-loupe {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      background: rgba(245, 176, 65, 0.94);
-      border: 3px solid #ffffff;
-      color: #0b192c;
-      font-size: 1.3rem;
+      background: rgba(30, 20, 10, 0.78);
+      border: 2px solid #f7d37c;
+      color: #ffffff;
+      font-size: 1.25rem;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 0 20px rgba(245, 176, 65, 0.9);
+      box-shadow: 0 0 14px rgba(247, 211, 124, 0.65);
       animation: pulseLoupe 1.8s infinite;
       z-index: 10;
       transition: transform 0.2s ease, background 0.2s ease;
@@ -488,17 +489,75 @@
     }
 
     .hotspot-loupe.loupe-priority {
-      width: 62px;
-      height: 62px;
-      font-size: 1.65rem;
-      background: rgba(250, 204, 21, 0.98);
+      width: 60px;
+      height: 60px;
+      font-size: 1.6rem;
+      background: rgba(245, 176, 65, 0.95);
       border: 3px solid #ffffff;
-      box-shadow: 0 0 26px rgba(250, 204, 21, 1);
+      color: #0b192c;
+      box-shadow: 0 0 24px rgba(245, 176, 65, 0.95);
     }
 
-    .hotspot-loupe:hover {
+    .hotspot-loupe:hover,
+    .hotspot-loupe:focus-within {
       transform: translate(-50%, -50%) scale(1.12);
-      background: #ffffff;
+      background: var(--accent-gold);
+      color: #0b192c;
+    }
+
+    /* Infobulle + bouton au survol d'une loupe (porte de l'atelier / salle d'entraînement) */
+    .loupe-tooltip {
+      position: absolute;
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: rgba(25, 18, 12, 0.96);
+      border: 1px solid #f7d37c;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      z-index: 30;
+    }
+
+    .hotspot-loupe:hover .loupe-tooltip,
+    .hotspot-loupe:focus-within .loupe-tooltip,
+    .loupe-tooltip.pinned {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .tooltip-title {
+      display: block;
+      color: #f7d37c;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .btn-entrer {
+      display: inline-block;
+      padding: 6px 12px;
+      background: #b91c1c;
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-entrer:hover {
+      background: #dc2626;
     }
 
     .loupe-avion { left: 55.5%; top: 81%; }
@@ -507,9 +566,9 @@
     .loupe-barque-carte { left: 29%; top: 67%; }
 
     @keyframes pulseLoupe {
-      0% { box-shadow: 0 0 0 0 rgba(245, 176, 65, 0.85); }
-      70% { box-shadow: 0 0 0 16px rgba(245, 176, 65, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(245, 176, 65, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(247, 211, 124, 0.78); }
+      70% { box-shadow: 0 0 0 15px rgba(247, 211, 124, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(247, 211, 124, 0); }
     }
 
     .hotspot-map-zoom {
@@ -1109,6 +1168,18 @@
       gap: 10px;
     }
 
+    .photo-lens-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #040914;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .photo-lens-frame img {
       width: 100%;
       height: 100%;
@@ -1355,7 +1426,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 54</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 55</div>
       </div>
 
       <div class="side-panel-section">
@@ -1755,6 +1826,7 @@
       postHyperloopUnlocked: false,
       exitedCave: false,
       reachedSantaChalet: false,
+      reindeerDeliveredToSanta: false,
 
       revealedMagicWordsCount: 0,
       lastAppearedWordIndex: -1,
@@ -3348,8 +3420,60 @@
             action: () => openWheelModal('photo', 'workshop')
           },
           {
+            label: "⚒️ Entrer dans l’atelier des forgerons",
+            action: () => goToScene('atelier_forgerons_interieur')
+          },
+          {
             label: "🗺️ Accès à la carte interactive",
             action: () => openMapModal()
+          }
+        ]
+      },
+
+      /* Scène Atelier des Forgerons (10 personnages, haches près de la porte du fond, loupe interactive) */
+      atelier_forgerons_interieur: {
+        type: 'image',
+        src: 'images/atelier_forgerons.jpg',
+        alt: 'Atelier des forgerons avec les 10 personnages et les haches près de la porte du fond',
+        mapZoneId: 'atelier_forgeron',
+        doorTrainingLoupe: {
+          left: '74%',
+          top: '48%',
+          title: 'Entraînement lancer de hache',
+          ctaLabel: "Entrer dans la salle d'entraînement",
+          targetScene: 'salle_entrainement_haches'
+        },
+        text: "À l'intérieur de l'atelier des forgerons, les 10 aventuriers observent les enclumes, la vitrine des fers à cheval lumineux et les haches rangées juste à côté de la porte du fond. Survolez la loupe sur la porte pour entrer dans la salle d'entraînement.",
+        getButtons: () => [
+          {
+            label: "🪓 Entrer dans la salle d'entraînement",
+            action: () => goToScene('salle_entrainement_haches')
+          },
+          {
+            label: "🦌 Aller à la clairière des rennes",
+            action: () => goToScene('clairiere_rennes')
+          },
+          {
+            label: "🗺️ Accès à la carte interactive",
+            action: () => openMapModal()
+          }
+        ]
+      },
+
+      salle_entrainement_haches: {
+        type: 'image',
+        src: 'images/salle_entrainement_haches.jpg',
+        alt: "Salle d'entraînement au lancer de hache",
+        mapZoneId: 'atelier_forgeron',
+        text: "Bienvenue dans la salle d'entraînement au lancer de hache ! Les cibles en bois et les haches d'équilibrage sont prêtes pour la suite de la mission.",
+        getButtons: () => [
+          {
+            label: "⚒️ Revenir dans l'atelier des forgerons",
+            action: () => goToScene('atelier_forgerons_interieur')
+          },
+          {
+            label: "🦌 Aller à la clairière des rennes",
+            action: () => goToScene('clairiere_rennes')
           }
         ]
       },
@@ -3362,8 +3486,17 @@
         text: "La clairière aux rennes dévoile la beauté majestueuse de ces animaux paisibles au milieu de la neige et des sapins. Les aventuriers admirent leur grâce, mais se demandent comment ils pourront s'envoler avec eux…",
         getButtons: () => [
           {
+            label: "🎅 Amener les rennes au Chalet du Père Noël",
+            action: () => {
+              gameState.reindeerDeliveredToSanta = true;
+              gameState.reachedSantaChalet = true;
+              renderQuestsPanel();
+              goToScene('chalet_pere_noel');
+            }
+          },
+          {
             label: "⚒️ Aller à l’atelier des forgerons",
-            action: () => goToScene('lutin_forgeron')
+            action: () => goToScene('atelier_forgerons_interieur')
           },
           {
             label: "🗺️ Accès à la carte interactive",
@@ -3621,6 +3754,7 @@
       }
       if (sceneKey === 'chalet_pere_noel') {
         gameState.reachedSantaChalet = true;
+        gameState.reindeerDeliveredToSanta = true;
       }
       renderQuestsPanel();
 
@@ -4083,6 +4217,36 @@
           img.src = resolvedSrc;
           img.alt = scene.alt || 'Visuel Mission Noël';
           mediaWrapper.appendChild(img);
+        }
+
+        /* Loupe interactive sur la porte du fond de l'atelier (bouton au survol) */
+        if (scene.doorTrainingLoupe) {
+          const doorLoupe = document.createElement('div');
+          doorLoupe.className = 'hotspot-loupe loupe-priority';
+          doorLoupe.style.left = scene.doorTrainingLoupe.left;
+          doorLoupe.style.top = scene.doorTrainingLoupe.top;
+          doorLoupe.setAttribute('tabindex', '0');
+          doorLoupe.setAttribute('role', 'button');
+          doorLoupe.setAttribute('aria-label', scene.doorTrainingLoupe.title);
+          doorLoupe.innerHTML = `
+            <span>🔍</span>
+            <div class="loupe-tooltip">
+              <span class="tooltip-title">${scene.doorTrainingLoupe.title}</span>
+              <button type="button" class="btn-entrer">${scene.doorTrainingLoupe.ctaLabel}</button>
+            </div>
+          `;
+          const enterBtn = doorLoupe.querySelector('.btn-entrer');
+          if (enterBtn) {
+            enterBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              goToScene(scene.doorTrainingLoupe.targetScene);
+            });
+          }
+          doorLoupe.addEventListener('click', () => {
+            const tip = doorLoupe.querySelector('.loupe-tooltip');
+            if (tip) tip.classList.toggle('pinned');
+          });
+          mediaWrapper.appendChild(doorLoupe);
         }
 
         if (scene.chestLoupe && !gameState.chestOpened) {
@@ -4552,7 +4716,7 @@
 
       list.innerHTML = '';
       MAGIC_WORDS.forEach((word, index) => {
-        const slotStatus = gameState.queenSlotResults[index]; // 'won' | 'lost' | undefined
+        const slotStatus = gameState.queenSlotResults[index];
         const revealed = slotStatus === 'won';
         const missedHole = slotStatus === 'lost';
         const isJustAppeared = index === gameState.lastAppearedWordIndex && revealed;
@@ -5049,7 +5213,11 @@
 
     function finishPhotoWheelAndContinue() {
       closeModal('wheelModal');
-      renderScene();
+      if (gameState.wheelMode === 'photo' && gameState.photoPhase === 'workshop') {
+        goToScene('atelier_forgerons_interieur');
+      } else {
+        renderScene();
+      }
     }
 
     function getZoneStatus(zoneId) {
@@ -5270,6 +5438,7 @@
       gameState.postHyperloopUnlocked = false;
       gameState.exitedCave = false;
       gameState.reachedSantaChalet = false;
+      gameState.reindeerDeliveredToSanta = false;
       gameState.revealedMagicWordsCount = 0;
       gameState.lastAppearedWordIndex = -1;
       gameState.queenChallengeFinished = false;
