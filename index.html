@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 63</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 64</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1476,7 +1476,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 63</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 64</div>
       </div>
 
       <div class="side-panel-section">
@@ -2057,7 +2057,6 @@
     let photoFlashTimerId = null;
     let photoBadToAngryTimerId = null;
     let photoBadToAngryFadeTimerId = null;
-    let photoXavgTimerId = null;
     let textFadeTimerId = null;
     let lastWheelTickSlice = -1;
     let activeVideoKey = null;
@@ -2113,10 +2112,6 @@
       if (photoBadToAngryFadeTimerId !== null) {
         clearTimeout(photoBadToAngryFadeTimerId);
         photoBadToAngryFadeTimerId = null;
-      }
-      if (photoXavgTimerId !== null) {
-        clearTimeout(photoXavgTimerId);
-        photoXavgTimerId = null;
       }
       const flashEl = document.getElementById('fullscreenPhotoFlash');
       if (flashEl) flashEl.classList.remove('active');
@@ -5333,30 +5328,20 @@
                   captionEl.textContent =
                     "Tant que les 5 clichés ne sont pas conformes, vous ne pourrez pas entrer dans l’atelier des forgerons et le temps tourne ! On reprend la photo de Xavier !";
                 }
-
-                photoXavgTimerId = setTimeout(() => {
-                  photoXavgTimerId = null;
-                  if (photoImgEl) {
-                    photoImgEl.classList.add('fade-out-photo');
-                    setTimeout(() => {
-                      photoImgEl.onerror = () => {
-                        photoImgEl.onerror = null;
-                        photoImgEl.src = PLAYER_AVATARS.xavier;
-                      };
-                      photoImgEl.src = 'images/xavg.jpeg';
-                      photoImgEl.alt = 'Aperçu de reprise de Xavier';
-                      photoImgEl.classList.remove('fade-out-photo');
-                    }, 650);
-                  }
-                  if (retakeBtn) retakeBtn.style.display = 'inline-flex';
-                  if (validateBtn) validateBtn.style.display = 'none';
-                  gameState.xavierRetakeRequired = true;
-                  gameState.photoInProgress = false;
-                  updateWheelButtons();
-                }, 2400);
+                if (retakeBtn) retakeBtn.style.display = 'inline-flex';
+                if (validateBtn) validateBtn.style.display = 'none';
+                gameState.xavierRetakeRequired = true;
+                gameState.photoInProgress = false;
+                updateWheelButtons();
               }, 5000);
             } else {
-              const primaryImg = PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img;
+              const isXavierSecondShot =
+                pickedPlayer.id === 'xavier' &&
+                gameState.photoPhase === 'workshop' &&
+                gameState.xavierRetakeRequired;
+              const primaryImg = isXavierSecondShot
+                ? 'images/xavg.jpeg'
+                : (PHOTO_GRIMACE_IMAGES[pickedPlayer.id] || pickedPlayer.img);
               const fallbackImg = PHOTO_GRIMACE_FALLBACKS[pickedPlayer.id] || pickedPlayer.img;
               if (photoImgEl) {
                 photoImgEl.onerror = () => {
@@ -5369,6 +5354,7 @@
               }
               if (pickedPlayer.id === 'xavier' && gameState.photoPhase === 'workshop') {
                 gameState.xavierRetakeDone = true;
+                gameState.xavierRetakeRequired = false;
                 if (captionEl) {
                   captionEl.textContent =
                     "Merci pour votre participation, vous pouvez désormais avoir accès à l’atelier des forgerons.";
@@ -5401,9 +5387,14 @@
 
     function retakeXavierPhotoCountdown() {
       if (gameState.photoInProgress) return;
-      const xavierPlayer = QUEEN_PLAYERS.find((p) => p.id === 'xavier') || { id: 'xavier', name: 'Xavier', initial: 'X', color: '#0f766e', img: PLAYER_AVATARS.xavier };
+      const xavierPlayer = QUEEN_PLAYERS.find((p) => p.id === 'xavier') || {
+        id: 'xavier',
+        name: 'Xavier',
+        initial: 'X',
+        color: '#0f766e',
+        img: PLAYER_AVATARS.xavier
+      };
       gameState.currentSpinPlayer = xavierPlayer;
-      gameState.xavierRetakeRequired = false;
       runPhotoCountdownSequence(xavierPlayer, false);
     }
 
@@ -5699,6 +5690,7 @@
         }
         gameState.currentSpinPlayer = null;
         gameState.photoTakenForCurrent = false;
+        gameState.xavierRetakeRequired = false;
         setPickedAvatarLetter(null);
         document.getElementById('wheelPickedName').textContent = 'Photo validée !';
         document.getElementById('wheelSongPrompt').textContent = isNowFinished
