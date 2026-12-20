@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 60</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 61</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -1476,7 +1476,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 60</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 61</div>
       </div>
 
       <div class="side-panel-section">
@@ -3742,8 +3742,8 @@
         text: "Les 10 aventuriers arrivent devant l’atelier des forgerons. La forge crépite chaleureusement dans la neige, et un panneau de carte interactive du village se trouve juste à droite.",
         getButtons: () => [
           {
-            label: "🗺️ Accès à la carte interactive",
-            action: () => openMapModal()
+            label: "🧝 Se rapprocher de l'atelier des forgerons",
+            action: () => goToScene('lutin_forgeron')
           }
         ]
       },
@@ -5785,11 +5785,8 @@
         if (['place_centrale', 'auberge_sapin', 'marche_noel', 'vieux_pont', 'embarcadere_gele', 'chalet_bucherons', 'gare_telepherique', 'refuge_altitude'].includes(zoneId)) {
           return 'validated';
         }
-        if (zoneId === 'clairiere_rennes') {
+        if (zoneId === 'clairiere_rennes' || zoneId === 'atelier_forgeron') {
           return 'accessible';
-        }
-        if (zoneId === 'atelier_forgeron') {
-          return gameState.workshopEntered ? 'accessible' : 'blocked';
         }
         return 'blocked';
       }
