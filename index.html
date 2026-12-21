@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 71</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 72</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -272,6 +272,37 @@
 
     .crossfade-stage img.fade-top.visible {
       opacity: 1;
+    }
+
+    .library-finale-banner {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 28;
+      width: min(88%, 740px);
+      background: rgba(11, 25, 44, 0.95);
+      border: 3px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 20px 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      animation: sceneFadeIn 0.6s ease-out forwards;
+    }
+
+    .library-finale-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+
+    .library-finale-text {
+      font-size: 1.06rem;
+      line-height: 1.5;
+      color: #f8fafc;
     }
 
     .axe-countdown-stage {
@@ -590,6 +621,12 @@
       transition: transform 0.2s ease, background 0.2s ease;
     }
 
+    .hotspot-loupe.visited-loupe {
+      border-color: #22c55e;
+      background: rgba(20, 83, 45, 0.85);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.7);
+    }
+
     .hotspot-loupe.loupe-hover-only {
       cursor: default;
     }
@@ -619,7 +656,7 @@
       background: rgba(25, 18, 12, 0.96);
       border: 1px solid #f7d37c;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       text-align: center;
       white-space: nowrap;
       opacity: 0;
@@ -631,11 +668,9 @@
     }
 
     .hotspot-loupe:hover .loupe-tooltip,
-    .hotspot-loupe:focus-within .loupe-tooltip,
-    .loupe-tooltip.pinned {
+    .hotspot-loupe:focus-within .loupe-tooltip {
       opacity: 1;
       visibility: visible;
-      pointer-events: auto;
       transform: translateX(-50%) translateY(0);
     }
 
@@ -644,7 +679,6 @@
       color: #f7d37c;
       font-weight: 800;
       font-size: 13px;
-      margin-bottom: 2px;
     }
 
     .loupe-avion { left: 55.5%; top: 81%; }
@@ -655,31 +689,6 @@
       0% { box-shadow: 0 0 0 0 rgba(247, 211, 124, 0.78); }
       70% { box-shadow: 0 0 0 15px rgba(247, 211, 124, 0); }
       100% { box-shadow: 0 0 0 0 rgba(247, 211, 124, 0); }
-    }
-
-    .hotspot-map-zoom {
-      position: absolute;
-      right: 24px;
-      bottom: 24px;
-      background: rgba(19, 39, 67, 0.94);
-      border: 2px solid var(--accent-gold);
-      color: var(--accent-gold);
-      padding: 11px 18px;
-      border-radius: 30px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.55);
-      transition: transform 0.2s ease, background 0.2s ease;
-      z-index: 10;
-    }
-
-    .hotspot-map-zoom:hover {
-      transform: scale(1.05);
-      background: var(--accent-gold);
-      color: #0b192c;
     }
 
     .scene-content {
@@ -865,7 +874,7 @@
     .mission-img {
       width: 100%;
       height: auto;
-      max-height: 52vh;
+      max-height: 62vh;
       object-fit: contain;
       background: #060e1a;
       border-radius: 8px;
@@ -1153,13 +1162,6 @@
       font-size: 0.98rem;
       line-height: 1.5;
       color: #f8fafc;
-    }
-
-    .common-word-hint {
-      margin-top: 4px;
-      font-style: italic;
-      color: #fde68a;
-      font-size: 0.96rem;
     }
 
     .magic-words-panel {
@@ -1493,7 +1495,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 71</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 72</div>
       </div>
 
       <div class="side-panel-section">
@@ -1530,7 +1532,7 @@
     </aside>
   </div>
 
-  <!-- Modale Visuel Indice / Rébus / Dossier -->
+  <!-- Modale Visuel Indice / Rébus / Dossier / Bibliothèque -->
   <div class="modal-overlay" id="missionModal" onclick="closeModalOnBg(event, 'missionModal')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1885,6 +1887,19 @@
       }
     };
 
+    const LIBRARY_LOUPES = [
+      { id: 'clara', label: 'Clara', buttonLabel: 'Voir le fichier sur Clara', img: 'images/Clara.jpeg', left: '6%', top: '22%' },
+      { id: 'claudine', label: 'Claudine', buttonLabel: 'Voir le fichier sur Claudine', img: 'images/clo.jpeg', left: '14%', top: '29%' },
+      { id: 'loeline_lison', label: 'Loéline & Lison', buttonLabel: 'Voir le fichier sur Loéline et Lison', img: 'images/LL.jpeg', left: '5%', top: '45%' },
+      { id: 'loic', label: 'Loïc', buttonLabel: 'Voir le fichier sur Loïc', img: 'images/lo.jpeg', left: '13%', top: '52%' },
+      { id: 'lea', label: 'Léa', buttonLabel: 'Voir le fichier sur Léa', img: 'images/lea.jpeg', left: '4%', top: '65%' },
+      { id: 'christopher', label: 'Christopher', buttonLabel: 'Voir le fichier sur Christopher', img: 'images/tofer.jpeg', left: '86%', top: '29%' },
+      { id: 'jessica', label: 'Jessica', buttonLabel: 'Voir le fichier sur Jessica', img: 'images/jess.jpeg', left: '94%', top: '22%' },
+      { id: 'lucas', label: 'Lucas', buttonLabel: 'Voir le fichier sur Lucas', img: 'images/lulu.jpeg', left: '87%', top: '52%' },
+      { id: 'celine', label: 'Céline', buttonLabel: 'Voir le fichier sur Céline', img: 'images/celin.jpeg', left: '95%', top: '65%' },
+      { id: 'xavier', label: 'Xavier', buttonLabel: 'Voir le fichier sur Xavier', img: 'images/xavino.jpeg', left: '75%', top: '31%' }
+    ];
+
     const WORKSHOP_PHOTO_TARGET_COUNT = 5;
     const WORKSHOP_PHOTO_ORDER = ['loic', 'jessica', 'lea', 'clara', 'xavier'];
     const REINDEER_PHOTO_ORDER = ['christopher', 'loeline', 'claudine', 'xavier', 'celine'];
@@ -1991,6 +2006,10 @@
       santaInteriorElfFaded: false,
       santaFinalChoice: null,
       santaFinalPhotoTaken: false,
+      santaAteliersReady: false,
+      libraryTransitionReady: false,
+      hoveredLibraryLoupeId: null,
+      libraryOpenedIds: [],
       reindeerArrivalBtnVisible: false,
 
       postHyperloopUnlocked: false,
@@ -2059,6 +2078,8 @@
     let openTrapButtonTimerId = null;
     let reindeerArrivalTimerId = null;
     let santaElfFadeTimerId = null;
+    let santaAteliersTimerId = null;
+    let libraryTransitionTimerId = null;
     let axePrepTimerId = null;
     let axeCountdownIntervalId = null;
     let axeLaunchTimerId = null;
@@ -2071,41 +2092,21 @@
     let activeVideoKey = null;
     let activeVideoSrc = null;
 
-    function clearReindeerArrivalTimer() {
-      if (reindeerArrivalTimerId !== null) {
-        clearTimeout(reindeerArrivalTimerId);
-        reindeerArrivalTimerId = null;
-      }
-    }
-
-    function clearSantaElfFadeTimer() {
-      if (santaElfFadeTimerId !== null) {
-        clearTimeout(santaElfFadeTimerId);
-        santaElfFadeTimerId = null;
-      }
-    }
+    function clearReindeerArrivalTimer() { if (reindeerArrivalTimerId !== null) { clearTimeout(reindeerArrivalTimerId); reindeerArrivalTimerId = null; } }
+    function clearSantaElfFadeTimer() { if (santaElfFadeTimerId !== null) { clearTimeout(santaElfFadeTimerId); santaElfFadeTimerId = null; } }
+    function clearSantaAteliersTimer() { if (santaAteliersTimerId !== null) { clearTimeout(santaAteliersTimerId); santaAteliersTimerId = null; } }
+    function clearLibraryTransitionTimer() { if (libraryTransitionTimerId !== null) { clearTimeout(libraryTransitionTimerId); libraryTransitionTimerId = null; } }
 
     function setPickedAvatarLetter(item) {
       const avatarEl = document.getElementById('wheelPickedAvatar');
       if (!avatarEl) return;
       if (!item) {
-        avatarEl.textContent = '?';
-        avatarEl.style.background = '#0b192c';
-        avatarEl.style.borderColor = 'var(--accent-gold)';
-        avatarEl.style.color = '#fde68a';
-        return;
+        avatarEl.textContent = '?'; avatarEl.style.background = '#0b192c'; avatarEl.style.borderColor = 'var(--accent-gold)'; avatarEl.style.color = '#fde68a'; return;
       }
       if (typeof item.num === 'number') {
-        avatarEl.textContent = String(item.num);
-        avatarEl.style.background = item.color || '#b91c1c';
-        avatarEl.style.borderColor = '#fde68a';
-        avatarEl.style.color = '#ffffff';
-        return;
+        avatarEl.textContent = String(item.num); avatarEl.style.background = item.color || '#b91c1c'; avatarEl.style.borderColor = '#fde68a'; avatarEl.style.color = '#ffffff'; return;
       }
-      avatarEl.textContent = item.initial || item.name.charAt(0).toUpperCase();
-      avatarEl.style.background = item.color || '#1b3b6f';
-      avatarEl.style.borderColor = '#ffffff';
-      avatarEl.style.color = '#ffffff';
+      avatarEl.textContent = item.initial || item.name.charAt(0).toUpperCase(); avatarEl.style.background = item.color || '#1b3b6f'; avatarEl.style.borderColor = '#ffffff'; avatarEl.style.color = '#ffffff';
     }
 
     function clearPhotoTimers() {
@@ -2130,24 +2131,10 @@
       if (pont3FadeTimerId !== null) { clearTimeout(pont3FadeTimerId); pont3FadeTimerId = null; }
     }
 
-    function clearGrotteWordsTimer() {
-      if (grotteWordsTimerId !== null) { clearTimeout(grotteWordsTimerId); grotteWordsTimerId = null; }
-    }
-
-    function clearTrapCrossfadeTimer() {
-      if (trapCrossfadeTimerId !== null) { clearTimeout(trapCrossfadeTimerId); trapCrossfadeTimerId = null; }
-      if (trapCrossfadeFinishTimerId !== null) { clearTimeout(trapCrossfadeFinishTimerId); trapCrossfadeFinishTimerId = null; }
-    }
-
-    function clearLeaButtonTimer() {
-      if (leaButtonTimerId !== null) { clearTimeout(leaButtonTimerId); leaButtonTimerId = null; }
-    }
-
-    function clearOpenTrapTimers() {
-      if (openTrapFadeTimerId !== null) { clearTimeout(openTrapFadeTimerId); openTrapFadeTimerId = null; }
-      if (openTrapFadeFinishTimerId !== null) { clearTimeout(openTrapFadeFinishTimerId); openTrapFadeFinishTimerId = null; }
-      if (openTrapButtonTimerId !== null) { clearTimeout(openTrapButtonTimerId); openTrapButtonTimerId = null; }
-    }
+    function clearGrotteWordsTimer() { if (grotteWordsTimerId !== null) { clearTimeout(grotteWordsTimerId); grotteWordsTimerId = null; } }
+    function clearTrapCrossfadeTimer() { if (trapCrossfadeTimerId !== null) { clearTimeout(trapCrossfadeTimerId); trapCrossfadeTimerId = null; } if (trapCrossfadeFinishTimerId !== null) { clearTimeout(trapCrossfadeFinishTimerId); trapCrossfadeFinishTimerId = null; } }
+    function clearLeaButtonTimer() { if (leaButtonTimerId !== null) { clearTimeout(leaButtonTimerId); leaButtonTimerId = null; } }
+    function clearOpenTrapTimers() { if (openTrapFadeTimerId !== null) { clearTimeout(openTrapFadeTimerId); openTrapFadeTimerId = null; } if (openTrapFadeFinishTimerId !== null) { clearTimeout(openTrapFadeFinishTimerId); openTrapFadeFinishTimerId = null; } if (openTrapButtonTimerId !== null) { clearTimeout(openTrapButtonTimerId); openTrapButtonTimerId = null; } }
 
     function getAxeSceneText(scene) {
       if (!scene) return '';
@@ -2235,20 +2222,9 @@
       box.innerHTML = gameState.inventory.map((key) => `<span class="inv-badge">${ITEM_NAMES[key] || key}</span>`).join('');
     }
 
-    function addInventoryItem(itemKey) {
-      if (!gameState.inventory.includes(itemKey)) gameState.inventory.push(itemKey);
-      renderInventoryBar();
-    }
-
-    function removeInventoryItem(itemKey) {
-      gameState.inventory = gameState.inventory.filter((k) => k !== itemKey);
-      renderInventoryBar();
-    }
-
-    function takeBagItems() {
-      ['money', 'blanket', 'key', 'binoculars'].forEach((item) => addInventoryItem(item));
-      renderScene();
-    }
+    function addInventoryItem(itemKey) { if (!gameState.inventory.includes(itemKey)) gameState.inventory.push(itemKey); renderInventoryBar(); }
+    function removeInventoryItem(itemKey) { gameState.inventory = gameState.inventory.filter((k) => k !== itemKey); renderInventoryBar(); }
+    function takeBagItems() { ['money', 'blanket', 'key', 'binoculars'].forEach((item) => addInventoryItem(item)); renderScene(); }
 
     function openChestLockPopup() {
       gameState.chestLockDiscovered = true;
@@ -2280,6 +2256,14 @@
       gameState.teamSize = 10; updateTeamDisplay(); renderQuestsPanel(); goToScene('sortie_hyperloop');
     }
 
+    function openLibraryLoupeVisual(loupe) {
+      if (!loupe) return;
+      if (!gameState.libraryOpenedIds.includes(loupe.id)) {
+        gameState.libraryOpenedIds.push(loupe.id);
+      }
+      openVisualModal(loupe.img, `📖 FICHE — ${loupe.label.toUpperCase()}`, `Archive de la bibliothèque : ${loupe.label} (${gameState.libraryOpenedIds.length}/${LIBRARY_LOUPES.length} consultés).`);
+    }
+
     function startSantaFinalPhotoChoice(choiceKey) {
       const cfg = SANTA_FINAL_PHOTO_CONFIG.choices[choiceKey];
       if (!cfg) return;
@@ -2301,41 +2285,28 @@
 
       titleEl.textContent = '📷 DERNIER CLICHÉ — ALBUM DU LUTIN';
       counterEl.textContent = 'Album complet';
-      validateBtn.disabled = true;
-      validateBtn.style.display = 'inline-flex';
-      validateBtn.textContent = '✅ Valider le cliché final';
-      retakeBtn.style.display = 'none';
-      photoImgEl.style.display = 'none';
-      photoImgEl.classList.remove('fade-out-photo');
-      devLabelEl.style.display = 'none';
+      validateBtn.disabled = true; validateBtn.style.display = 'inline-flex'; validateBtn.textContent = '✅ Valider le cliché final';
+      retakeBtn.style.display = 'none'; photoImgEl.style.display = 'none'; photoImgEl.classList.remove('fade-out-photo'); devLabelEl.style.display = 'none';
 
       let remaining = 5;
-      countNumEl.style.display = 'block';
-      countNumEl.textContent = String(remaining);
-      captionEl.textContent = choiceKey === 'trio'
-        ? 'Décompte : pose tous les trois avec Clara, Lucas et Jessica !'
-        : 'Décompte : pose à deux avec Jessica et Clara !';
+      countNumEl.style.display = 'block'; countNumEl.textContent = String(remaining);
+      captionEl.textContent = choiceKey === 'trio' ? 'Décompte : pose tous les trois avec Clara, Lucas et Jessica !' : 'Décompte : pose à deux avec Jessica et Clara !';
       popupEl.classList.add('active');
 
       photoCountdownIntervalId = setInterval(() => {
         remaining -= 1;
-        if (remaining > 0) {
-          countNumEl.textContent = String(remaining);
-        } else {
-          clearInterval(photoCountdownIntervalId);
-          photoCountdownIntervalId = null;
+        if (remaining > 0) countNumEl.textContent = String(remaining);
+        else {
+          clearInterval(photoCountdownIntervalId); photoCountdownIntervalId = null;
           countNumEl.style.display = 'none';
-          flashEl.classList.add('active');
-          photoFlashTimerId = setTimeout(() => flashEl.classList.remove('active'), 420);
+          flashEl.classList.add('active'); photoFlashTimerId = setTimeout(() => flashEl.classList.remove('active'), 420);
           devLabelEl.style.display = 'block';
           photoRevealTimerId = setTimeout(() => {
             devLabelEl.style.display = 'none';
             attachPlaceholderFallback(photoImgEl, cfg.img, 'images/lutin_photo_PN.jpg');
-            photoImgEl.src = cfg.img;
-            photoImgEl.style.display = 'block';
+            photoImgEl.src = cfg.img; photoImgEl.style.display = 'block';
             captionEl.textContent = cfg.caption;
-            validateBtn.disabled = false;
-            gameState.photoInProgress = false;
+            validateBtn.disabled = false; gameState.photoInProgress = false;
           }, 1800);
         }
       }, 1000);
@@ -2397,147 +2368,52 @@
       lutin_demo_grimace: { type: 'image', src: 'images/lutintest1.jpeg', alt: 'Démo grimace', mapZoneId: 'atelier_forgeron', text: "Loucher et tirer la langue !", getButtons: () => [{ label: "📸 Lancer la séance photo (5 photos)", action: () => openWheelModal('photo', 'workshop') }, { label: "↩️ Revenir devant l’atelier", action: () => goToScene('lutin_forgeron') }] },
 
       atelier_forgerons_interieur: {
-        type: 'image',
-        src: 'images/intforgerons.jpeg',
-        alt: 'Intérieur de l’atelier des forgerons',
-        mapZoneId: 'atelier_forgeron',
-        doorTrainingLoupe: {
-          left: '74%',
-          top: '48%',
-          hoverOnly: true,
-          title: 'Porte vers la salle d’entraînement aux haches',
-          onHover: () => {
-            if (!gameState.doorLoupeHovered && !gameState.axeTrainingCompleted) {
-              gameState.doorLoupeHovered = true;
-              renderActionsGrid(scenes.atelier_forgerons_interieur);
-            }
-          }
-        },
+        type: 'image', src: 'images/intforgerons.jpeg', alt: 'Intérieur de l’atelier des forgerons', mapZoneId: 'atelier_forgeron',
+        doorTrainingLoupe: { left: '74%', top: '48%', hoverOnly: true, title: 'Porte vers la salle d’entraînement aux haches', onHover: () => { if (!gameState.doorLoupeHovered && !gameState.axeTrainingCompleted) { gameState.doorLoupeHovered = true; renderActionsGrid(scenes.atelier_forgerons_interieur); } } },
         hoverLoupes: [
           { left: '20%', top: '42%', title: '🔥 Forge & enclumes', text: "Les forgerons chauffent le métal à blanc pour façonner des pièces robustes." },
           { left: '76%', top: '46%', title: '✨ Sabots magiques des rennes', text: "Ces sabots magiques sont indispensables pour faire voler les rennes." },
-          {
-            left: '66%',
-            top: '84%',
-            title: '🚄 Rails de l’Hyperloop',
-            text: "Les forgerons forgent et ajustent les rails de l’Hyperloop avec des profilés renforcés, des traverses calibrées et des fixations anti-givre pour garantir un trajet souterrain fluide et sans vibration."
-          },
-          {
-            left: '89%',
-            top: '82%',
-            title: '🕰️ Horloges & engrenages de précision',
-            text: "Dans la caisse en bois, cadrans à chiffres romains, aiguilles et rouages d’horlogerie sont révisés pour synchroniser les mécanismes du village et la précision du compte à rebours."
-          }
+          { left: '66%', top: '84%', title: '🚄 Rails de l’Hyperloop', text: "Les forgerons forgent et ajustent les rails de l’Hyperloop avec des profilés renforcés, des traverses calibrées et des fixations anti-givre pour garantir un trajet souterrain fluide et sans vibration." },
+          { left: '89%', top: '82%', title: '🕰️ Horloges & engrenages de précision', text: "Dans la caisse en bois, cadrans à chiffres romains, aiguilles et rouages d’horlogerie sont révisés pour synchroniser les mécanismes du village et la précision du compte à rebours." }
         ],
         getText: () => (gameState.axeTrainingCompleted
           ? "Entraînement aux haches validé ! Les sabots magiques des forgerons concentrent une énergie féerique sur les sabots des rennes : ils sont indispensables pour stabiliser l'envol, résister au givre d'altitude et mener les rennes jusqu'au Chalet du Père Noël."
           : "Bravo, vous avez réussi le défi du lutin photographe. Passez la souris sur la loupe de la porte au fond pour révéler l'accès à la salle d'entraînement aux haches."),
         getButtons: () => {
           const btns = [];
-          if (!gameState.axeTrainingCompleted && gameState.doorLoupeHovered) {
-            btns.push({ label: "🪓 Entrer dans la salle d'entraînement aux haches", action: () => goToScene('salle_entrainement_haches') });
-          }
-          if (gameState.axeTrainingCompleted) {
-            btns.push({ label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques", action: () => goToScene('fers_magiques_forgerons') });
-          }
-          btns.push(
-            { label: "🦌 Aller à la clairière des rennes", action: () => goToScene('clairiere_rennes') },
-            { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }
-          );
+          if (!gameState.axeTrainingCompleted && gameState.doorLoupeHovered) btns.push({ label: "🪓 Entrer dans la salle d'entraînement aux haches", action: () => goToScene('salle_entrainement_haches') });
+          if (gameState.axeTrainingCompleted) btns.push({ label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques", action: () => goToScene('fers_magiques_forgerons') });
+          btns.push({ label: "🦌 Aller à la clairière des rennes", action: () => goToScene('clairiere_rennes') }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() });
           return btns;
         }
       },
 
-      salle_entrainement_haches: {
-        type: 'image',
-        src: 'images/hache2.jpeg',
-        alt: 'Salle d’entraînement',
-        mapZoneId: 'atelier_forgeron',
-        text: "Entraînement aux haches : 1. Loeline, 2. Loïc, 3. Xavier, 4. Léa et 5. Lison se préparent pour la première série.",
-        getButtons: () => [{ label: "🪓 Lancer la 1re série de haches", action: () => goToScene('lancer_hache_serie1') }]
-      },
-      lancer_hache_serie1: {
-        type: 'axe_series',
-        prepImg: 'images/hache5.jpeg',
-        prepFallbackImg: 'images/hache2.jpeg',
-        resultImg: 'images/hache3.jpeg',
-        prepText: "Préparez-vous à lancer vos haches : 1. Loeline, 2. Loïc, 3. Xavier, 4. Léa et 5. Lison.",
-        countdownText: "Prêts à lancer vos haches ? Décompte en cours…",
-        launchText: "LANCEZ !",
-        resultText: "Les cinq lancers ont touché la cible, dont Loéline qui est la plus proche.",
-        mapZoneId: 'atelier_forgeron',
-        getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🪓 Série 2", action: () => goToScene('lancer_hache_serie2') }] : [])
-      },
-      lancer_hache_serie2: {
-        type: 'axe_series',
-        prepImg: 'images/hache6.jpeg',
-        prepFallbackImg: 'images/hache2.jpeg',
-        resultImg: 'images/hache4.jpeg',
-        prepText: "Préparez-vous à lancer vos haches : 6. Christopher, 7. Lison, 8. Clara, 9. Claudine et 10. Jessica.",
-        countdownText: "Prêts à lancer vos haches ? Décompte en cours…",
-        launchText: "LANCEZ !",
-        resultText: "Les cinq lancers ont bien touché la cible, notamment Claudine qui s'est rapprochée le plus du centre.",
-        mapZoneId: 'atelier_forgeron',
-        getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🏆 Valider l'entraînement", action: () => goToScene('hache_defi_valide') }] : [])
-      },
-      hache_defi_valide: {
-        type: 'image',
-        src: 'images/hache1.jpeg',
-        alt: 'Défi validé',
-        mapZoneId: 'atelier_forgeron',
-        text: "Défi validé ! Rejoignons les forgerons devant l'armoire à sabots magiques.",
-        getButtons: () => [{ label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques", action: () => { gameState.axeTrainingCompleted = true; goToScene('fers_magiques_forgerons'); } }]
-      },
-      fers_magiques_forgerons: {
-        type: 'image',
-        src: 'images/fersmagique.jpeg',
-        alt: 'Sabots magiques',
-        mapZoneId: 'atelier_forgeron',
-        text: "Pour vous remercier de les avoir délivrés et d'avoir remporté le défi d'entraînement, les forgerons vous ouvrent l'armoire aux sabots magiques. Ces sabots concentrent une énergie féerique : une fois fixés aux rennes, ils stabilisent l'envol, repoussent le givre d'altitude et maintiennent le cap dans la nuit polaire. Les forgerons vous proposent de les accompagner jusqu'à la clairière aux rennes afin de préparer les rennes pour la tournée du Père Noël.",
-        getButtons: () => [{ label: "🦌 Aller à la clairière des rennes", action: () => { gameState.magicHorseshoesUnlocked = true; goToScene('clairiere_rennes'); } }]
-      },
+      salle_entrainement_haches: { type: 'image', src: 'images/hache2.jpeg', alt: 'Salle d’entraînement', mapZoneId: 'atelier_forgeron', text: "Entraînement aux haches : 1. Loeline, 2. Loïc, 3. Xavier, 4. Léa et 5. Lison se préparent pour la première série.", getButtons: () => [{ label: "🪓 Lancer la 1re série de haches", action: () => goToScene('lancer_hache_serie1') }] },
+      lancer_hache_serie1: { type: 'axe_series', prepImg: 'images/hache5.jpeg', prepFallbackImg: 'images/hache2.jpeg', resultImg: 'images/hache3.jpeg', prepText: "Préparez-vous à lancer vos haches : 1. Loeline, 2. Loïc, 3. Xavier, 4. Léa et 5. Lison.", countdownText: "Prêts à lancer vos haches ? Décompte en cours…", launchText: "LANCEZ !", resultText: "Les cinq lancers ont touché la cible, dont Loéline qui est la plus proche.", mapZoneId: 'atelier_forgeron', getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🪓 Série 2", action: () => goToScene('lancer_hache_serie2') }] : []) },
+      lancer_hache_serie2: { type: 'axe_series', prepImg: 'images/hache6.jpeg', prepFallbackImg: 'images/hache2.jpeg', resultImg: 'images/hache4.jpeg', prepText: "Préparez-vous à lancer vos haches : 6. Christopher, 7. Lison, 8. Clara, 9. Claudine et 10. Jessica.", countdownText: "Prêts à lancer vos haches ? Décompte en cours…", launchText: "LANCEZ !", resultText: "Les cinq lancers ont bien touché la cible, notamment Claudine qui s'est rapprochée le plus du centre.", mapZoneId: 'atelier_forgeron', getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🏆 Valider l'entraînement", action: () => goToScene('hache_defi_valide') }] : []) },
+      hache_defi_valide: { type: 'image', src: 'images/hache1.jpeg', alt: 'Défi validé', mapZoneId: 'atelier_forgeron', text: "Défi validé ! Rejoignons les forgerons devant l'armoire à sabots magiques.", getButtons: () => [{ label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques", action: () => { gameState.axeTrainingCompleted = true; goToScene('fers_magiques_forgerons'); } }] },
+      fers_magiques_forgerons: { type: 'image', src: 'images/fersmagique.jpeg', alt: 'Sabots magiques', mapZoneId: 'atelier_forgeron', text: "Pour vous remercier de les avoir délivrés et d'avoir remporté le défi d'entraînement, les forgerons vous ouvrent l'armoire aux sabots magiques. Ces sabots concentrent une énergie féerique : une fois fixés aux rennes, ils stabilisent l'envol, repoussent le givre d'altitude et maintiennent le cap dans la nuit polaire. Les forgerons vous proposent de les accompagner jusqu'à la clairière aux rennes afin de préparer les rennes pour la tournée du Père Noël.", getButtons: () => [{ label: "🦌 Aller à la clairière des rennes", action: () => { gameState.magicHorseshoesUnlocked = true; goToScene('clairiere_rennes'); } }] },
 
       clairiere_rennes: {
-        type: 'image',
-        getSrc: () => (gameState.magicHorseshoesUnlocked ? 'images/rennefer.jpeg' : 'images/clairiererennes.jpeg'),
-        alt: 'La clairière aux rennes',
-        mapZoneId: 'clairiere_rennes',
-        getText: () => (gameState.magicHorseshoesUnlocked
-          ? "Léa, Clara, Lison et Loeline appareillent les rennes avec leurs sabots magiques, prêts pour l'envol vers le Chalet du Père Noël."
-          : "Au cœur de la neige et des sapins, la clairière dévoile la beauté majestueuse des rennes. Les aventuriers admirent leur grâce, mais un défi les inquiète : le chalet du Père Noël paraît bien loin… comment faire pour ramener les rennes jusqu'à lui ?"),
-        getButtons: () => (gameState.magicHorseshoesUnlocked
-          ? [{ label: "🎅 Ramener les rennes au Père Noël", action: () => { gameState.reindeerDeliveredToSanta = true; gameState.reachedSantaChalet = true; renderQuestsPanel(); goToScene('video_rennes_pere_noel'); } }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }]
-          : [{ label: "⚒️ Aller à l’atelier des forgerons", action: () => goToScene(gameState.workshopEntered ? 'atelier_forgerons_interieur' : 'atelier_forgerons_devant') }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }])
+        type: 'image', getSrc: () => (gameState.magicHorseshoesUnlocked ? 'images/rennefer.jpeg' : 'images/clairiererennes.jpeg'), alt: 'La clairière aux rennes', mapZoneId: 'clairiere_rennes',
+        getText: () => (gameState.magicHorseshoesUnlocked ? "Léa, Clara, Lison et Loeline appareillent les rennes avec leurs sabots magiques, prêts pour l'envol vers le Chalet du Père Noël." : "Au cœur de la neige et des sapins, la clairière dévoile la beauté majestueuse des rennes."),
+        getButtons: () => (gameState.magicHorseshoesUnlocked ? [{ label: "🎅 Ramener les rennes au Père Noël", action: () => { gameState.reindeerDeliveredToSanta = true; gameState.reachedSantaChalet = true; renderQuestsPanel(); goToScene('video_rennes_pere_noel'); } }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }] : [{ label: "⚒️ Aller à l’atelier des forgerons", action: () => goToScene(gameState.workshopEntered ? 'atelier_forgerons_interieur' : 'atelier_forgerons_devant') }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }])
       },
 
       video_rennes_pere_noel: {
-        type: 'image',
-        src: 'images/envolrennes.jpeg',
-        fallbackSrc: 'images/rennefer.jpeg',
-        alt: 'Envol des rennes vers le Chalet du Père Noël',
-        mapZoneId: 'clairiere_rennes',
-        text: "Les 10 aventuriers s'élancent dans les airs avec les rennes et survolent le village du Père Noël dans un décor féerique, illuminé de guirlandes et de flocons scintillants.",
-        getButtons: () => (gameState.reindeerArrivalBtnVisible
-          ? [{ label: "🎅 Arrivée au chalet du Père Noël", action: () => goToScene('chalet_pere_noel') }]
-          : [])
+        type: 'image', src: 'images/envolrennes.jpeg', fallbackSrc: 'images/rennefer.jpeg', alt: 'Envol des rennes vers le Chalet du Père Noël', mapZoneId: 'clairiere_rennes',
+        text: "Les 10 aventuriers s'élancent dans les airs avec les rennes et survolent le village du Père Noël dans un décor féerique.",
+        getButtons: () => (gameState.reindeerArrivalBtnVisible ? [{ label: "🎅 Arrivée au chalet du Père Noël", action: () => goToScene('chalet_pere_noel') }] : [])
       },
 
       chalet_pere_noel: {
-        type: 'image',
-        src: 'images/arriveepn.jpeg',
-        fallbackSrc: 'images/chalet_pere_noel.jpg',
-        alt: 'Arrivée devant le Chalet du Père Noël',
-        mapZoneId: 'chalet_pere_noel',
-        text: "Quelle aventure fantastique ! Après un voyage d'une ampleur inouïe, des images gravées à jamais et une féerie de chaque instant, les aventuriers sont arrivés jusqu'au Chalet du Père Noël en remplissant la mission avec succès !",
+        type: 'image', src: 'images/arriveepn.jpeg', fallbackSrc: 'images/chalet_pere_noel.jpg', alt: 'Arrivée devant le Chalet du Père Noël', mapZoneId: 'chalet_pere_noel',
+        text: "Quelle aventure fantastique ! Les aventuriers sont arrivés jusqu'au Chalet du Père Noël en remplissant la mission avec succès !",
         getButtons: () => [{ label: "🚪 Entrer dans le chalet du Père Noël", action: () => goToScene('chalet_pere_noel_lutin') }]
       },
 
       chalet_pere_noel_lutin: {
-        type: 'image',
-        src: 'images/chalet_pere_noel_lutin.jpg',
-        fallbackSrc: 'images/chalet_pere_noel.jpg',
-        alt: 'Devant le chalet du Père Noël avec le lutin photographe',
-        mapZoneId: 'chalet_pere_noel',
+        type: 'image', src: 'images/chalet_pere_noel_lutin.jpg', fallbackSrc: 'images/chalet_pere_noel.jpg', alt: 'Devant le chalet du Père Noël avec le lutin photographe', mapZoneId: 'chalet_pere_noel',
         text: "Le lutin photographe demande trois portraits de groupe, trois photographies de groupe afin de rentrer dans la maison du Père Noël.",
         redWarningText: "⚠️ Les 3 photographies de groupe doivent être validées pour entrer dans la maison du Père Noël.",
         getButtons: () => [
@@ -2547,14 +2423,10 @@
       },
 
       chalet_pere_noel_interieur: {
-        type: 'crossfade',
-        baseSrc: 'images/pn1.jpeg',
-        fadeSrc: SANTA_FINAL_PHOTO_CONFIG.elfImg,
-        alt: 'Intérieur du chalet du Père Noël',
-        mapZoneId: 'chalet_pere_noel',
+        type: 'crossfade', baseSrc: 'images/pn1.jpeg', fadeSrc: SANTA_FINAL_PHOTO_CONFIG.elfImg, alt: 'Intérieur du chalet du Père Noël', mapZoneId: 'chalet_pere_noel',
         getText: () => {
           if (gameState.santaFinalPhotoTaken && gameState.santaFinalChoice) {
-            return `${SANTA_FINAL_PHOTO_CONFIG.choices[gameState.santaFinalChoice].caption} Mission Noël accomplie avec brio !`;
+            return `Un immense merci, braves aventuriers ! Vous avez libéré les salariés du village et ramené mes rennes sans qui aucune tournée de Noël n'aurait été possible. ${SANTA_FINAL_PHOTO_CONFIG.choices[gameState.santaFinalChoice].caption} Pour vous remercier, suivez-moi dans mon chalet et ses ateliers magiques !`;
           }
           if (gameState.santaInteriorElfFaded) {
             return "Le lutin photographe interpelle les aventuriers : « Il me manque une photo dans mon album souvenir, est-ce que vous voulez bien la prendre ? Il me manque la photo souvenir avec Jessica, Lucas et Clara. »";
@@ -2563,23 +2435,50 @@
         },
         getButtons: () => {
           if (gameState.santaFinalPhotoTaken) {
-            return [{
-              label: "🏠 Revenir dans le hall du chalet du Père Noël",
-              action: () => {
-                gameState.santaInteriorElfFaded = false;
-                gameState.santaFinalChoice = null;
-                gameState.santaFinalPhotoTaken = false;
-                renderScene();
-              }
-            }];
+            return [
+              { label: "🎅 Suivre le Père Noël", action: () => goToScene('chalet_pere_noel_ateliers') },
+              { label: "🏠 Revenir dans le hall du chalet du Père Noël", action: () => { gameState.santaInteriorElfFaded = false; gameState.santaFinalChoice = null; gameState.santaFinalPhotoTaken = false; renderScene(); } }
+            ];
           }
-          if (!gameState.santaInteriorElfFaded) {
-            return [];
-          }
+          if (!gameState.santaInteriorElfFaded) return [];
           return [
             { label: SANTA_FINAL_PHOTO_CONFIG.choices.trio.label, action: () => startSantaFinalPhotoChoice('trio') },
             { label: SANTA_FINAL_PHOTO_CONFIG.choices.duo.label, action: () => startSantaFinalPhotoChoice('duo') }
           ];
+        }
+      },
+
+      chalet_pere_noel_ateliers: {
+        type: 'image',
+        src: 'images/pn2.jpeg',
+        fallbackSrc: 'images/pn1.jpeg',
+        alt: 'Ateliers d’emballage du Père Noël',
+        mapZoneId: 'chalet_pere_noel',
+        getText: () => (gameState.libraryTransitionReady
+          ? "Les aventuriers arrivent dans une grande bibliothèque aux registres multiples, où une grande roue les attend également."
+          : "Le Père Noël présente ses ateliers d'emballage de cadeaux où de nombreux lutins sont à la tâche dans une effervescence féerique."),
+        getButtons: () => (gameState.libraryTransitionReady
+          ? [{ label: "📚 Entrer dans la grande bibliothèque (pn3_2.jpeg)", action: () => goToScene('bibliotheque_roue_noel') }]
+          : [])
+      },
+
+      bibliotheque_roue_noel: {
+        type: 'library_wheel',
+        src: 'images/pn3_2.jpeg',
+        fallbackSrc: 'images/pn2.jpeg',
+        alt: 'Grande bibliothèque et Roue de Noël',
+        mapZoneId: 'chalet_pere_noel',
+        getText: () => `La bibliothèque semble recenser de nombreux ouvrages, cartes, photographies… (${gameState.libraryOpenedIds.length}/${LIBRARY_LOUPES.length} fiches consultées)`,
+        getButtons: () => {
+          const btns = [];
+          if (gameState.hoveredLibraryLoupeId) {
+            const loupe = LIBRARY_LOUPES.find((l) => l.id === gameState.hoveredLibraryLoupeId);
+            if (loupe) btns.push({ label: `🔍 ${loupe.buttonLabel}`, action: () => openLibraryLoupeVisual(loupe) });
+          }
+          if (gameState.libraryOpenedIds.length >= LIBRARY_LOUPES.length) {
+            btns.push({ label: "🎡 Lancer la roue des défis du Père Noël", action: () => openWheelModal('marche') });
+          }
+          return btns;
         }
       },
 
@@ -2617,18 +2516,15 @@
     }
 
     function goToScene(sceneKey) {
-      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer();
+      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer(); clearSantaAteliersTimer(); clearLibraryTransitionTimer();
       gameState.currentScene = sceneKey;
       gameState.reindeerArrivalBtnVisible = false;
       if (sceneKey === 'atelier_forgerons_interieur') { gameState.workshopEntered = true; gameState.doorLoupeHovered = false; }
       if (sceneKey === 'hache_defi_valide') gameState.axeTrainingCompleted = true;
       if (sceneKey === 'sortie_grotte') { gameState.exitedCave = true; removeInventoryItem('magic_words_set'); removeInventoryItem('right_cave_path'); }
-      if (sceneKey === 'chalet_pere_noel' || sceneKey === 'chalet_pere_noel_lutin' || sceneKey === 'chalet_pere_noel_interieur') { gameState.reachedSantaChalet = true; gameState.reindeerDeliveredToSanta = true; }
+      if (sceneKey === 'chalet_pere_noel' || sceneKey === 'chalet_pere_noel_lutin' || sceneKey === 'chalet_pere_noel_interieur' || sceneKey === 'chalet_pere_noel_ateliers' || sceneKey === 'bibliotheque_roue_noel') { gameState.reachedSantaChalet = true; gameState.reindeerDeliveredToSanta = true; }
       if (sceneKey === 'chalet_pere_noel_interieur') {
-        gameState.santaChaletEntered = true;
-        gameState.santaInteriorElfFaded = false;
-        gameState.santaFinalChoice = null;
-        gameState.santaFinalPhotoTaken = false;
+        gameState.santaChaletEntered = true; gameState.santaInteriorElfFaded = false; gameState.santaFinalChoice = null; gameState.santaFinalPhotoTaken = false;
         santaElfFadeTimerId = setTimeout(() => {
           santaElfFadeTimerId = null;
           if (gameState.currentScene !== 'chalet_pere_noel_interieur') return;
@@ -2637,6 +2533,18 @@
           if (topImg) topImg.classList.add('visible');
           renderScene({ preserveCrossfade: true });
         }, SANTA_FINAL_PHOTO_CONFIG.fadeDelayMs);
+      }
+      if (sceneKey === 'chalet_pere_noel_ateliers') {
+        gameState.libraryTransitionReady = false;
+        libraryTransitionTimerId = setTimeout(() => {
+          libraryTransitionTimerId = null;
+          if (gameState.currentScene !== 'chalet_pere_noel_ateliers') return;
+          gameState.libraryTransitionReady = true;
+          renderScene();
+        }, 6500);
+      }
+      if (sceneKey === 'bibliotheque_roue_noel') {
+        gameState.hoveredLibraryLoupeId = null;
       }
       renderQuestsPanel();
       if (sceneKey === 'video_rennes_pere_noel') {
@@ -2677,7 +2585,36 @@
         mediaWrapper.innerHTML = `<div id="top-hover-clue-banner"><div id="top-hover-clue-title"></div><div id="top-hover-clue-text"></div></div>`;
         activeVideoKey = null; activeVideoSrc = null;
 
-        if (scene.type === 'axe_series') {
+        if (scene.type === 'library_wheel') {
+          const img = document.createElement('img'); img.className = 'scene-fade-in';
+          attachPlaceholderFallback(img, scene.src, scene.fallbackSrc || ''); img.src = scene.src; img.alt = scene.alt || '';
+          mediaWrapper.appendChild(img);
+
+          LIBRARY_LOUPES.forEach((loupe) => {
+            const isVisited = gameState.libraryOpenedIds.includes(loupe.id);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'hotspot-loupe' + (isVisited ? ' visited-loupe' : '');
+            b.style.left = loupe.left; b.style.top = loupe.top;
+            b.innerHTML = `<span>🔍</span><div class="loupe-tooltip"><span class="tooltip-title">${loupe.label}</span></div>`;
+            b.addEventListener('mouseenter', () => {
+              gameState.hoveredLibraryLoupeId = loupe.id;
+              renderActionsGrid(scene);
+            });
+            b.addEventListener('click', () => {
+              gameState.hoveredLibraryLoupeId = loupe.id;
+              openLibraryLoupeVisual(loupe);
+            });
+            mediaWrapper.appendChild(b);
+          });
+
+          if (gameState.libraryOpenedIds.length >= LIBRARY_LOUPES.length) {
+            const banner = document.createElement('div');
+            banner.className = 'library-finale-banner';
+            banner.innerHTML = `<div class="library-finale-title">🎡 Roue des défis du Père Noël</div><div class="library-finale-text">Le Père Noël invite les aventuriers à une ultime épreuve !</div>`;
+            mediaWrapper.appendChild(banner);
+          }
+        } else if (scene.type === 'axe_series') {
           const fb = scene.prepFallbackImg || 'images/hache2.jpeg';
           if (gameState.axePhase === 'result') { const img = document.createElement('img'); img.className = 'scene-fade-in'; attachPlaceholderFallback(img, scene.resultImg, fb); img.src = scene.resultImg; mediaWrapper.appendChild(img); }
           else if (gameState.axePhase === 'launch') { const s = document.createElement('div'); s.className = 'axe-countdown-stage'; s.innerHTML = `<img class="axe-bg" src="${scene.prepImg}" alt="Lancer" /><div class="axe-countdown-overlay"><div class="axe-launch-banner">${scene.launchText}</div></div>`; attachPlaceholderFallback(s.querySelector('.axe-bg'), scene.prepImg, fb); mediaWrapper.appendChild(s); }
@@ -2687,9 +2624,7 @@
           const cf = document.createElement('div'); cf.className = 'crossfade-stage';
           const b = document.createElement('img'); b.src = scene.baseSrc; attachPlaceholderFallback(b, scene.baseSrc, scene.fallbackSrc || '');
           const t = document.createElement('img'); t.id = 'trapFadeTopImg';
-          const showTop = gameState.currentScene === 'chalet_pere_noel_interieur'
-            ? gameState.santaInteriorElfFaded
-            : (gameState.currentScene === 'trappe_ouverte_refuge' ? gameState.openTrapCrossfadeDone : gameState.trapCrossfadeDone);
+          const showTop = gameState.currentScene === 'chalet_pere_noel_interieur' ? gameState.santaInteriorElfFaded : (gameState.currentScene === 'trappe_ouverte_refuge' ? gameState.openTrapCrossfadeDone : gameState.trapCrossfadeDone);
           t.className = 'fade-top' + (showTop ? ' visible' : '');
           t.src = scene.fadeSrc; attachPlaceholderFallback(t, scene.fadeSrc, scene.baseSrc);
           cf.appendChild(b); cf.appendChild(t); mediaWrapper.appendChild(cf);
@@ -2713,11 +2648,7 @@
           const fadeOverlay = isFadeOut ? document.createElement('img') : null;
           if (fadeOverlay) { fadeOverlay.id = 'yetiDoorFadeOverlay'; fadeOverlay.className = 'fade-top' + ((thisKey === 'train_video' ? gameState.trainVideoEnded : gameState.yetiDoorFadeStarted) ? ' visible' : ''); fadeOverlay.src = scene.fadeTargetImg; attachPlaceholderFallback(fadeOverlay, scene.fadeTargetImg); }
           if (typeof scene.onVideoEnded === 'function') video.addEventListener('ended', () => { if (gameState.currentScene === thisKey) scene.onVideoEnded(video); });
-          video.addEventListener('error', () => {
-            if (gameState.currentScene !== thisKey) return;
-            const ph = document.createElement('img'); ph.src = makePlaceholderDataUrl(scene.src);
-            mediaWrapper.innerHTML = ''; mediaWrapper.appendChild(ph);
-          });
+          video.addEventListener('error', () => { if (gameState.currentScene !== thisKey) return; const ph = document.createElement('img'); ph.src = makePlaceholderDataUrl(scene.src); mediaWrapper.innerHTML = ''; mediaWrapper.appendChild(ph); });
           if (cf) { cf.appendChild(video); cf.appendChild(fadeOverlay); mediaWrapper.appendChild(cf); } else mediaWrapper.appendChild(video);
           video.addEventListener('canplay', () => { video.play().catch(() => { video.muted = true; video.play().catch(() => {}); }); }, { once: true });
         } else {
@@ -2917,10 +2848,8 @@
               const primaryImg = isSanta ? pickedItem.shotSrc : (isXavierSecondShot ? 'images/xavg.jpeg' : (PHOTO_GRIMACE_IMAGES[pickedItem.id] || pickedItem.img));
               const fallbackImg = isSanta ? 'images/chalet_pere_noel_lutin.jpg' : (PHOTO_GRIMACE_FALLBACKS[pickedItem.id] || pickedItem.img);
               attachPlaceholderFallback(photoImgEl, primaryImg, fallbackImg); photoImgEl.src = primaryImg; photoImgEl.style.display = 'block';
-              if (isSanta) {
-                gameState.santaShots[pickedItem.groupId] = { src: primaryImg, fallbackSrc: fallbackImg };
-                renderSantaThumbsStrip();
-              } else if (pickedItem.id === 'xavier' && gameState.photoPhase === 'workshop') {
+              if (isSanta) { gameState.santaShots[pickedItem.groupId] = { src: primaryImg, fallbackSrc: fallbackImg }; renderSantaThumbsStrip(); }
+              else if (pickedItem.id === 'xavier' && gameState.photoPhase === 'workshop') {
                 gameState.xavierRetakeDone = true; gameState.xavierRetakeRequired = false;
                 gameState.lastPhotoPreview = { src: primaryImg, fallbackSrc: fallbackImg, alt: `Cliché de ${pickedItem.name}`, playerName: pickedItem.name };
                 renderPhotoThumbnailSlot(gameState.lastPhotoPreview);
@@ -2936,30 +2865,18 @@
 
     function startPhotoCountdown() {
       if (gameState.isSpinning || gameState.photoInProgress) return;
-      if (gameState.wheelMode === 'santa_groups') {
-        if (!gameState.santaCurrentSlice || !gameState.santaCurrentSlice.groupId) return;
-        runPhotoCountdownSequence(gameState.santaCurrentSlice, false);
-        return;
-      }
+      if (gameState.wheelMode === 'santa_groups') { if (!gameState.santaCurrentSlice || !gameState.santaCurrentSlice.groupId) return; runPhotoCountdownSequence(gameState.santaCurrentSlice, false); return; }
       if (!gameState.currentSpinPlayer || gameState.wheelMode !== 'photo') return;
       const isRetakeXavier = gameState.photoPhase === 'workshop' && gameState.currentSpinPlayer.id === 'xavier' && !gameState.xavierRetakeDone;
       runPhotoCountdownSequence(gameState.currentSpinPlayer, isRetakeXavier);
     }
 
-    function retakeXavierPhotoCountdown() {
-      if (gameState.photoInProgress) return;
-      gameState.currentSpinPlayer = QUEEN_PLAYERS.find((p) => p.id === 'xavier');
-      runPhotoCountdownSequence(gameState.currentSpinPlayer, false);
-    }
+    function retakeXavierPhotoCountdown() { if (gameState.photoInProgress) return; gameState.currentSpinPlayer = QUEEN_PLAYERS.find((p) => p.id === 'xavier'); runPhotoCountdownSequence(gameState.currentSpinPlayer, false); }
 
     function validatePhotoFromFullscreenPopup() {
       if (gameState.photoInProgress) return;
       document.getElementById('photoBoothModal').classList.remove('active');
-      if (gameState.currentScene === 'chalet_pere_noel_interieur' && gameState.santaFinalChoice) {
-        gameState.santaFinalPhotoTaken = true;
-        renderScene({ preserveCrossfade: true });
-        return;
-      }
+      if (gameState.currentScene === 'chalet_pere_noel_interieur' && gameState.santaFinalChoice) { gameState.santaFinalPhotoTaken = true; renderScene({ preserveCrossfade: true }); return; }
       validateCurrentPlayerChallenge();
     }
 
@@ -2988,18 +2905,15 @@
         headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE';
         instrText.textContent = "Gagnez un maximum de mots magiques.";
       } else {
-        headerTitle.textContent = '🎡 ROUE DES DÉFIS — CHANSONS';
-        instrText.textContent = "Faites deviner une chanson.";
+        headerTitle.textContent = gameState.currentScene === 'bibliotheque_roue_noel' ? '🎡 ROUE DES DÉFIS DU PÈRE NOËL' : '🎡 ROUE DES DÉFIS — CHANSONS';
+        instrText.textContent = gameState.currentScene === 'bibliotheque_roue_noel' ? "Ultime épreuve : la Roue des défis du Père Noël !" : "Faites deviner une chanson.";
       }
       renderWheelRoster(); renderMagicWordsList(); updateWheelButtons(); drawChallengeWheel(); openModal('wheelModal');
     }
 
     function renderWheelRoster() {
       const list = document.getElementById('wheelRosterList'); if (!list) return;
-      if (gameState.wheelMode === 'santa_groups') {
-        list.innerHTML = SANTA_PHOTO_GROUPS.map((g) => `<span class="wheel-roster-chip ${gameState.santaDoneGroupIds.includes(g.groupId) ? 'done' : ''}">${gameState.santaDoneGroupIds.includes(g.groupId) ? '✓ ' : ''}${g.label}</span>`).join('');
-        return;
-      }
+      if (gameState.wheelMode === 'santa_groups') { list.innerHTML = SANTA_PHOTO_GROUPS.map((g) => `<span class="wheel-roster-chip ${gameState.santaDoneGroupIds.includes(g.groupId) ? 'done' : ''}">${gameState.santaDoneGroupIds.includes(g.groupId) ? '✓ ' : ''}${g.label}</span>`).join(''); return; }
       const players = getActivePlayers(), doneIds = getActiveDoneIds();
       list.innerHTML = players.map((p) => `<span class="wheel-roster-chip ${doneIds.includes(p.id) ? 'done' : ''}">${doneIds.includes(p.id) ? '✓ ' : ''}${p.name}</span>`).join('');
     }
@@ -3009,8 +2923,7 @@
 
     function updateSongDisplay() {
       if (gameState.wheelMode === 'santa_groups' && gameState.santaCurrentSlice) {
-        const s = gameState.santaCurrentSlice;
-        setPickedAvatarLetter(s);
+        const s = gameState.santaCurrentSlice; setPickedAvatarLetter(s);
         document.getElementById('wheelPickedName').textContent = `Chiffre ${s.num} — ${s.label}`;
         document.getElementById('wheelSongPrompt').innerHTML = `Groupe tiré : <strong>${s.members.join(' • ')}</strong>. Cliquez sur <strong>Faire la photo</strong>.`;
         return;
@@ -3029,42 +2942,28 @@
       if (gameState.isSpinning || gameState.photoInProgress) return;
       const isSanta = gameState.wheelMode === 'santa_groups';
       if (isSanta && gameState.santaFinished) return;
-
-      const sliceCount = isSanta ? SANTA_WHEEL_SLICES.length : getActivePlayers().length;
-      const sliceAngle = (Math.PI * 2) / sliceCount;
-
+      const sliceCount = isSanta ? SANTA_WHEEL_SLICES.length : getActivePlayers().length, sliceAngle = (Math.PI * 2) / sliceCount;
       let targetIdx = 0;
       if (isSanta) {
         const remainingGroups = SANTA_PHOTO_GROUPS.filter((g) => !gameState.santaDoneGroupIds.includes(g.groupId));
-        if (remainingGroups.length === 0) return;
+        if (!remainingGroups.length) return;
         const chosenGroup = remainingGroups[Math.floor(Math.random() * remainingGroups.length)];
-        const matchingSliceIndices = SANTA_WHEEL_SLICES
-          .map((s, idx) => ({ s, idx }))
-          .filter(({ s }) => s.groupId === chosenGroup.groupId);
-        targetIdx = matchingSliceIndices[Math.floor(Math.random() * matchingSliceIndices.length)].idx;
+        const matching = SANTA_WHEEL_SLICES.map((s, idx) => ({ s, idx })).filter(({ s }) => s.groupId === chosenGroup.groupId);
+        targetIdx = matching[Math.floor(Math.random() * matching.length)].idx;
       } else {
-        const players = getActivePlayers(), doneIds = getActiveDoneIds();
-        const remaining = players.filter((p) => !doneIds.includes(p.id));
+        const players = getActivePlayers(), doneIds = getActiveDoneIds(), remaining = players.filter((p) => !doneIds.includes(p.id));
         if (!remaining.length) return;
         let chosen = null;
-        if (gameState.wheelMode === 'photo') {
-          const fixedId = getActivePhotoOrder()[doneIds.length];
-          if (fixedId) chosen = players.find((p) => p.id === fixedId && !doneIds.includes(p.id));
-        }
+        if (gameState.wheelMode === 'photo') { const fixedId = getActivePhotoOrder()[doneIds.length]; if (fixedId) chosen = players.find((p) => p.id === fixedId && !doneIds.includes(p.id)); }
         if (!chosen) chosen = remaining[Math.floor(Math.random() * remaining.length)];
         targetIdx = players.findIndex((p) => p.id === chosen.id);
         gameState.currentSpinPlayer = chosen;
       }
-
       if (gameState.wheelMode === 'photo') resetPhotoLensUI(true);
-      gameState.isSpinning = true; gameState.santaCurrentSlice = null; lastWheelTickSlice = -1;
-      setPickedAvatarLetter(null); updateWheelButtons();
-
-      const startRot = gameState.wheelRotation, fullSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2;
-      const targetSliceCenter = targetIdx * sliceAngle + sliceAngle / 2, desiredMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
+      gameState.isSpinning = true; gameState.santaCurrentSlice = null; lastWheelTickSlice = -1; setPickedAvatarLetter(null); updateWheelButtons();
+      const startRot = gameState.wheelRotation, fullSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2, targetSliceCenter = targetIdx * sliceAngle + sliceAngle / 2, desiredMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
       let delta = (desiredMod - (startRot % (Math.PI * 2))) % (Math.PI * 2); if (delta < 0) delta += Math.PI * 2;
       const totalDelta = fullSpins + delta, duration = 3400, startTime = performance.now();
-
       function step(now) {
         const t = Math.min(1, (now - startTime) / duration), easeOut = 1 - Math.pow(1 - t, 3.2);
         gameState.wheelRotation = startRot + totalDelta * easeOut;
@@ -3072,13 +2971,7 @@
         if (curSlice !== lastWheelTickSlice) { lastWheelTickSlice = curSlice; playClickTick(720, 0.028, 0.045); }
         drawChallengeWheel();
         if (t < 1) requestAnimationFrame(step);
-        else {
-          gameState.wheelRotation = startRot + totalDelta; drawChallengeWheel();
-          gameState.isSpinning = false;
-          if (isSanta) gameState.santaCurrentSlice = SANTA_WHEEL_SLICES[targetIdx];
-          else gameState.currentSong = pickSongForPlayer(null);
-          updateSongDisplay(); updateWheelButtons();
-        }
+        else { gameState.wheelRotation = startRot + totalDelta; drawChallengeWheel(); gameState.isSpinning = false; if (isSanta) gameState.santaCurrentSlice = SANTA_WHEEL_SLICES[targetIdx]; else gameState.currentSong = pickSongForPlayer(null); updateSongDisplay(); updateWheelButtons(); }
       }
       requestAnimationFrame(step);
     }
@@ -3131,27 +3024,20 @@
     }
 
     function updateWheelButtons() {
-      const isSanta = gameState.wheelMode === 'santa_groups';
-      const isQueen = gameState.wheelMode === 'queen';
-      const isPhoto = gameState.wheelMode === 'photo';
+      const isSanta = gameState.wheelMode === 'santa_groups', isQueen = gameState.wheelMode === 'queen', isPhoto = gameState.wheelMode === 'photo';
       const allDone = isSanta ? gameState.santaFinished : (isPhoto ? getActiveDoneIds().length >= getPhotoTargetCount() : getActiveDoneIds().length >= getActivePlayers().length);
       const hasActive = isSanta ? Boolean(gameState.santaCurrentSlice) && !gameState.isSpinning : Boolean(gameState.currentSpinPlayer) && !gameState.isSpinning;
       const canPhotoSanta = isSanta && hasActive && gameState.santaCurrentSlice.groupId && !gameState.santaDoneGroupIds.includes(gameState.santaCurrentSlice.groupId);
 
       document.getElementById('spinWheelBtn').disabled = gameState.isSpinning || gameState.photoInProgress || allDone;
-      document.getElementById('drawMimeCardBtn').style.display = isQueen ? 'inline-flex' : 'none';
-      document.getElementById('drawMimeCardBtn').disabled = !isQueen || !hasActive || gameState.queenCardDrawn;
-      document.getElementById('takePhotoBtn').style.display = (isPhoto || isSanta) ? 'inline-flex' : 'none';
-      document.getElementById('takePhotoBtn').disabled = isSanta ? !canPhotoSanta : !(isPhoto && hasActive);
-      document.getElementById('anotherSongBtn').style.display = (!isQueen && !isPhoto && !isSanta) ? 'inline-flex' : 'none';
-      document.getElementById('anotherSongBtn').disabled = !hasActive;
-      document.getElementById('validateChallengeBtn').style.display = (isPhoto || isSanta) ? 'none' : 'inline-flex';
-      document.getElementById('validateChallengeBtn').disabled = !hasActive;
-      document.getElementById('failQueenChallengeBtn').style.display = isQueen ? 'inline-flex' : 'none';
-      document.getElementById('failQueenChallengeBtn').disabled = !hasActive;
+      document.getElementById('drawMimeCardBtn').style.display = isQueen ? 'inline-flex' : 'none'; document.getElementById('drawMimeCardBtn').disabled = !isQueen || !hasActive || gameState.queenCardDrawn;
+      document.getElementById('takePhotoBtn').style.display = (isPhoto || isSanta) ? 'inline-flex' : 'none'; document.getElementById('takePhotoBtn').disabled = isSanta ? !canPhotoSanta : !(isPhoto && hasActive);
+      document.getElementById('anotherSongBtn').style.display = (!isQueen && !isPhoto && !isSanta) ? 'inline-flex' : 'none'; document.getElementById('anotherSongBtn').disabled = !hasActive;
+      document.getElementById('validateChallengeBtn').style.display = (isPhoto || isSanta) ? 'none' : 'inline-flex'; document.getElementById('validateChallengeBtn').disabled = !hasActive;
+      document.getElementById('failQueenChallengeBtn').style.display = isQueen ? 'inline-flex' : 'none'; document.getElementById('failQueenChallengeBtn').disabled = !hasActive;
       document.getElementById('finishPhotoWheelBtn').style.display = (isPhoto && allDone) ? 'inline-flex' : 'none';
       document.getElementById('finishQueenWheelBtn').style.display = (isQueen && allDone) ? 'inline-flex' : 'none';
-      document.getElementById('goChaletsBtn').style.display = (!isQueen && !isPhoto && !isSanta && allDone) ? 'inline-flex' : 'none';
+      document.getElementById('goChaletsBtn').style.display = (!isQueen && !isPhoto && !isSanta && gameState.currentScene !== 'bibliotheque_roue_noel' && allDone) ? 'inline-flex' : 'none';
       document.getElementById('enterSantaChaletBtn').style.display = (isSanta && allDone) ? 'inline-flex' : 'none';
     }
 
@@ -3209,7 +3095,11 @@
     }
 
     function openModal(id) { document.getElementById(id).classList.add('active'); }
-    function closeModal(id) { const el = document.getElementById(id); el.classList.remove('active'); if (id === 'wheelModal') { clearPhotoTimers(); gameState.photoInProgress = false; document.getElementById('photoBoothModal').classList.remove('active'); } }
+    function closeModal(id) {
+      const el = document.getElementById(id); el.classList.remove('active');
+      if (id === 'wheelModal') { clearPhotoTimers(); gameState.photoInProgress = false; document.getElementById('photoBoothModal').classList.remove('active'); }
+      if (id === 'missionModal' && gameState.currentScene === 'bibliotheque_roue_noel') { renderScene(); }
+    }
     function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
 
     function updateTeamDisplay() {
@@ -3220,7 +3110,7 @@
     }
 
     function resetGame() {
-      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearPhotoTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer();
+      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearPhotoTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer(); clearSantaAteliersTimer(); clearLibraryTransitionTimer();
       resetGlobalCountdown(); activeVideoKey = null; activeVideoSrc = null;
       Object.assign(gameState, {
         currentScene: 'bureau', aubergeCompleted: false, grandePlaceLocked: false, returnToPlace6Ready: false,
@@ -3230,7 +3120,8 @@
         photoChallengeFinished: false, reindeerPhotoFinished: false, photoInProgress: false, photoTakenForCurrent: false,
         xavierRetakeRequired: false, xavierRetakeDone: false, lastPhotoPreview: null,
         santaDoneGroupIds: [], santaShots: {}, santaCurrentSlice: null, santaFinished: false, santaChaletEntered: false,
-        santaInteriorElfFaded: false, santaFinalChoice: null, santaFinalPhotoTaken: false, reindeerArrivalBtnVisible: false,
+        santaInteriorElfFaded: false, santaFinalChoice: null, santaFinalPhotoTaken: false, santaAteliersReady: false,
+        libraryTransitionReady: false, hoveredLibraryLoupeId: null, libraryOpenedIds: [], reindeerArrivalBtnVisible: false,
         postHyperloopUnlocked: false, workshopEntered: false, doorLoupeHovered: false, axeTrainingCompleted: false, magicHorseshoesUnlocked: false,
         exitedCave: false, reachedSantaChalet: false, reindeerDeliveredToSanta: false, revealedMagicWordsCount: 0, lastAppearedWordIndex: -1,
         queenChallengeFinished: false, queenCardDrawn: false, grotteFeedbackMessage: "", grotteWordsVisible: false, grotteSecretWordArmed: false,
