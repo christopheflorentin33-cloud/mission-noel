@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 72</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 73</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -684,6 +684,7 @@
     .loupe-avion { left: 55.5%; top: 81%; }
     .loupe-panneau { left: 74%; top: 68%; }
     .loupe-roue-marche { left: 48%; top: 56%; }
+    .loupe-barque-carte { left: 29%; top: 67%; }
 
     @keyframes pulseLoupe {
       0% { box-shadow: 0 0 0 0 rgba(247, 211, 124, 0.78); }
@@ -733,6 +734,12 @@
       border-radius: 8px;
       transition: opacity 0.45s ease;
       opacity: 1;
+    }
+
+    .scene-subnote {
+      margin-top: 8px;
+      font-size: 1rem;
+      color: #fde68a;
     }
 
     .scene-red-warning {
@@ -1520,7 +1527,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 72</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 73</div>
       </div>
 
       <div class="side-panel-section">
@@ -2431,7 +2438,20 @@
           { label: "🌉 Revenir sur le pont", action: () => goToScene('pont') }
         ]
       },
-      marche_noel_chalets: { type: 'image', src: 'images/09_marche_noel_chalets.jpg', alt: 'Chalets', mapZoneId: 'marche_noel', text: "Visitez les 4 chalets.", getButtons: () => buildChaletNavButtons() },
+      marche_noel_chalets: {
+        type: 'image',
+        src: 'images/09_marche_noel_chalets.jpg',
+        alt: 'Chalets',
+        mapZoneId: 'marche_noel',
+        chaletSceneLoupes: [
+          { left: '14%', top: '46%', title: 'Loupe — Le chalet des lutins', targetScene: 'chalet_lutins' },
+          { left: '34%', top: '43%', title: 'Loupe — Le chalet des marionnettes', targetScene: 'chalet_marionnettes' },
+          { left: '54%', top: '46%', title: 'Loupe — Le chalet des jouets', targetScene: 'chalet_jouets' },
+          { left: '78%', top: '48%', title: 'Loupe — Le chalet qui était fermé', targetScene: 'chalet_ferme' }
+        ],
+        text: "Visitez les 4 chalets.",
+        getButtons: () => buildChaletNavButtons()
+      },
       chalet_lutins: { type: 'image', src: 'images/chalet_lutins.jpg', alt: 'Chalet lutins', mapZoneId: 'marche_noel', text: "Le chalet des lutins.", getButtons: () => buildChaletNavButtons() },
       chalet_marionnettes: { type: 'image', src: 'images/chalet_marionnettes.jpg', alt: 'Chalet marionnettes', mapZoneId: 'marche_noel', text: "Le chalet des marionnettes.", getButtons: () => buildChaletNavButtons() },
       chalet_jouets: { type: 'image', src: 'images/image_chalet_1.jpg', alt: 'Chalet jouets', mapZoneId: 'marche_noel', chaletDynamicType: 'bag', text: "Récupérez les 4 objets du sac.", getButtons: () => buildChaletNavButtons() },
@@ -2455,28 +2475,68 @@
           if (gameState.marcheCompleted) {
             return [
               { label: "💶 Donner l'argent au lutin", action: () => { removeInventoryItem('money'); gameState.pontCompleted = true; goToScene('embarcadere_barque1'); } },
-              { label: "💪 Forcer le passage", danger: true, action: () => goToScene('pont_forcer_passage') }
+              { label: "💪 Forcer le passage", danger: true, action: () => goToScene('pont_forcer_6') }
             ];
           }
-          const btns = [{ label: "↩️ Rebrousser chemin", action: () => goToScene('grande_place') }];
+          const forceScene = gameState.aubergeCompleted ? 'pont_forcer_6' : 'pont_forcer_3';
+          const btns = [];
           if (gameState.aubergeCompleted) btns.push({ label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') });
-          btns.push({ label: "💪 Forcer le passage", danger: true, action: () => goToScene('pont_forcer_passage') });
+          btns.push({ label: "💪 Forcer le passage", danger: true, action: () => goToScene(forceScene) });
           return btns;
         }
       },
-      pont_forcer_passage: {
-        type: 'video',
-        src: 'videos/pont.mp4',
+      pont_forcer_3: {
+        type: 'video_fade_out',
+        src: 'videos/pontpeur3.mp4',
+        fadeTargetImg: 'images/06_pont_rencontre_menacee.jpg',
         loopVideo: false,
         mapZoneId: 'vieux_pont',
-        text: "Vous tentez de forcer le passage du pont !",
-        onVideoEnded: () => { gameState.pontVideoPlayCount += 1; renderActionsGrid(scenes.pont_forcer_passage); },
-        getButtons: () => [
-          { label: "🚣 Continuer vers l'embarcadère", action: () => { gameState.pontCompleted = true; goToScene('embarcadere_barque1'); } },
-          { label: "↩️ Revenir au pont", action: () => goToScene('pont') }
-        ]
+        onVideoEnded: (videoEl) => {
+          gameState.pontVideoPlayCount += 1;
+          if (gameState.pontVideoPlayCount < 2 && videoEl) {
+            videoEl.currentTime = 0;
+            videoEl.play().catch(() => {});
+            return;
+          }
+          gameState.pont3FadeStarted = true;
+          const fadeOverlay = document.getElementById('yetiDoorFadeOverlay');
+          if (fadeOverlay) requestAnimationFrame(() => fadeOverlay.classList.add('visible'));
+          pont3FadeTimerId = setTimeout(() => {
+            pont3FadeTimerId = null;
+            if (gameState.currentScene === 'pont_forcer_3') goToScene('pont');
+          }, 1200);
+        },
+        text: "Tentative de forcer le passage à 3 personnages : la situation tourne court sur le pont !",
+        getButtons: () => [{ label: "↩️ Rebrousser chemin", action: () => goToScene('grande_place') }]
       },
-      embarcadere_barque1: { type: 'image', getSrc: () => (gameState.oarsTaken ? 'images/barque2.jpg' : 'images/barque1.jpg'), alt: 'Embarcadère Gelé', mapZoneId: 'embarcadere_gele', getText: () => (gameState.oarsTaken ? "Rames et couvertures prêtes !" : "Barques gelées sans rames."), getButtons: () => (gameState.oarsTaken ? [{ label: "🚣 Monter dans les barques", action: () => { removeInventoryItem('blanket'); gameState.blanketPlaced = true; gameState.embarcadereCompleted = true; goToScene('depart_en_barque'); } }] : [{ label: "🪓 Aller au Chalet des Bûcherons", action: () => goToScene('chalet_bucherons') }, { label: "🗺️ Ouvrir la carte interactive", action: () => openMapModal() }]) },
+      pont_forcer_6: {
+        type: 'video',
+        src: 'videos/pontpeur6.mp4',
+        loopVideo: false,
+        mapZoneId: 'vieux_pont',
+        onVideoEnded: (videoEl) => {
+          gameState.pontVideoPlayCount += 1;
+          if (gameState.pontVideoPlayCount < 2 && videoEl) {
+            videoEl.currentTime = 0;
+            videoEl.play().catch(() => {});
+          }
+        },
+        text: "Tentative de forcer le passage à 6 personnages : le passage reste bloqué sur le pont !",
+        getButtons: () => {
+          const list = [{ label: "↩️ Rebrousser chemin", action: () => { gameState.returnToPlace6Ready = true; goToScene('grande_place'); } }];
+          if (!gameState.marcheCompleted) list.push({ label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') });
+          return list;
+        }
+      },
+      embarcadere_barque1: {
+        type: 'image',
+        getSrc: () => (gameState.oarsTaken ? 'images/barque2.jpg' : 'images/barque1.jpg'),
+        alt: 'Embarcadère Gelé',
+        mapZoneId: 'embarcadere_gele',
+        getHasBarqueCarteLoupe: () => !gameState.oarsTaken,
+        getText: () => (gameState.oarsTaken ? "Rames et couvertures prêtes !" : "Barques gelées sans rames."),
+        getButtons: () => (gameState.oarsTaken ? [{ label: "🚣 Monter dans les barques", action: () => { removeInventoryItem('blanket'); gameState.blanketPlaced = true; gameState.embarcadereCompleted = true; goToScene('depart_en_barque'); } }] : [{ label: "🪓 Aller au Chalet des Bûcherons", action: () => goToScene('chalet_bucherons') }, { label: "🗺️ Ouvrir la carte interactive", action: () => openMapModal() }])
+      },
       depart_en_barque: { type: 'image', src: 'images/depart_en_barque.jpg', alt: 'Départ en barque', mapZoneId: 'embarcadere_gele', text: "Départ au fil de l'eau.", getButtons: () => [{ label: "🛝 Continuer", action: () => goToScene('toboggan_magique') }] },
       toboggan_magique: { type: 'image', src: 'images/entreetunel.jpeg', alt: 'Tunnel magique', mapZoneId: 'embarcadere_gele', text: "Tunnel magique.", getButtons: () => [{ label: "✨ Continuer", action: () => goToScene('tableau_ski') }] },
       tableau_ski: { type: 'image', src: 'images/skidenoel.jpg', alt: 'Tableau Ski', mapZoneId: 'embarcadere_gele', text: "Tableau Ski de Noël.", getButtons: () => [{ label: "⛵ Continuer", action: () => goToScene('tableau_lune') }] },
@@ -2647,6 +2707,7 @@
       if (sceneKey === 'hache_defi_valide') gameState.axeTrainingCompleted = true;
       if (sceneKey === 'sortie_grotte') { gameState.exitedCave = true; removeInventoryItem('magic_words_set'); removeInventoryItem('right_cave_path'); }
       if (sceneKey === 'chalet_pere_noel' || sceneKey === 'chalet_pere_noel_lutin' || sceneKey === 'chalet_pere_noel_interieur' || sceneKey === 'chalet_pere_noel_ateliers' || sceneKey === 'bibliotheque_roue_noel') { gameState.reachedSantaChalet = true; gameState.reindeerDeliveredToSanta = true; }
+      if (sceneKey === 'pont_forcer_3' || sceneKey === 'pont_forcer_6') { gameState.pontVideoPlayCount = 0; gameState.pont3FadeStarted = false; }
       if (sceneKey === 'chalet_pere_noel_interieur') {
         gameState.santaChaletEntered = true; gameState.santaInteriorElfFaded = false; gameState.santaFinalChoice = null; gameState.santaFinalPhotoTaken = false;
         santaElfFadeTimerId = setTimeout(() => {
@@ -2770,7 +2831,7 @@
           const video = document.createElement('video'); const thisKey = gameState.currentScene; activeVideoKey = thisKey; activeVideoSrc = scene.src;
           video.src = scene.src; video.loop = false; video.playsInline = true; video.preload = 'auto';
           const fadeOverlay = isFadeOut ? document.createElement('img') : null;
-          if (fadeOverlay) { fadeOverlay.id = 'yetiDoorFadeOverlay'; fadeOverlay.className = 'fade-top' + ((thisKey === 'train_video' ? gameState.trainVideoEnded : gameState.yetiDoorFadeStarted) ? ' visible' : ''); fadeOverlay.src = scene.fadeTargetImg; attachPlaceholderFallback(fadeOverlay, scene.fadeTargetImg); }
+          if (fadeOverlay) { fadeOverlay.id = 'yetiDoorFadeOverlay'; fadeOverlay.className = 'fade-top' + ((thisKey === 'train_video' ? gameState.trainVideoEnded : (thisKey === 'pont_forcer_3' ? gameState.pont3FadeStarted : gameState.yetiDoorFadeStarted)) ? ' visible' : ''); fadeOverlay.src = scene.fadeTargetImg; attachPlaceholderFallback(fadeOverlay, scene.fadeTargetImg); }
           if (typeof scene.onVideoEnded === 'function') video.addEventListener('ended', () => { if (gameState.currentScene === thisKey) scene.onVideoEnded(video); });
           video.addEventListener('error', () => { if (gameState.currentScene !== thisKey) return; const ph = document.createElement('img'); ph.src = makePlaceholderDataUrl(scene.src); mediaWrapper.innerHTML = ''; mediaWrapper.appendChild(ph); });
           if (cf) { cf.appendChild(video); cf.appendChild(fadeOverlay); mediaWrapper.appendChild(cf); } else mediaWrapper.appendChild(video);
@@ -2793,13 +2854,10 @@
         if (scene.hasMissionLoupe) { const b = document.createElement('button'); b.className = 'hotspot-loupe loupe-avion'; b.innerHTML = '🔍'; b.onclick = () => openVisualModal('images/missionnoel.jpg', '📁 ORDRE DE MISSION', '', true); mediaWrapper.appendChild(b); }
         if (scene.hasPanneauLoupe) { const b = document.createElement('button'); b.className = 'hotspot-loupe loupe-panneau'; b.innerHTML = '🔍'; b.onclick = () => openMapModal(); mediaWrapper.appendChild(b); }
         if (scene.hasMarcheLoupe) { const b = document.createElement('button'); b.className = 'hotspot-loupe loupe-roue-marche'; b.innerHTML = '🔍'; b.onclick = () => goToScene('marche_noel_roue'); mediaWrapper.appendChild(b); }
+        const showBarqueLoupe = typeof scene.getHasBarqueCarteLoupe === 'function' ? scene.getHasBarqueCarteLoupe() : Boolean(scene.hasBarqueCarteLoupe);
+        if (showBarqueLoupe) { const b = document.createElement('button'); b.className = 'hotspot-loupe loupe-barque-carte'; b.innerHTML = '🔍'; b.onclick = () => openMapModal(); mediaWrapper.appendChild(b); }
         if (scene.hasMapZoom) {
-          const zBtn = document.createElement('button');
-          zBtn.type = 'button';
-          zBtn.className = 'hotspot-map-zoom';
-          zBtn.innerHTML = '🔍 Carte interactive';
-          zBtn.onclick = () => openMapModal();
-          mediaWrapper.appendChild(zBtn);
+          const zBtn = document.createElement('button'); zBtn.type = 'button'; zBtn.className = 'hotspot-map-zoom'; zBtn.innerHTML = '🔍 Carte interactive'; zBtn.onclick = () => openMapModal(); mediaWrapper.appendChild(zBtn);
         }
         if (Array.isArray(scene.hoverLoupes)) {
           scene.hoverLoupes.forEach((cfg) => {
@@ -2810,6 +2868,9 @@
         }
         if (Array.isArray(scene.clueLoupes)) {
           scene.clueLoupes.forEach((cfg) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hotspot-loupe'; b.style.left = cfg.left; b.style.top = cfg.top; b.innerHTML = '🔍'; b.onclick = () => openVisualModal(cfg.img, cfg.title, cfg.desc); mediaWrapper.appendChild(b); });
+        }
+        if (Array.isArray(scene.chaletSceneLoupes)) {
+          scene.chaletSceneLoupes.forEach((cfg) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hotspot-loupe'; b.style.left = cfg.left; b.style.top = cfg.top; b.title = cfg.title; b.innerHTML = '🔍'; b.onclick = () => goToScene(cfg.targetScene); mediaWrapper.appendChild(b); });
         }
       }
 
