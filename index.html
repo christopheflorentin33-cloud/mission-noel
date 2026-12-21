@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 65</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 66</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -645,24 +645,6 @@
       font-weight: 800;
       font-size: 13px;
       margin-bottom: 6px;
-    }
-
-    .btn-entrer {
-      display: inline-block;
-      padding: 6px 12px;
-      background: #b91c1c;
-      color: #fff;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 700;
-      border-radius: 6px;
-      border: none;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-
-    .btn-entrer:hover {
-      background: #dc2626;
     }
 
     .loupe-avion { left: 55.5%; top: 81%; }
@@ -1476,7 +1458,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 65</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 66</div>
       </div>
 
       <div class="side-panel-section">
@@ -1963,8 +1945,10 @@
       photoTakenForCurrent: false,
       xavierRetakeRequired: false,
       xavierRetakeDone: false,
+      lastPhotoPreview: null,
       postHyperloopUnlocked: false,
       workshopEntered: false,
+      axeTrainingCompleted: false,
       magicHorseshoesUnlocked: false,
       exitedCave: false,
       reachedSantaChalet: false,
@@ -2370,6 +2354,7 @@
       gameState.batteryInstalled = true;
       gameState.postHyperloopUnlocked = true;
       gameState.workshopEntered = false;
+      gameState.axeTrainingCompleted = false;
       gameState.magicHorseshoesUnlocked = false;
       gameState.teamSize = 10;
       updateTeamDisplay();
@@ -3276,19 +3261,44 @@
         src: 'images/intforgerons.jpeg',
         alt: 'Intérieur de l’atelier des forgerons',
         mapZoneId: 'atelier_forgeron',
-        doorTrainingLoupe: { left: '74%', top: '48%', hoverOnly: true, title: 'Entraînement lancer de hache', ctaLabel: "Entrer dans la salle d'entraînement", targetScene: 'salle_entrainement_haches' },
+        doorTrainingLoupe: {
+          left: '74%',
+          top: '48%',
+          hoverOnly: true,
+          title: 'Porte vers la salle d’entraînement aux haches (bouton en bas)'
+        },
         hoverLoupes: [
           { left: '20%', top: '42%', title: '🔥 Forge & enclumes des forgerons', text: "Les forgerons chauffent le métal à blanc pour façonner des pièces robustes destinées au village." },
-          { left: '76%', top: '46%', title: '✨ Sabots magiques des rennes', text: "Ces sabots magiques brillent dans l'armoire vitrée : il faudrait demander aux forgerons comment ouvrir cette armoire." },
+          { left: '76%', top: '46%', title: '✨ Sabots magiques des rennes', text: "Ces sabots magiques brillent dans l'armoire vitrée : ils sont essentiels pour faire voler les rennes en toute sécurité." },
           { left: '39%', top: '48%', title: '🛷 Traîneaux de Noël', text: "Les patins et structures des traîneaux sont en cours d'ajustement pour résister aux pistes gelées." },
           { left: '56%', top: '74%', title: '🚄 Rails de l’Hyperloop', text: "Les forgerons préparent consciencieusement les rails qui permettent de faire circuler le train Hyperloop en sécurité, avec un alignement millimétré et des attaches renforcées." },
           { left: '86%', top: '85%', title: '🕰️ Horloges & engrenages de précision', text: "Dans la caisse en bas à droite, des horloges et rouages d'horlogerie sont révisés pour synchroniser les mécanismes du village." }
         ],
-        text: "Bravo, vous avez réussi le défi du lutin photographe. Survolez les loupes (forge, sabots magiques, traîneaux, rails Hyperloop, horloges) et la loupe sur la porte du fond pour entrer dans l'espace d'entraînement des haches.",
-        getButtons: () => [
-          { label: "🦌 Aller à la clairière des rennes", action: () => goToScene('clairiere_rennes') },
-          { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }
-        ]
+        getText: () => {
+          if (gameState.axeTrainingCompleted) {
+            return "Entraînement aux haches validé ! Les sabots magiques des forgerons concentrent une énergie féerique qui se fixe sur les sabots des rennes : ils sont indispensables pour stabiliser l'envol, résister au givre d'altitude et mener les rennes jusqu'au Chalet du Père Noël.";
+          }
+          return "Bravo, vous avez réussi le défi du lutin photographe. Une porte au fond mène à la salle d'entraînement aux haches : utilisez le bouton en bas pour y entrer, ou survolez les loupes de l'atelier.";
+        },
+        getButtons: () => {
+          const btns = [];
+          if (!gameState.axeTrainingCompleted) {
+            btns.push({
+              label: "🪓 Entrer dans la salle d'entraînement aux haches",
+              action: () => goToScene('salle_entrainement_haches')
+            });
+          } else {
+            btns.push({
+              label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques",
+              action: () => goToScene('fers_magiques_forgerons')
+            });
+          }
+          btns.push(
+            { label: "🦌 Aller à la clairière des rennes", action: () => goToScene('clairiere_rennes') },
+            { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }
+          );
+          return btns;
+        }
       },
 
       salle_entrainement_haches: {
@@ -3331,8 +3341,23 @@
         src: 'images/hache1.jpeg',
         alt: 'Défi du lancer de hache validé',
         mapZoneId: 'atelier_forgeron',
-        text: "Défi validé ! Rapprochons-nous des forgerons pour voir ce qu’ils peuvent faire pour nous.",
-        getButtons: () => [{ label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques", action: () => goToScene('fers_magiques_forgerons') }]
+        text: "Défi validé ! Retournons dans l'atelier des forgerons pour découvrir l'importance des sabots magiques ou rejoindre l'armoire.",
+        getButtons: () => [
+          {
+            label: "⚒️ Revenir dans l'atelier des forgerons",
+            action: () => {
+              gameState.axeTrainingCompleted = true;
+              goToScene('atelier_forgerons_interieur');
+            }
+          },
+          {
+            label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques",
+            action: () => {
+              gameState.axeTrainingCompleted = true;
+              goToScene('fers_magiques_forgerons');
+            }
+          }
+        ]
       },
 
       fers_magiques_forgerons: {
@@ -3512,8 +3537,7 @@
               <div class="wheel-digit-drum">${digit}</div>
               <button type="button" class="wheel-step-btn" onclick="rotatePadlockDigit(${idx}, -1)">▼</button>
             </div>
-          `)
-          .join('');
+          `).join('');
         const errorHtml = gameState.padlockErrorVisible
           ? `<div class="padlock-error-msg">❌ Ce code n'est pas bon, essayez-en un autre.</div>`
           : '';
@@ -3595,6 +3619,7 @@
       gameState.currentScene = sceneKey;
 
       if (sceneKey === 'atelier_forgerons_interieur') gameState.workshopEntered = true;
+      if (sceneKey === 'hache_defi_valide') gameState.axeTrainingCompleted = true;
       if (sceneKey === 'sortie_grotte') {
         gameState.exitedCave = true;
         removeInventoryItem('magic_words_set');
@@ -3942,9 +3967,8 @@
           doorLoupe.className = 'hotspot-loupe loupe-hover-only';
           doorLoupe.style.left = scene.doorTrainingLoupe.left;
           doorLoupe.style.top = scene.doorTrainingLoupe.top;
-          doorLoupe.innerHTML = `<span>🔍</span><div class="loupe-tooltip"><span class="tooltip-title">${scene.doorTrainingLoupe.title}</span><button type="button" class="btn-entrer">${scene.doorTrainingLoupe.ctaLabel}</button></div>`;
-          const enterBtn = doorLoupe.querySelector('.btn-entrer');
-          if (enterBtn) enterBtn.addEventListener('click', (e) => { e.stopPropagation(); goToScene(scene.doorTrainingLoupe.targetScene); });
+          doorLoupe.title = scene.doorTrainingLoupe.title;
+          doorLoupe.innerHTML = `<span>🔍</span><div class="loupe-tooltip"><span class="tooltip-title">${scene.doorTrainingLoupe.title}</span></div>`;
           mediaWrapper.appendChild(doorLoupe);
         }
         if (scene.chestLoupe && !gameState.chestOpened) {
@@ -3969,18 +3993,21 @@
         }
         if (scene.hasPanneauLoupe) {
           const btn = document.createElement('button');
-          btn.className = 'hotspot-loupe loupe-panneau'; btn.innerHTML = '🔍'; btn.onclick = () => openMapModal();
+          btn.className = 'hotspot-loupe loupe-panneau'; btn.innerHTML = '🔍';
+          btn.onclick = () => openMapModal();
           mediaWrapper.appendChild(btn);
         }
         if (scene.hasMarcheLoupe) {
           const btn = document.createElement('button');
-          btn.className = 'hotspot-loupe loupe-roue-marche'; btn.innerHTML = '🔍'; btn.onclick = () => goToScene('marche_noel_roue');
+          btn.className = 'hotspot-loupe loupe-roue-marche'; btn.innerHTML = '🔍';
+          btn.onclick = () => goToScene('marche_noel_roue');
           mediaWrapper.appendChild(btn);
         }
         const showBarqueLoupe = typeof scene.getHasBarqueCarteLoupe === 'function' ? scene.getHasBarqueCarteLoupe() : Boolean(scene.hasBarqueCarteLoupe);
         if (showBarqueLoupe) {
           const btn = document.createElement('button');
-          btn.className = 'hotspot-loupe loupe-barque-carte'; btn.innerHTML = '🔍'; btn.onclick = () => openMapModal();
+          btn.className = 'hotspot-loupe loupe-barque-carte'; btn.innerHTML = '🔍';
+          btn.onclick = () => openMapModal();
           mediaWrapper.appendChild(btn);
         }
         const activeHoverLoupes = typeof scene.getHoverLoupes === 'function' ? scene.getHoverLoupes() : scene.hoverLoupes;
@@ -4120,14 +4147,43 @@
       });
     }
 
-    function resetPhotoLensUI() {
+    function renderPhotoThumbnailSlot(previewData) {
+      const counterEl = document.getElementById('photoCounter');
+      const doneCount = getActiveDoneIds().length;
+      const targetCount = getPhotoTargetCount();
+      if (counterEl) counterEl.textContent = `${doneCount} / ${targetCount}`;
+
+      const contentEl = document.getElementById('photoLensContent');
+      if (!contentEl) return;
+
+      if (previewData && previewData.src) {
+        contentEl.className = '';
+        contentEl.style.width = '100%';
+        contentEl.style.height = '100%';
+        contentEl.innerHTML = `<img src="" alt="" />`;
+        const thumbImg = contentEl.querySelector('img');
+        attachPlaceholderFallback(thumbImg, previewData.src, previewData.fallbackSrc || '');
+        thumbImg.src = previewData.src;
+        thumbImg.alt = previewData.alt || 'Dernier cliché validé';
+      } else {
+        contentEl.className = 'photo-lens-countdown';
+        contentEl.style.fontSize = '1.05rem';
+        contentEl.style.color = '#94a3b8';
+        contentEl.innerHTML = 'En attente de la prise de vue…';
+      }
+    }
+
+    function resetPhotoLensUI(preserveExistingPreview = false) {
       clearPhotoTimers();
       gameState.photoInProgress = false; gameState.photoTakenForCurrent = false; gameState.xavierRetakeRequired = false;
-      const doneCount = getActiveDoneIds().length, targetCount = getPhotoTargetCount();
-      const counterEl = document.getElementById('photoCounter'); if (counterEl) counterEl.textContent = `${doneCount} / ${targetCount}`;
-      const contentEl = document.getElementById('photoLensContent');
-      if (contentEl) { contentEl.className = 'photo-lens-countdown'; contentEl.style.fontSize = '1.05rem'; contentEl.style.color = '#94a3b8'; contentEl.innerHTML = 'En attente de la prise de vue…'; }
-      const capEl = document.getElementById('photoStatusCaption'); if (capEl) capEl.textContent = 'Cliquez sur « Faire la photo » une fois le personnage tiré au sort.';
+      const previewToShow = preserveExistingPreview ? gameState.lastPhotoPreview : null;
+      renderPhotoThumbnailSlot(previewToShow);
+      const capEl = document.getElementById('photoStatusCaption');
+      if (capEl) {
+        capEl.textContent = previewToShow
+          ? `Dernier cliché conservé : ${previewToShow.playerName || 'joueur'}.`
+          : 'Cliquez sur « Faire la photo » une fois le personnage tiré au sort.';
+      }
     }
 
     function runPhotoCountdownSequence(pickedPlayer, isRetakeXavier) {
@@ -4214,6 +4270,13 @@
               if (pickedPlayer.id === 'xavier' && gameState.photoPhase === 'workshop') {
                 gameState.xavierRetakeDone = true;
                 gameState.xavierRetakeRequired = false;
+                gameState.lastPhotoPreview = {
+                  src: primaryImg,
+                  fallbackSrc: fallbackImg,
+                  alt: `Cliché de ${pickedPlayer.name}`,
+                  playerName: pickedPlayer.name
+                };
+                renderPhotoThumbnailSlot(gameState.lastPhotoPreview);
                 if (captionEl) captionEl.textContent = "Merci pour votre participation, vous pouvez désormais avoir accès à l’atelier des forgerons.";
               } else if (captionEl) {
                 captionEl.textContent = `Aperçu de la photo de ${pickedPlayer.name} — Cliquez sur Valider pour revenir à la roue.`;
@@ -4268,7 +4331,7 @@
         if (finishPhotoBtn) finishPhotoBtn.textContent = isReindeer ? '🦌 Faire voler les rennes' : '⚒️ Entrer dans l’atelier';
         document.getElementById('wheelPickedName').textContent = isFinished ? 'Séance photo terminée !' : 'En attente du tirage';
         document.getElementById('wheelSongPrompt').textContent = isFinished ? "Les 5 photos de cette étape sont validées !" : "Cliquez sur Lancer la roue pour désigner un joueur.";
-        resetPhotoLensUI();
+        resetPhotoLensUI(true);
       } else if (mode === 'queen') {
         layoutEl.classList.add('queen-mode');
         headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE — 10 JOUEURS & MOTS MAGIQUES';
@@ -4325,7 +4388,7 @@
       if (doneIds.length >= targetCount) return;
       const remaining = players.filter((p) => !doneIds.includes(p.id));
       if (remaining.length === 0) return;
-      if (gameState.wheelMode === 'photo') resetPhotoLensUI();
+      if (gameState.wheelMode === 'photo') resetPhotoLensUI(true);
       gameState.isSpinning = true; gameState.currentSpinPlayer = null; gameState.currentSong = null; gameState.queenCardDrawn = false; gameState.lastAppearedWordIndex = -1; gameState.songAttemptCount = 0; lastWheelTickSlice = -1;
       setPickedAvatarLetter(null); renderMagicWordsList(); updateWheelButtons();
 
@@ -4384,14 +4447,20 @@
       if (!gameState.currentSpinPlayer || gameState.isSpinning || gameState.photoInProgress) return;
       const pid = gameState.currentSpinPlayer.id;
       if (gameState.wheelMode === 'photo') {
-        const pickedName = gameState.currentSpinPlayer.name, lastImg = PHOTO_GRIMACE_IMAGES[pid] || gameState.currentSpinPlayer.img;
+        const pickedName = gameState.currentSpinPlayer.name;
+        const lastImg = PHOTO_GRIMACE_IMAGES[pid] || gameState.currentSpinPlayer.img;
+        const fallbackImg = PHOTO_GRIMACE_FALLBACKS[pid] || gameState.currentSpinPlayer.img;
         const doneList = getActiveDoneIds(), targetCount = getPhotoTargetCount();
         if (!doneList.includes(pid) && doneList.length < targetCount) doneList.push(pid);
         const isReindeer = gameState.photoPhase === 'reindeer', isNowFinished = doneList.length >= targetCount;
         if (isNowFinished) { if (isReindeer) gameState.reindeerPhotoFinished = true; else gameState.photoChallengeFinished = true; }
-        const counterEl = document.getElementById('photoCounter'); if (counterEl) counterEl.textContent = `${doneList.length} / ${targetCount}`;
-        const lensContent = document.getElementById('photoLensContent');
-        if (lensContent) { lensContent.className = ''; lensContent.style.width = '100%'; lensContent.style.height = '100%'; lensContent.innerHTML = `<img src="${lastImg}" alt="Dernier cliché de ${pickedName}" />`; }
+        gameState.lastPhotoPreview = {
+          src: lastImg,
+          fallbackSrc: fallbackImg,
+          alt: `Dernier cliché de ${pickedName}`,
+          playerName: pickedName
+        };
+        renderPhotoThumbnailSlot(gameState.lastPhotoPreview);
         const capEl = document.getElementById('photoStatusCaption');
         if (capEl) capEl.textContent = (pid === 'xavier' && !isReindeer) ? "Merci pour votre participation, vous pouvez désormais avoir accès à l’atelier des forgerons." : `Dernier cliché validé : ${pickedName}.`;
         gameState.currentSpinPlayer = null; gameState.photoTakenForCurrent = false; gameState.xavierRetakeRequired = false; setPickedAvatarLetter(null);
@@ -4519,8 +4588,8 @@
       gameState.marcheCompleted = false; gameState.pontCompleted = false; gameState.embarcadereCompleted = false; gameState.oarsLoupeClicked = false; gameState.oarsTaken = false; gameState.blanketPlaced = false;
       gameState.teamSize = 3; gameState.inventory = []; gameState.wheelMode = 'marche'; gameState.wheelDisplayMode = WHEEL_DISPLAY_MODE; gameState.photoPhase = 'workshop';
       gameState.wheelDoneIds = []; gameState.queenDoneIds = []; gameState.queenSlotResults = []; gameState.photoDoneIds = []; gameState.reindeerPhotoDoneIds = [];
-      gameState.photoChallengeFinished = false; gameState.reindeerPhotoFinished = false; gameState.photoInProgress = false; gameState.photoTakenForCurrent = false; gameState.xavierRetakeRequired = false; gameState.xavierRetakeDone = false;
-      gameState.postHyperloopUnlocked = false; gameState.workshopEntered = false; gameState.magicHorseshoesUnlocked = false; gameState.exitedCave = false; gameState.reachedSantaChalet = false; gameState.reindeerDeliveredToSanta = false;
+      gameState.photoChallengeFinished = false; gameState.reindeerPhotoFinished = false; gameState.photoInProgress = false; gameState.photoTakenForCurrent = false; gameState.xavierRetakeRequired = false; gameState.xavierRetakeDone = false; gameState.lastPhotoPreview = null;
+      gameState.postHyperloopUnlocked = false; gameState.workshopEntered = false; gameState.axeTrainingCompleted = false; gameState.magicHorseshoesUnlocked = false; gameState.exitedCave = false; gameState.reachedSantaChalet = false; gameState.reindeerDeliveredToSanta = false;
       gameState.revealedMagicWordsCount = 0; gameState.lastAppearedWordIndex = -1; gameState.queenChallengeFinished = false; gameState.queenCardDrawn = false;
       gameState.grotteFeedbackMessage = ""; gameState.grotteWordsVisible = true; gameState.grotteSecretWordArmed = false; gameState.yetiDoorClosingArmed = false; gameState.yetiDoorFadeStarted = false; gameState.pont3FadeStarted = false;
       gameState.visualRiddleMessage = ""; gameState.alphaLockIndices = [0, 0, 0, 0, 0]; gameState.alphaLockMessage = "Faites défiler l'alphabet sur chaque molette pour former le mot à 5 lettres.";
