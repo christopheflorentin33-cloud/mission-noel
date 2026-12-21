@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 68</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 70</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -650,7 +650,6 @@
     .loupe-avion { left: 55.5%; top: 81%; }
     .loupe-panneau { left: 74%; top: 68%; }
     .loupe-roue-marche { left: 48%; top: 56%; }
-    .loupe-barque-carte { left: 29%; top: 67%; }
 
     @keyframes pulseLoupe {
       0% { box-shadow: 0 0 0 0 rgba(247, 211, 124, 0.78); }
@@ -700,10 +699,6 @@
       border-radius: 8px;
       transition: opacity 0.45s ease;
       opacity: 1;
-    }
-
-    .scene-text.text-fading {
-      opacity: 0;
     }
 
     .scene-subnote {
@@ -1227,16 +1222,6 @@
       box-shadow: 0 0 14px rgba(245, 176, 65, 0.35);
     }
 
-    .magic-word-slot.just-appeared {
-      animation: magicWordReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes magicWordReveal {
-      0% { opacity: 0; transform: scale(0.78) translateY(8px); }
-      55% { opacity: 1; transform: scale(1.06) translateY(-2px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
     .photo-booth-panel {
       background: rgba(11, 25, 44, 0.92);
       border: 2px solid rgba(245, 176, 65, 0.55);
@@ -1514,7 +1499,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 68</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 70</div>
       </div>
 
       <div class="side-panel-section">
@@ -1599,7 +1584,7 @@
 
           <div class="actions-grid">
             <button class="action-btn" id="spinWheelBtn" onclick="spinChallengeWheel()">🎲 Lancer la roue</button>
-            <button class="action-btn" id="santaModelBtn" onclick="openSantaElfModelModal()" style="display:none;">😜 Modèle photographe des lutins</button>
+            <button class="action-btn" id="santaModelBtn" onclick="openSantaElfModelModal()" style="display:none;">📸 Modèles photographiques des lutins</button>
             <button class="action-btn" id="drawMimeCardBtn" onclick="drawMimeCardForCurrentPlayer()" style="display:none;" disabled>🃏 Tirer une carte mime</button>
             <button class="action-btn" id="takePhotoBtn" onclick="startPhotoCountdown()" style="display:none;" disabled>📷 Faire la photo</button>
             <button class="action-btn" id="anotherSongBtn" onclick="pickAnotherSongForCurrentPlayer()" disabled>🎵 Autre chanson (chance suivante)</button>
@@ -1833,8 +1818,6 @@
       "berger", "Hollywood boulevard", "polaire", "neige", "sherif"
     ];
 
-    const WHEEL_DISPLAY_MODE = 'initials';
-
     const PLAYER_AVATARS = {
       claudine: 'images/clodine_2.jpeg',
       lea: 'images/lea_2.jpeg',
@@ -1874,10 +1857,10 @@
       christopher: PLAYER_AVATARS.christopher
     };
 
-    /* Roue circulaire à 6 facettes numérotées (1 à 6) pour le Chalet du Père Noël */
+    /* Roue circulaire à 6 facettes numérotées (1 à 6) pour la Maison du Père Noël */
     const SANTA_WHEEL_SLICES = [
       { num: 1, label: 'Photo de groupe 1', thumbLabel: 'Visuel 1/3', groupId: 'g1', members: ['Claudine', 'Léa', 'Jessica'], color: '#b91c1c', shotSrc: 'images/pn_groupe_1.jpg' },
-      { num: 2, label: 'Photo de groupe 2', thumbLabel: 'Visuel 2/3', groupId: 'g2', members: ['Solène', 'Céline', 'Lison', 'Loéline'], color: '#15803d', shotSrc: 'images/pn_groupe_2.jpg' },
+      { num: 2, label: 'Photo de groupe 2', thumbLabel: 'Visuel 2/3', groupId: 'g2', members: ['Céline', 'Lison', 'Loéline'], color: '#15803d', shotSrc: 'images/pn_groupe_2.jpg' },
       { num: 3, label: 'Tour neutre (3)', thumbLabel: null, groupId: null, members: [], color: '#334155', shotSrc: null },
       { num: 4, label: 'Photo de groupe 3', thumbLabel: 'Visuel 3/3', groupId: 'g3', members: ['Loïc', 'Christopher', 'Xavier'], color: '#1d4ed8', shotSrc: 'images/pn_groupe_3.jpg' },
       { num: 5, label: 'Tour neutre (5)', thumbLabel: null, groupId: null, members: [], color: '#475569', shotSrc: null },
@@ -1885,7 +1868,24 @@
     ];
 
     const SANTA_PHOTO_GROUPS = SANTA_WHEEL_SLICES.filter((s) => Boolean(s.groupId));
-    const SANTA_ELF_MODEL_IMAGE = 'images/lutin_modele_photo_pn.jpg';
+    const SANTA_ELF_MODEL_IMAGE = 'images/IMG_Group.jpg';
+
+    const SANTA_FINAL_PHOTO_CONFIG = {
+      fadeDelayMs: 7000,
+      elfImg: 'images/lutin_photo_PN.jpg',
+      choices: {
+        trio: {
+          label: '📸 Oui, prenons la photo tous les trois (Clara, Lucas et Jessica)',
+          img: 'images/Jessica2.jpg',
+          caption: 'Dernier cliché souvenir : Clara, Lucas et Jessica !'
+        },
+        duo: {
+          label: '👯 Prendre uniquement la photo à deux (Jessica et Clara)',
+          img: 'images/Jessica3.jpg',
+          caption: 'Dernier cliché souvenir : Jessica et Clara !'
+        }
+      }
+    };
 
     const WORKSHOP_PHOTO_TARGET_COUNT = 5;
     const WORKSHOP_PHOTO_ORDER = ['loic', 'jessica', 'lea', 'clara', 'xavier'];
@@ -1971,7 +1971,6 @@
       inventory: [],
 
       wheelMode: 'marche',
-      wheelDisplayMode: WHEEL_DISPLAY_MODE,
       photoPhase: 'workshop',
       wheelDoneIds: [],
       queenDoneIds: [],
@@ -1991,7 +1990,11 @@
       santaCurrentSlice: null,
       santaFinished: false,
       santaChaletEntered: false,
-      reindeerFallbackBtnVisible: false,
+      santaInteriorElfFaded: false,
+      santaFinalChoice: null,
+      santaFinalPhotoTaken: false,
+      santaFinalSkipped: false,
+      reindeerArrivalBtnVisible: false,
 
       postHyperloopUnlocked: false,
       workshopEntered: false,
@@ -2057,7 +2060,8 @@
     let openTrapFadeTimerId = null;
     let openTrapFadeFinishTimerId = null;
     let openTrapButtonTimerId = null;
-    let reindeerFallbackTimerId = null;
+    let reindeerArrivalTimerId = null;
+    let santaElfFadeTimerId = null;
     let axePrepTimerId = null;
     let axeCountdownIntervalId = null;
     let axeLaunchTimerId = null;
@@ -2070,10 +2074,17 @@
     let activeVideoKey = null;
     let activeVideoSrc = null;
 
-    function clearReindeerFallbackTimer() {
-      if (reindeerFallbackTimerId !== null) {
-        clearTimeout(reindeerFallbackTimerId);
-        reindeerFallbackTimerId = null;
+    function clearReindeerArrivalTimer() {
+      if (reindeerArrivalTimerId !== null) {
+        clearTimeout(reindeerArrivalTimerId);
+        reindeerArrivalTimerId = null;
+      }
+    }
+
+    function clearSantaElfFadeTimer() {
+      if (santaElfFadeTimerId !== null) {
+        clearTimeout(santaElfFadeTimerId);
+        santaElfFadeTimerId = null;
       }
     }
 
@@ -2264,6 +2275,67 @@
       gameState.teamSize = 10; updateTeamDisplay(); renderQuestsPanel(); goToScene('sortie_hyperloop');
     }
 
+    function startSantaFinalPhotoChoice(choiceKey) {
+      const cfg = SANTA_FINAL_PHOTO_CONFIG.choices[choiceKey];
+      if (!cfg) return;
+      gameState.santaFinalChoice = choiceKey;
+      clearPhotoTimers();
+      gameState.photoInProgress = true;
+      renderActionsGrid(scenes.chalet_pere_noel_interieur);
+
+      const popupEl = document.getElementById('photoBoothModal');
+      const titleEl = document.getElementById('photoModalTitle');
+      const counterEl = document.getElementById('photoModalCounter');
+      const countNumEl = document.getElementById('fullscreenCountdownNum');
+      const devLabelEl = document.getElementById('fullscreenDevelopingLabel');
+      const photoImgEl = document.getElementById('fullscreenCapturedPhoto');
+      const captionEl = document.getElementById('fullscreenPhotoCaption');
+      const validateBtn = document.getElementById('validatePhotoPopupBtn');
+      const retakeBtn = document.getElementById('retakeXavierPhotoBtn');
+      const flashEl = document.getElementById('fullscreenPhotoFlash');
+
+      titleEl.textContent = '📷 DERNIER CLICHÉ — ALBUM DU LUTIN';
+      counterEl.textContent = 'Album complet';
+      validateBtn.disabled = true;
+      validateBtn.style.display = 'inline-flex';
+      validateBtn.textContent = '✅ Valider le cliché final';
+      retakeBtn.style.display = 'none';
+      photoImgEl.style.display = 'none';
+      photoImgEl.classList.remove('fade-out-photo');
+      devLabelEl.style.display = 'none';
+
+      let remaining = 5;
+      countNumEl.style.display = 'block';
+      countNumEl.textContent = String(remaining);
+      captionEl.textContent = choiceKey === 'trio'
+        ? 'Décompte : pose tous les trois avec Clara, Lucas et Jessica !'
+        : 'Décompte : pose à deux avec Jessica et Clara !';
+      popupEl.classList.add('active');
+
+      photoCountdownIntervalId = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          countNumEl.textContent = String(remaining);
+        } else {
+          clearInterval(photoCountdownIntervalId);
+          photoCountdownIntervalId = null;
+          countNumEl.style.display = 'none';
+          flashEl.classList.add('active');
+          photoFlashTimerId = setTimeout(() => flashEl.classList.remove('active'), 420);
+          devLabelEl.style.display = 'block';
+          photoRevealTimerId = setTimeout(() => {
+            devLabelEl.style.display = 'none';
+            attachPlaceholderFallback(photoImgEl, cfg.img, 'images/lutin_photo_PN.jpg');
+            photoImgEl.src = cfg.img;
+            photoImgEl.style.display = 'block';
+            captionEl.textContent = cfg.caption;
+            validateBtn.disabled = false;
+            gameState.photoInProgress = false;
+          }, 1800);
+        }
+      }, 1000);
+    }
+
     const scenes = {
       bureau: { type: 'image', src: 'images/01_bureau_mission.jpg', alt: 'Briefing Mission Noël', mapZoneId: null, text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Noël est encore en danger !", getButtons: () => [{ label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') }, { label: "⚡ [TEST] Raccourci sortie du train", shortcut: true, action: () => jumpToTrainExitShortcut() }] },
       avion: { type: 'image', src: 'images/02_avion_briefing.jpg', alt: 'Briefing dans l’avion', mapZoneId: null, hasMissionLoupe: true, text: "Claudine, Léa et Christopher étudient les cartes et consignes pendant le vol.", getButtons: () => [{ label: "🛷 Atterrir et monter sur les motoneiges !", action: () => goToScene('motoneiges') }] },
@@ -2371,9 +2443,38 @@
         }
       },
 
-      salle_entrainement_haches: { type: 'image', src: 'images/hache2.jpeg', alt: 'Salle d’entraînement', mapZoneId: 'atelier_forgeron', text: "Entraînement aux haches.", getButtons: () => [{ label: "🪓 Lancer la 1re série de haches", action: () => goToScene('lancer_hache_serie1') }] },
-      lancer_hache_serie1: { type: 'axe_series', prepImg: 'images/hache5.jpeg', prepFallbackImg: 'images/hache2.jpeg', resultImg: 'images/hache3.jpeg', prepText: "Préparez-vous : Loeline, Loïc, Xavier, Léa et Lison.", countdownText: "Prêts ?", launchText: "LANCEZ !", resultText: "Les 5 lancers ont touché la cible.", mapZoneId: 'atelier_forgeron', getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🪓 Série 2", action: () => goToScene('lancer_hache_serie2') }] : []) },
-      lancer_hache_serie2: { type: 'axe_series', prepImg: 'images/hache6.jpeg', prepFallbackImg: 'images/hache2.jpeg', resultImg: 'images/hache4.jpeg', prepText: "Préparez-vous : Christopher, Lison, Clara, Claudine et Jessica.", countdownText: "Prêts ?", launchText: "LANCEZ !", resultText: "Les 5 lancers ont touché la cible.", mapZoneId: 'atelier_forgeron', getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🏆 Valider l'entraînement", action: () => goToScene('hache_defi_valide') }] : []) },
+      salle_entrainement_haches: {
+        type: 'image',
+        src: 'images/hache2.jpeg',
+        alt: 'Salle d’entraînement',
+        mapZoneId: 'atelier_forgeron',
+        text: "Entraînement aux haches : Loeline, Loïc, Xavier, Léa, Lison et Christopher se préparent pour la première série.",
+        getButtons: () => [{ label: "🪓 Lancer la 1re série de haches", action: () => goToScene('lancer_hache_serie1') }]
+      },
+      lancer_hache_serie1: {
+        type: 'axe_series',
+        prepImg: 'images/hache5.jpeg',
+        prepFallbackImg: 'images/hache2.jpeg',
+        resultImg: 'images/hache3.jpeg',
+        prepText: "Préparez-vous à lancer vos haches : Loeline, Loïc, Xavier, Léa, Lison et Christopher.",
+        countdownText: "Prêts à lancer vos haches ?",
+        launchText: "LANCEZ !",
+        resultText: "Les cinq lancers ont touché la cible, dont Loéline qui est la plus proche.",
+        mapZoneId: 'atelier_forgeron',
+        getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🪓 Série 2", action: () => goToScene('lancer_hache_serie2') }] : [])
+      },
+      lancer_hache_serie2: {
+        type: 'axe_series',
+        prepImg: 'images/hache6.jpeg',
+        prepFallbackImg: 'images/hache2.jpeg',
+        resultImg: 'images/hache4.jpeg',
+        prepText: "Préparez-vous à lancer vos haches : Christopher, Lison, Clara, Claudine et Jessica.",
+        countdownText: "Prêts à lancer vos haches ?",
+        launchText: "LANCEZ !",
+        resultText: "Les cinq lancers ont bien touché la cible, notamment Claudine qui s'est rapprochée le plus du centre.",
+        mapZoneId: 'atelier_forgeron',
+        getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🏆 Valider l'entraînement", action: () => goToScene('hache_defi_valide') }] : [])
+      },
       hache_defi_valide: { type: 'image', src: 'images/hache1.jpeg', alt: 'Défi validé', mapZoneId: 'atelier_forgeron', text: "Défi validé ! Rejoignons les forgerons devant l'armoire à sabots magiques.", getButtons: () => [{ label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques", action: () => { gameState.axeTrainingCompleted = true; goToScene('fers_magiques_forgerons'); } }] },
       fers_magiques_forgerons: { type: 'image', src: 'images/fersmagique.jpeg', alt: 'Sabots magiques', mapZoneId: 'atelier_forgeron', text: "Les forgerons vous laissent accès aux sabots magiques.", getButtons: () => [{ label: "🦌 Aller à la clairière des rennes", action: () => { gameState.magicHorseshoesUnlocked = true; goToScene('clairiere_rennes'); } }] },
 
@@ -2391,19 +2492,22 @@
       },
 
       video_rennes_pere_noel: {
-        type: 'video',
-        src: 'videos/rennes.mp4',
-        loopVideo: false,
+        type: 'image',
+        src: 'images/envolrennes.jpeg',
+        fallbackSrc: 'images/rennefer.jpeg',
+        alt: 'Envol des rennes vers le Chalet du Père Noël',
         mapZoneId: 'clairiere_rennes',
-        text: "Les 10 aventuriers survolent le village du Père Noël dans un décor féerique, illuminé de guirlandes et de flocons scintillants.",
-        onVideoEnded: () => goToScene('chalet_pere_noel'),
-        getButtons: () => []
+        text: "Les 10 aventuriers s'élancent dans les airs avec les rennes et survolent le village du Père Noël dans un décor féerique, illuminé de guirlandes et de flocons scintillants.",
+        getButtons: () => (gameState.reindeerArrivalBtnVisible
+          ? [{ label: "🎅 Arrivée au chalet du Père Noël", action: () => goToScene('chalet_pere_noel') }]
+          : [])
       },
 
       chalet_pere_noel: {
         type: 'image',
-        src: 'images/chalet_pere_noel.jpg',
-        alt: 'Chalet du Père Noël',
+        src: 'images/arriveepn.jpeg',
+        fallbackSrc: 'images/chalet_pere_noel.jpg',
+        alt: 'Arrivée devant le Chalet du Père Noël',
         mapZoneId: 'chalet_pere_noel',
         text: "Quelle aventure fantastique ! Après un voyage d'une ampleur inouïe, des images gravées à jamais et une féerie de chaque instant, les aventuriers sont arrivés jusqu'au Chalet du Père Noël en remplissant la mission avec succès !",
         getButtons: () => [{ label: "🚪 Entrer dans le chalet du Père Noël", action: () => goToScene('chalet_pere_noel_lutin') }]
@@ -2424,13 +2528,36 @@
       },
 
       chalet_pere_noel_interieur: {
-        type: 'image',
-        src: 'images/chalet_pere_noel_interieur.jpg',
-        fallbackSrc: 'images/chalet_pere_noel.jpg',
+        type: 'crossfade',
+        baseSrc: 'images/pn1.jpeg',
+        fadeSrc: SANTA_FINAL_PHOTO_CONFIG.elfImg,
         alt: 'Intérieur du chalet du Père Noël',
         mapZoneId: 'chalet_pere_noel',
-        text: "Félicitations ! Les 3 photographies de groupe sont validées : vous voici à l'intérieur de la maison du Père Noël !",
-        getButtons: () => [{ label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }]
+        getText: () => {
+          if (gameState.santaFinalPhotoTaken && gameState.santaFinalChoice) {
+            return `${SANTA_FINAL_PHOTO_CONFIG.choices[gameState.santaFinalChoice].caption} Mission Noël accomplie avec brio !`;
+          }
+          if (gameState.santaFinalSkipped) {
+            return "L'album du lutin restera tel quel : Mission Noël accomplie avec brio !";
+          }
+          if (gameState.santaInteriorElfFaded) {
+            return "Le lutin photographe est à l'intérieur du chalet : « Est-ce que vous voulez bien prendre une dernière photo de groupe pour mon album souvenir ? Il me manque le dernier cliché de Jessica, Clara et Lucas… »";
+          }
+          return "Quel émerveillement ! L'intérieur du chalet du Père Noël est majestueux, scintillant de guirlandes, de sapins et de décorations fantastiques. Quelle émotion de retrouver le Père Noël… en train de jouer à la console de jeu avec Lucas, déjà présent sur place !";
+        },
+        getButtons: () => {
+          if (!gameState.santaInteriorElfFaded && !gameState.santaFinalPhotoTaken && !gameState.santaFinalSkipped) {
+            return [];
+          }
+          if (!gameState.santaFinalPhotoTaken && !gameState.santaFinalSkipped) {
+            return [
+              { label: SANTA_FINAL_PHOTO_CONFIG.choices.trio.label, action: () => startSantaFinalPhotoChoice('trio') },
+              { label: SANTA_FINAL_PHOTO_CONFIG.choices.duo.label, action: () => startSantaFinalPhotoChoice('duo') },
+              { label: "Continuer sans visuel", action: () => { gameState.santaFinalSkipped = true; renderScene({ preserveCrossfade: true }); } }
+            ];
+          }
+          return [{ label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }];
+        }
       },
 
       chalet_bucherons: { type: 'image', src: 'images/bucherons.jpg', alt: 'Chalet Bûcherons', mapZoneId: 'chalet_bucherons', hoverLoupes: [{ left: '6.5%', top: '53%', priority: true, title: '🚣 Rames', text: "Rames disponibles.", onHover: () => { gameState.oarsLoupeClicked = true; renderActionsGrid(scenes.chalet_bucherons); } }], getText: () => "Chalet des Bûcherons.", getButtons: () => { const btns = []; if (gameState.oarsLoupeClicked && !gameState.oarsTaken) btns.push({ label: "🚣 Récupérer les rames", action: () => { gameState.oarsTaken = true; addInventoryItem('oars'); renderScene(); } }); btns.push({ label: "🚣 Embarcadère", action: () => goToScene('embarcadere_barque1') }); return btns; } },
@@ -2467,14 +2594,38 @@
     }
 
     function goToScene(sceneKey) {
-      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearReindeerFallbackTimer();
-      gameState.currentScene = sceneKey; gameState.reindeerFallbackBtnVisible = false;
+      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer();
+      gameState.currentScene = sceneKey;
+      gameState.reindeerArrivalBtnVisible = false;
       if (sceneKey === 'atelier_forgerons_interieur') { gameState.workshopEntered = true; gameState.doorLoupeHovered = false; }
       if (sceneKey === 'hache_defi_valide') gameState.axeTrainingCompleted = true;
       if (sceneKey === 'sortie_grotte') { gameState.exitedCave = true; removeInventoryItem('magic_words_set'); removeInventoryItem('right_cave_path'); }
       if (sceneKey === 'chalet_pere_noel' || sceneKey === 'chalet_pere_noel_lutin' || sceneKey === 'chalet_pere_noel_interieur') { gameState.reachedSantaChalet = true; gameState.reindeerDeliveredToSanta = true; }
-      if (sceneKey === 'chalet_pere_noel_interieur') gameState.santaChaletEntered = true;
+      if (sceneKey === 'chalet_pere_noel_interieur') {
+        gameState.santaChaletEntered = true;
+        gameState.santaInteriorElfFaded = false;
+        gameState.santaFinalChoice = null;
+        gameState.santaFinalPhotoTaken = false;
+        gameState.santaFinalSkipped = false;
+        santaElfFadeTimerId = setTimeout(() => {
+          santaElfFadeTimerId = null;
+          if (gameState.currentScene !== 'chalet_pere_noel_interieur') return;
+          gameState.santaInteriorElfFaded = true;
+          const topImg = document.getElementById('trapFadeTopImg');
+          if (topImg) topImg.classList.add('visible');
+          renderScene({ preserveCrossfade: true });
+        }, SANTA_FINAL_PHOTO_CONFIG.fadeDelayMs);
+      }
       renderQuestsPanel();
+      if (sceneKey === 'video_rennes_pere_noel') {
+        reindeerArrivalTimerId = setTimeout(() => {
+          reindeerArrivalTimerId = null;
+          if (gameState.currentScene === 'video_rennes_pere_noel') {
+            gameState.reindeerArrivalBtnVisible = true;
+            renderActionsGrid(scenes.video_rennes_pere_noel);
+          }
+        }, 5000);
+      }
       if (sceneKey === 'lancer_hache_serie1' || sceneKey === 'lancer_hache_serie2') { startAxeSeriesSequence(sceneKey); return; }
       const nextScene = scenes[sceneKey];
       if (nextScene && nextScene.delayedButtonMs) { gameState.yetiButtonVisible = false; yetiButtonTimerId = setTimeout(() => { gameState.yetiButtonVisible = true; renderActionsGrid(nextScene); }, nextScene.delayedButtonMs); } else gameState.yetiButtonVisible = true;
@@ -2512,8 +2663,13 @@
           else { const img = document.createElement('img'); img.className = 'scene-fade-in'; attachPlaceholderFallback(img, scene.prepImg, fb); img.src = scene.prepImg; mediaWrapper.appendChild(img); }
         } else if (scene.type === 'crossfade') {
           const cf = document.createElement('div'); cf.className = 'crossfade-stage';
-          const b = document.createElement('img'); b.src = scene.baseSrc; attachPlaceholderFallback(b, scene.baseSrc);
-          const t = document.createElement('img'); t.id = 'trapFadeTopImg'; t.className = 'fade-top' + ((gameState.currentScene === 'trappe_ouverte_refuge' ? gameState.openTrapCrossfadeDone : gameState.trapCrossfadeDone) ? ' visible' : ''); t.src = scene.fadeSrc; attachPlaceholderFallback(t, scene.fadeSrc);
+          const b = document.createElement('img'); b.src = scene.baseSrc; attachPlaceholderFallback(b, scene.baseSrc, scene.fallbackSrc || '');
+          const t = document.createElement('img'); t.id = 'trapFadeTopImg';
+          const showTop = gameState.currentScene === 'chalet_pere_noel_interieur'
+            ? gameState.santaInteriorElfFaded
+            : (gameState.currentScene === 'trappe_ouverte_refuge' ? gameState.openTrapCrossfadeDone : gameState.trapCrossfadeDone);
+          t.className = 'fade-top' + (showTop ? ' visible' : '');
+          t.src = scene.fadeSrc; attachPlaceholderFallback(t, scene.fadeSrc, scene.baseSrc);
           cf.appendChild(b); cf.appendChild(t); mediaWrapper.appendChild(cf);
         } else if (scene.type === 'refuge_padlock') {
           const ls = document.createElement('div'); ls.className = 'fairground-lock-stage';
@@ -2539,17 +2695,6 @@
             if (gameState.currentScene !== thisKey) return;
             const ph = document.createElement('img'); ph.src = makePlaceholderDataUrl(scene.src);
             mediaWrapper.innerHTML = ''; mediaWrapper.appendChild(ph);
-            if (thisKey === 'video_rennes_pere_noel') {
-              gameState.reindeerFallbackBtnVisible = false;
-              renderActionsGrid({ getButtons: () => [] });
-              clearReindeerFallbackTimer();
-              reindeerFallbackTimerId = setTimeout(() => {
-                reindeerFallbackTimerId = null;
-                if (gameState.currentScene !== 'video_rennes_pere_noel') return;
-                gameState.reindeerFallbackBtnVisible = true;
-                renderActionsGrid({ getButtons: () => [{ label: "🎅 Arriver au Chalet du Père Noël", action: () => goToScene('chalet_pere_noel') }] });
-              }, 5500);
-            }
           });
           if (cf) { cf.appendChild(video); cf.appendChild(fadeOverlay); mediaWrapper.appendChild(cf); } else mediaWrapper.appendChild(video);
           video.addEventListener('canplay', () => { video.play().catch(() => { video.muted = true; video.play().catch(() => {}); }); }, { once: true });
@@ -2607,7 +2752,7 @@
     }
 
     function openSantaElfModelModal() {
-      openVisualModal(SANTA_ELF_MODEL_IMAGE, '😜 MODÈLE PHOTOGRAPHE DES LUTINS', "Pose modèle attendue par le lutin photographe devant la maison du Père Noël.");
+      openVisualModal(SANTA_ELF_MODEL_IMAGE, '📸 MODÈLES PHOTOGRAPHIQUES DES LUTINS', "Modèle commun de photographie de groupe attendu par le lutin photographe pour entrer dans la maison du Père Noël.");
     }
 
     /* ================= ROUES ================= */
@@ -2653,7 +2798,7 @@
           ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius, start, end); ctx.closePath();
           ctx.fillStyle = isDone ? '#334155' : player.color; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fde68a'; ctx.stroke();
           const ax = cx + Math.cos(mid) * (radius * 0.63), ay = cy + Math.sin(mid) * (radius * 0.63);
-          ctx.fillStyle = '#fde68a'; ctx.font = '900 20px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = isDone ? '#86efac' : '#fde68a'; ctx.font = `900 ${players.length > 6 ? 20 : 24}px Segoe UI, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(player.initial, ax, ay);
         });
       }
@@ -2715,12 +2860,12 @@
       const label = isSanta ? `${pickedItem.label} (${pickedItem.members.join(' • ')})` : pickedItem.name;
       titleEl.textContent = `📷 SÉANCE PHOTO — ${label.toUpperCase()}`;
       modalCounterEl.textContent = `${getActiveDoneIds().length} / ${isSanta ? SANTA_PHOTO_GROUPS.length : getPhotoTargetCount()}`;
-      validateBtn.disabled = true; validateBtn.style.display = 'inline-flex'; retakeBtn.style.display = 'none';
+      validateBtn.disabled = true; validateBtn.style.display = 'inline-flex'; validateBtn.textContent = '✅ Valider le cliché et passer au personnage suivant'; retakeBtn.style.display = 'none';
       photoImgEl.style.display = 'none'; photoImgEl.classList.remove('fade-out-photo'); devLabelEl.style.display = 'none';
 
       let remaining = 5;
       countNumEl.style.display = 'block'; countNumEl.textContent = String(remaining);
-      captionEl.textContent = `Décompte : ${label} !`;
+      captionEl.textContent = isSanta ? `Décompte : pose collective pour ${label} !` : `Décompte : ${label} doit loucher et tirer la langue !`;
       popupEl.classList.add('active');
 
       photoCountdownIntervalId = setInterval(() => {
@@ -2735,13 +2880,14 @@
             devLabelEl.style.display = 'none';
             if (!isSanta && isRetakeXavier) {
               attachPlaceholderFallback(photoImgEl, 'images/fotoxav1.jpeg', PLAYER_AVATARS.xavier); photoImgEl.src = 'images/fotoxav1.jpeg'; photoImgEl.style.display = 'block';
+              captionEl.textContent = 'Cliché de Xavier…';
               photoBadToAngryTimerId = setTimeout(() => {
                 photoImgEl.classList.add('fade-out-photo');
                 photoBadToAngryFadeTimerId = setTimeout(() => { attachPlaceholderFallback(photoImgEl, 'images/lutinpacontent.jpeg', PLAYER_AVATARS.xavier); photoImgEl.src = 'images/lutinpacontent.jpeg'; photoImgEl.classList.remove('fade-out-photo'); }, 700);
-                captionEl.textContent = "On reprend la photo de Xavier !";
+                captionEl.textContent = "La photo n'est pas conforme ! Je vous rappelle que pour rentrer dans l'atelier des forgerons, il faut que les 5 photos soient conformes et le temps tourne. Reprenons la photographie de Xavier.";
                 retakeBtn.style.display = 'inline-flex'; validateBtn.style.display = 'none';
                 gameState.xavierRetakeRequired = true; gameState.photoInProgress = false; updateWheelButtons();
-              }, 5000);
+              }, 4500);
             } else {
               const isXavierSecondShot = !isSanta && pickedItem.id === 'xavier' && gameState.photoPhase === 'workshop' && gameState.xavierRetakeRequired;
               const primaryImg = isSanta ? pickedItem.shotSrc : (isXavierSecondShot ? 'images/xavg.jpeg' : (PHOTO_GRIMACE_IMAGES[pickedItem.id] || pickedItem.img));
@@ -2785,6 +2931,11 @@
     function validatePhotoFromFullscreenPopup() {
       if (gameState.photoInProgress) return;
       document.getElementById('photoBoothModal').classList.remove('active');
+      if (gameState.currentScene === 'chalet_pere_noel_interieur' && gameState.santaFinalChoice) {
+        gameState.santaFinalPhotoTaken = true;
+        renderScene({ preserveCrossfade: true });
+        return;
+      }
       validateCurrentPlayerChallenge();
     }
 
@@ -3053,7 +3204,7 @@
     }
 
     function resetGame() {
-      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearPhotoTimers(); clearReindeerFallbackTimer();
+      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearPhotoTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer();
       resetGlobalCountdown(); activeVideoKey = null; activeVideoSrc = null;
       Object.assign(gameState, {
         currentScene: 'bureau', aubergeCompleted: false, grandePlaceLocked: false, returnToPlace6Ready: false,
@@ -3062,7 +3213,8 @@
         wheelDoneIds: [], queenDoneIds: [], queenSlotResults: [], photoDoneIds: [], reindeerPhotoDoneIds: [],
         photoChallengeFinished: false, reindeerPhotoFinished: false, photoInProgress: false, photoTakenForCurrent: false,
         xavierRetakeRequired: false, xavierRetakeDone: false, lastPhotoPreview: null,
-        santaDoneGroupIds: [], santaShots: {}, santaCurrentSlice: null, santaFinished: false, santaChaletEntered: false, reindeerFallbackBtnVisible: false,
+        santaDoneGroupIds: [], santaShots: {}, santaCurrentSlice: null, santaFinished: false, santaChaletEntered: false,
+        santaInteriorElfFaded: false, santaFinalChoice: null, santaFinalPhotoTaken: false, santaFinalSkipped: false, reindeerArrivalBtnVisible: false,
         postHyperloopUnlocked: false, workshopEntered: false, doorLoupeHovered: false, axeTrainingCompleted: false, magicHorseshoesUnlocked: false,
         exitedCave: false, reachedSantaChalet: false, reindeerDeliveredToSanta: false, revealedMagicWordsCount: 0, lastAppearedWordIndex: -1,
         queenChallengeFinished: false, queenCardDrawn: false, grotteFeedbackMessage: "", grotteWordsVisible: false, grotteSecretWordArmed: false,
