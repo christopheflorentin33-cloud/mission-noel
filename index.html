@@ -691,6 +691,31 @@
       100% { box-shadow: 0 0 0 0 rgba(247, 211, 124, 0); }
     }
 
+    .hotspot-map-zoom {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      background: rgba(19, 39, 67, 0.94);
+      border: 2px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 11px 18px;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, background 0.2s ease;
+      z-index: 10;
+    }
+
+    .hotspot-map-zoom:hover {
+      transform: scale(1.05);
+      background: var(--accent-gold);
+      color: #0b192c;
+    }
+
     .scene-content {
       padding: 16px 24px 22px;
       display: flex;
@@ -1852,7 +1877,6 @@
       christopher: PLAYER_AVATARS.christopher
     };
 
-    /* Roue circulaire à 6 facettes numérotées (1 à 6) : illusion 6 groupes, toujours un des 3 groupes non validés */
     const SANTA_WHEEL_SLICES = [
       { num: 1, label: 'Photo de groupe 1', thumbLabel: 'Visuel 1/3', groupId: 'g1', members: ['Claudine', 'Léa', 'Jessica'], color: '#b91c1c', shotSrc: 'images/pn_groupe_1.jpg' },
       { num: 2, label: 'Photo de groupe 2', thumbLabel: 'Visuel 2/3', groupId: 'g2', members: ['Céline', 'Lison', 'Loéline'], color: '#15803d', shotSrc: 'images/pn_groupe_2.jpg' },
@@ -1958,17 +1982,6 @@
       { id: 'jessica', name: 'Jessica', initial: 'J', img: PLAYER_AVATARS.jessica, color: '#d97706' }
     ];
 
-    const SONGS_TO_GUESS = [
-      "Petit Papa Noël",
-      "Vive le vent",
-      "Mon beau sapin",
-      "Douce nuit",
-      "Jingle Bells",
-      "All I Want for Christmas Is You",
-      "Santa Claus Is Coming to Town",
-      "Let It Snow! Let It Snow! Let It Snow!"
-    ];
-
     const gameState = {
       currentScene: 'bureau',
       aubergeCompleted: false,
@@ -2058,7 +2071,6 @@
       axeSeries2Completed: false,
 
       currentSpinPlayer: null,
-      currentSong: null,
       songAttemptCount: 0,
       isSpinning: false,
       wheelRotation: 0,
@@ -2078,7 +2090,6 @@
     let openTrapButtonTimerId = null;
     let reindeerArrivalTimerId = null;
     let santaElfFadeTimerId = null;
-    let santaAteliersTimerId = null;
     let libraryTransitionTimerId = null;
     let axePrepTimerId = null;
     let axeCountdownIntervalId = null;
@@ -2094,7 +2105,6 @@
 
     function clearReindeerArrivalTimer() { if (reindeerArrivalTimerId !== null) { clearTimeout(reindeerArrivalTimerId); reindeerArrivalTimerId = null; } }
     function clearSantaElfFadeTimer() { if (santaElfFadeTimerId !== null) { clearTimeout(santaElfFadeTimerId); santaElfFadeTimerId = null; } }
-    function clearSantaAteliersTimer() { if (santaAteliersTimerId !== null) { clearTimeout(santaAteliersTimerId); santaAteliersTimerId = null; } }
     function clearLibraryTransitionTimer() { if (libraryTransitionTimerId !== null) { clearTimeout(libraryTransitionTimerId); libraryTransitionTimerId = null; } }
 
     function setPickedAvatarLetter(item) {
@@ -2313,25 +2323,159 @@
     }
 
     const scenes = {
-      bureau: { type: 'image', src: 'images/01_bureau_mission.jpg', alt: 'Briefing Mission Noël', mapZoneId: null, text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Noël est encore en danger !", getButtons: () => [{ label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') }, { label: "⚡ [TEST] Raccourci sortie du train", shortcut: true, action: () => jumpToTrainExitShortcut() }] },
+      bureau: {
+        type: 'image',
+        src: 'images/01_bureau_mission.jpg',
+        alt: 'Briefing Mission Noël',
+        mapZoneId: null,
+        text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Aujourd’hui, nous faisons de nouveau appel à votre agence pour une nouvelle aventure : Noël est encore en danger ! Il faudra être pleinement collaboratifs, travailler ensemble, observer tous les détails et n’hésitez pas à prendre des notes.",
+        getButtons: () => [
+          { label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') },
+          { label: "⚡ [TEST] Raccourci sortie du train", shortcut: true, action: () => jumpToTrainExitShortcut() }
+        ]
+      },
       avion: { type: 'image', src: 'images/02_avion_briefing.jpg', alt: 'Briefing dans l’avion', mapZoneId: null, hasMissionLoupe: true, text: "Claudine, Léa et Christopher étudient les cartes et consignes pendant le vol.", getButtons: () => [{ label: "🛷 Atterrir et monter sur les motoneiges !", action: () => goToScene('motoneiges') }] },
       motoneiges: { type: 'image', src: 'images/03_sortie_avion_motosneiges.jpg', alt: 'Motoneiges', mapZoneId: null, text: "Départ en motos-neiges à travers la forêt.", getButtons: () => [{ label: "🌲 Traverser la forêt vers le village", action: () => goToScene('approche') }] },
       approche: { type: 'image', src: 'images/04_foret_approche_village.jpg', alt: 'Approche du village', mapZoneId: null, text: "Les lumières du grand sapin brillent au loin !", getButtons: () => [{ label: "🎄 Poursuivre vers la Grande Place", action: () => goToScene('grande_place') }] },
-      grande_place: { type: 'image', getSrc: () => (gameState.returnToPlace6Ready ? 'images/place6.jpg' : 'images/05_place_centrale_panneau.jpg'), alt: 'Grande Place', mapZoneId: 'place_centrale', hasPanneauLoupe: true, getText: () => (gameState.returnToPlace6Ready ? "Regardons la carte avec les 6 personnages réunis." : "Face au panneau d'orientation de la Grande Place."), getButtons: () => { const btns = [{ label: "🗺️ Observer la carte", action: () => openMapModal() }]; if (!gameState.aubergeCompleted) btns.push({ label: "🏠 Entrer dans l’Auberge", action: () => goToScene('auberge_hall') }); else if (!gameState.marcheCompleted) btns.push({ label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') }); btns.push({ label: "🌉 Aller sur le pont", action: () => goToScene('pont') }); return btns; } },
-      auberge_hall: { type: 'image', src: 'images/08_entree_auberge-sapin.jpg', alt: 'Hall de l’Auberge', mapZoneId: 'auberge_sapin', clueLoupes: [{ left: '13.5%', top: '54.5%', title: 'Loupe 1 — Rébus', img: 'images/rebus3.jpg' }, { left: '29.0%', top: '45.0%', title: 'Loupe 2 — Rébus', img: 'images/rebus1.jpg' }, { left: '35.0%', top: '76.5%', title: 'Loupe 3 — Rébus', img: 'images/rebus2.jpg' }, { left: '75.0%', top: '76.0%', title: 'Loupe 4 — Rébus', img: 'images/rebus4.jpg' }], text: "Deux portes s'offrent à vous dans le hall de l'Auberge.", getButtons: () => [{ label: "🚪 Ouvrir la porte de gauche (« BATAILLE DE BOULES DE NEIGE »)", action: () => { gameState.aubergeCompleted = true; gameState.teamSize = 6; updateTeamDisplay(); goToScene('auberge_bonne_porte'); } }, { label: "🚪 Ouvrir la deuxième porte à droite (« AVALANCHE DU GRAND SAPIN »)", action: () => goToScene('auberge_mauvaise_porte') }] },
-      auberge_bonne_porte: { type: 'image', src: 'images/09_auberge_sapin_bonneporte.jpg', alt: 'Libération', mapZoneId: 'auberge_sapin', text: "Vous venez de libérer Clara, Jessica et Xavier !", getButtons: () => [{ label: "🚪 Revenir dans le hall de l’Auberge", action: () => { gameState.grandePlaceLocked = true; gameState.returnToPlace6Ready = true; goToScene('auberge_retour_hall'); } }] },
-      auberge_mauvaise_porte: { type: 'video_fade_out', src: 'videos/yeti.mp4', fadeTargetImg: 'images/porteenfinferme.jpg', loopVideo: false, mapZoneId: 'auberge_sapin', delayedButtonMs: 4000, getText: () => "Un gigantesque Yéti approche !", getButtons: () => (!gameState.yetiButtonVisible ? [] : [{ label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !", danger: true, action: () => goToScene('auberge_porte_fermee') }]) },
-      auberge_porte_fermee: { type: 'image', src: 'images/porteenfinferme.jpg', alt: 'Porte fermée', mapZoneId: 'auberge_sapin', text: "Belle frayeur !", getButtons: () => [{ label: "🚪 Retour dans le hall", action: () => goToScene(gameState.aubergeCompleted ? 'auberge_retour_hall' : 'auberge_hall') }] },
-      auberge_retour_hall: { type: 'image', src: 'images/retour_dans_le_hall_6_personnages.jpg', alt: '6 aventuriers', mapZoneId: 'auberge_sapin', hasMapZoom: true, text: "Retournons au pont avec les 6 aventuriers.", getButtons: () => [{ label: "🌉 Revenir au pont", action: () => goToScene('pont') }, { label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') }] },
-      marche_noel: { type: 'image', src: 'images/09_marche_noel.jpg', alt: 'Marché de Noël', mapZoneId: 'marche_noel', hasMarcheLoupe: true, text: "Bienvenue sur le Marché de Noël.", getButtons: () => [{ label: "🎡 Se rapprocher de la roue", action: () => goToScene('marche_noel_roue') }] },
-      marche_noel_roue: { type: 'image', src: 'images/09_marche_noel_rouedefis.jpg', alt: 'Roue des défis', mapZoneId: 'marche_noel', text: "Lancez la roue des défis du Marché de Noël.", getButtons: () => [{ label: "🎲 Lancer la roue", action: () => openWheelModal('marche') }, { label: "🌉 Revenir sur le pont", action: () => goToScene('pont') }] },
+      grande_place: {
+        type: 'image',
+        getSrc: () => (gameState.returnToPlace6Ready ? 'images/place6.jpg' : 'images/05_place_centrale_panneau.jpg'),
+        alt: 'Grande Place',
+        mapZoneId: 'place_centrale',
+        hasPanneauLoupe: true,
+        getText: () => (gameState.returnToPlace6Ready ? "Regardons la carte avec les 6 personnages réunis." : "Face au panneau d'orientation de la Grande Place."),
+        getButtons: () => {
+          const btns = [{ label: "🗺️ Observer la carte", action: () => openMapModal() }];
+          if (!gameState.aubergeCompleted) btns.push({ label: "🏠 Entrer dans l’Auberge", action: () => goToScene('auberge_hall') });
+          else if (!gameState.marcheCompleted) btns.push({ label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') });
+          btns.push({ label: "🌉 Aller sur le pont", action: () => goToScene('pont') });
+          return btns;
+        }
+      },
+      auberge_hall: {
+        type: 'image',
+        src: 'images/08_entree_auberge-sapin.jpg',
+        alt: 'Hall de l’Auberge',
+        mapZoneId: 'auberge_sapin',
+        clueLoupes: [
+          { left: '13.5%', top: '54.5%', title: 'Loupe 1 — Rébus', img: 'images/rebus3.jpg' },
+          { left: '29.0%', top: '45.0%', title: 'Loupe 2 — Rébus', img: 'images/rebus1.jpg' },
+          { left: '35.0%', top: '76.5%', title: 'Loupe 3 — Rébus', img: 'images/rebus2.jpg' },
+          { left: '75.0%', top: '76.0%', title: 'Loupe 4 — Rébus', img: 'images/rebus4.jpg' }
+        ],
+        text: "Deux portes s'offrent à vous dans le hall de l'Auberge.",
+        getButtons: () => [
+          { label: "🚪 Ouvrir la porte de gauche (« BATAILLE DE BOULES DE NEIGE »)", action: () => { gameState.aubergeCompleted = true; gameState.teamSize = 6; updateTeamDisplay(); goToScene('auberge_bonne_porte'); } },
+          { label: "🚪 Ouvrir la deuxième porte à droite (« AVALANCHE DU GRAND SAPIN »)", action: () => goToScene('auberge_mauvaise_porte') }
+        ]
+      },
+      auberge_bonne_porte: {
+        type: 'image',
+        src: 'images/09_auberge_sapin_bonneporte.jpg',
+        alt: 'Libération',
+        mapZoneId: 'auberge_sapin',
+        text: "Vous venez de libérer Clara, Jessica et Xavier !",
+        getButtons: () => [
+          { label: "🚪 Revenir dans le hall de l’Auberge", action: () => { gameState.grandePlaceLocked = true; gameState.returnToPlace6Ready = true; goToScene('auberge_retour_hall'); } },
+          { label: "🚪 Ouvrir la deuxième porte (« AVALANCHE DU GRAND SAPIN »)", action: () => goToScene('auberge_mauvaise_porte') }
+        ]
+      },
+      auberge_mauvaise_porte: {
+        type: 'video_fade_out',
+        src: 'videos/yeti.mp4',
+        fadeTargetImg: 'images/porteenfinferme.jpg',
+        loopVideo: false,
+        mapZoneId: 'auberge_sapin',
+        delayedButtonMs: 4000,
+        getText: () => "Un gigantesque Yéti approche !",
+        getButtons: () => (!gameState.yetiButtonVisible ? [] : [{ label: "🚨 DÉPÊCHEZ-VOUS, FERMEZ LA PORTE EN URGENCE !", danger: true, action: () => goToScene('auberge_porte_fermee') }])
+      },
+      auberge_porte_fermee: {
+        type: 'image',
+        src: 'images/porteenfinferme.jpg',
+        alt: 'Porte fermée',
+        mapZoneId: 'auberge_sapin',
+        text: "Belle frayeur !",
+        getButtons: () => [{ label: "🚪 Retour dans le hall", action: () => goToScene(gameState.aubergeCompleted ? 'auberge_retour_hall' : 'auberge_hall') }]
+      },
+      auberge_retour_hall: {
+        type: 'image',
+        src: 'images/retour_dans_le_hall_6_personnages.jpg',
+        alt: '6 aventuriers',
+        mapZoneId: 'auberge_sapin',
+        hasMapZoom: true,
+        text: "Retournons au pont avec les 6 aventuriers.",
+        getButtons: () => [
+          { label: "🌉 Revenir au pont", action: () => goToScene('pont') },
+          { label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') },
+          { label: "🗺️ Ouvrir la carte interactive", action: () => openMapModal() }
+        ]
+      },
+      marche_noel: {
+        type: 'image',
+        src: 'images/09_marche_noel.jpg',
+        alt: 'Marché de Noël',
+        mapZoneId: 'marche_noel',
+        hasMarcheLoupe: true,
+        text: "Bienvenue sur le Marché de Noël.",
+        getButtons: () => [{ label: "🎡 Se rapprocher de la roue", action: () => goToScene('marche_noel_roue') }]
+      },
+      marche_noel_roue: {
+        type: 'image',
+        src: 'images/09_marche_noel_rouedefis.jpg',
+        alt: 'Roue des défis',
+        mapZoneId: 'marche_noel',
+        text: "Lancez la roue des défis du Marché de Noël. Osez également revenir sur le pont si le passage n'a pas encore été testé !",
+        getButtons: () => [
+          { label: "🎲 Lancer la roue", action: () => openWheelModal('marche') },
+          { label: "🌉 Revenir sur le pont", action: () => goToScene('pont') }
+        ]
+      },
       marche_noel_chalets: { type: 'image', src: 'images/09_marche_noel_chalets.jpg', alt: 'Chalets', mapZoneId: 'marche_noel', text: "Visitez les 4 chalets.", getButtons: () => buildChaletNavButtons() },
       chalet_lutins: { type: 'image', src: 'images/chalet_lutins.jpg', alt: 'Chalet lutins', mapZoneId: 'marche_noel', text: "Le chalet des lutins.", getButtons: () => buildChaletNavButtons() },
       chalet_marionnettes: { type: 'image', src: 'images/chalet_marionnettes.jpg', alt: 'Chalet marionnettes', mapZoneId: 'marche_noel', text: "Le chalet des marionnettes.", getButtons: () => buildChaletNavButtons() },
       chalet_jouets: { type: 'image', src: 'images/image_chalet_1.jpg', alt: 'Chalet jouets', mapZoneId: 'marche_noel', chaletDynamicType: 'bag', text: "Récupérez les 4 objets du sac.", getButtons: () => buildChaletNavButtons() },
       chalet_ferme: { type: 'image', src: 'images/chalet_2.jpg', alt: 'Chalet fermé', mapZoneId: 'marche_noel', chaletDynamicType: 'padlock', text: "Cadenas à 4 chiffres.", getButtons: () => buildChaletNavButtons() },
-      video_liberation_marche: { type: 'video', src: 'videos/marchenoel.mp4', loopVideo: false, mapZoneId: 'marche_noel', text: "Libération des personnages !", onVideoEnded: () => { gameState.chaletVideoButtonVisible = true; renderActionsGrid(scenes.video_liberation_marche); }, getButtons: () => (!gameState.chaletVideoButtonVisible ? [] : [{ label: "🌉 Aller au pont", action: () => { gameState.marcheCompleted = true; gameState.teamSize = 10; updateTeamDisplay(); renderQuestsPanel(); goToScene('pont'); } }]) },
-      pont: { type: 'image', getSrc: () => (gameState.marcheCompleted ? 'images/10.groupefaceaulutin.jpeg' : (gameState.aubergeCompleted ? 'images/06_pont_rencontre_menacee_groupe.jpg' : 'images/06_pont_rencontre_menacee.jpg')), alt: 'Le Pont', mapZoneId: 'vieux_pont', getText: () => (gameState.marcheCompleted ? "Donnons l'argent au lutin pour passer." : "Le passage du pont est gardé."), getButtons: () => (gameState.marcheCompleted ? [{ label: "💶 Donner l'argent au lutin", action: () => { removeInventoryItem('money'); gameState.pontCompleted = true; goToScene('embarcadere_barque1'); } }] : [{ label: "↩️ Rebrousser chemin", action: () => goToScene('grande_place') }, { label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') }]) },
+      video_liberation_marche: {
+        type: 'video',
+        src: 'videos/marchenoel.mp4',
+        loopVideo: false,
+        mapZoneId: 'marche_noel',
+        text: "Le cadenas a cédé ! C'est la libération des personnages : Loïc, Céline, Loéline et Lison rejoignent l'aventure.",
+        onVideoEnded: () => { gameState.chaletVideoButtonVisible = true; renderActionsGrid(scenes.video_liberation_marche); },
+        getButtons: () => (!gameState.chaletVideoButtonVisible ? [] : [{ label: "🌉 Aller au pont", action: () => { gameState.marcheCompleted = true; gameState.teamSize = 10; updateTeamDisplay(); renderQuestsPanel(); goToScene('pont'); } }])
+      },
+      pont: {
+        type: 'image',
+        getSrc: () => (gameState.marcheCompleted ? 'images/10.groupefaceaulutin.jpeg' : (gameState.aubergeCompleted ? 'images/06_pont_rencontre_menacee_groupe.jpg' : 'images/06_pont_rencontre_menacee.jpg')),
+        alt: 'Le Pont',
+        mapZoneId: 'vieux_pont',
+        getText: () => (gameState.marcheCompleted ? "Donnons l'argent au lutin pour passer, ou forçons le passage." : "Le passage du pont est gardé."),
+        getButtons: () => {
+          if (gameState.marcheCompleted) {
+            return [
+              { label: "💶 Donner l'argent au lutin", action: () => { removeInventoryItem('money'); gameState.pontCompleted = true; goToScene('embarcadere_barque1'); } },
+              { label: "💪 Forcer le passage", danger: true, action: () => goToScene('pont_forcer_passage') }
+            ];
+          }
+          const btns = [{ label: "↩️ Rebrousser chemin", action: () => goToScene('grande_place') }];
+          if (gameState.aubergeCompleted) btns.push({ label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') });
+          btns.push({ label: "💪 Forcer le passage", danger: true, action: () => goToScene('pont_forcer_passage') });
+          return btns;
+        }
+      },
+      pont_forcer_passage: {
+        type: 'video',
+        src: 'videos/pont.mp4',
+        loopVideo: false,
+        mapZoneId: 'vieux_pont',
+        text: "Vous tentez de forcer le passage du pont !",
+        onVideoEnded: () => { gameState.pontVideoPlayCount += 1; renderActionsGrid(scenes.pont_forcer_passage); },
+        getButtons: () => [
+          { label: "🚣 Continuer vers l'embarcadère", action: () => { gameState.pontCompleted = true; goToScene('embarcadere_barque1'); } },
+          { label: "↩️ Revenir au pont", action: () => goToScene('pont') }
+        ]
+      },
       embarcadere_barque1: { type: 'image', getSrc: () => (gameState.oarsTaken ? 'images/barque2.jpg' : 'images/barque1.jpg'), alt: 'Embarcadère Gelé', mapZoneId: 'embarcadere_gele', getText: () => (gameState.oarsTaken ? "Rames et couvertures prêtes !" : "Barques gelées sans rames."), getButtons: () => (gameState.oarsTaken ? [{ label: "🚣 Monter dans les barques", action: () => { removeInventoryItem('blanket'); gameState.blanketPlaced = true; gameState.embarcadereCompleted = true; goToScene('depart_en_barque'); } }] : [{ label: "🪓 Aller au Chalet des Bûcherons", action: () => goToScene('chalet_bucherons') }, { label: "🗺️ Ouvrir la carte interactive", action: () => openMapModal() }]) },
       depart_en_barque: { type: 'image', src: 'images/depart_en_barque.jpg', alt: 'Départ en barque', mapZoneId: 'embarcadere_gele', text: "Départ au fil de l'eau.", getButtons: () => [{ label: "🛝 Continuer", action: () => goToScene('toboggan_magique') }] },
       toboggan_magique: { type: 'image', src: 'images/entreetunel.jpeg', alt: 'Tunnel magique', mapZoneId: 'embarcadere_gele', text: "Tunnel magique.", getButtons: () => [{ label: "✨ Continuer", action: () => goToScene('tableau_ski') }] },
@@ -2366,7 +2510,6 @@
       atelier_forgerons_devant: { type: 'image', src: 'images/forgeronsdevant.jpeg', alt: 'Devant l’atelier', mapZoneId: 'atelier_forgeron', tableMapLoupe: { left: '89.5%', top: '62.5%', title: '🗺️ Carte', action: () => openMapModal() }, text: "Devant l’atelier des forgerons.", getButtons: () => [{ label: "🧝 Se rapprocher de l'atelier des forgerons", action: () => goToScene('lutin_forgeron') }] },
       lutin_forgeron: { type: 'image', src: 'images/lutinphoto.jpeg', alt: 'Lutin photographe', mapZoneId: 'atelier_forgeron', text: "Le lutin photographe demande 5 photos conformes pour entrer dans l’atelier.", redWarningText: "⚠️ Seul l'ensemble des 5 photos conformes permettra de donner accès à l'entrée de l'atelier des forgerons.", getButtons: () => [{ label: "😜 Voir la démonstration de grimace du lutin", action: () => goToScene('lutin_demo_grimace') }, { label: "📸 Commencer la séance photo (5 photos)", action: () => openWheelModal('photo', 'workshop') }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }] },
       lutin_demo_grimace: { type: 'image', src: 'images/lutintest1.jpeg', alt: 'Démo grimace', mapZoneId: 'atelier_forgeron', text: "Loucher et tirer la langue !", getButtons: () => [{ label: "📸 Lancer la séance photo (5 photos)", action: () => openWheelModal('photo', 'workshop') }, { label: "↩️ Revenir devant l’atelier", action: () => goToScene('lutin_forgeron') }] },
-
       atelier_forgerons_interieur: {
         type: 'image', src: 'images/intforgerons.jpeg', alt: 'Intérieur de l’atelier des forgerons', mapZoneId: 'atelier_forgeron',
         doorTrainingLoupe: { left: '74%', top: '48%', hoverOnly: true, title: 'Porte vers la salle d’entraînement aux haches', onHover: () => { if (!gameState.doorLoupeHovered && !gameState.axeTrainingCompleted) { gameState.doorLoupeHovered = true; renderActionsGrid(scenes.atelier_forgerons_interieur); } } },
@@ -2387,31 +2530,26 @@
           return btns;
         }
       },
-
       salle_entrainement_haches: { type: 'image', src: 'images/hache2.jpeg', alt: 'Salle d’entraînement', mapZoneId: 'atelier_forgeron', text: "Entraînement aux haches : 1. Loeline, 2. Loïc, 3. Xavier, 4. Léa et 5. Lison se préparent pour la première série.", getButtons: () => [{ label: "🪓 Lancer la 1re série de haches", action: () => goToScene('lancer_hache_serie1') }] },
       lancer_hache_serie1: { type: 'axe_series', prepImg: 'images/hache5.jpeg', prepFallbackImg: 'images/hache2.jpeg', resultImg: 'images/hache3.jpeg', prepText: "Préparez-vous à lancer vos haches : 1. Loeline, 2. Loïc, 3. Xavier, 4. Léa et 5. Lison.", countdownText: "Prêts à lancer vos haches ? Décompte en cours…", launchText: "LANCEZ !", resultText: "Les cinq lancers ont touché la cible, dont Loéline qui est la plus proche.", mapZoneId: 'atelier_forgeron', getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🪓 Série 2", action: () => goToScene('lancer_hache_serie2') }] : []) },
       lancer_hache_serie2: { type: 'axe_series', prepImg: 'images/hache6.jpeg', prepFallbackImg: 'images/hache2.jpeg', resultImg: 'images/hache4.jpeg', prepText: "Préparez-vous à lancer vos haches : 6. Christopher, 7. Lison, 8. Clara, 9. Claudine et 10. Jessica.", countdownText: "Prêts à lancer vos haches ? Décompte en cours…", launchText: "LANCEZ !", resultText: "Les cinq lancers ont bien touché la cible, notamment Claudine qui s'est rapprochée le plus du centre.", mapZoneId: 'atelier_forgeron', getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🏆 Valider l'entraînement", action: () => goToScene('hache_defi_valide') }] : []) },
       hache_defi_valide: { type: 'image', src: 'images/hache1.jpeg', alt: 'Défi validé', mapZoneId: 'atelier_forgeron', text: "Défi validé ! Rejoignons les forgerons devant l'armoire à sabots magiques.", getButtons: () => [{ label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques", action: () => { gameState.axeTrainingCompleted = true; goToScene('fers_magiques_forgerons'); } }] },
       fers_magiques_forgerons: { type: 'image', src: 'images/fersmagique.jpeg', alt: 'Sabots magiques', mapZoneId: 'atelier_forgeron', text: "Pour vous remercier de les avoir délivrés et d'avoir remporté le défi d'entraînement, les forgerons vous ouvrent l'armoire aux sabots magiques. Ces sabots concentrent une énergie féerique : une fois fixés aux rennes, ils stabilisent l'envol, repoussent le givre d'altitude et maintiennent le cap dans la nuit polaire. Les forgerons vous proposent de les accompagner jusqu'à la clairière aux rennes afin de préparer les rennes pour la tournée du Père Noël.", getButtons: () => [{ label: "🦌 Aller à la clairière des rennes", action: () => { gameState.magicHorseshoesUnlocked = true; goToScene('clairiere_rennes'); } }] },
-
       clairiere_rennes: {
         type: 'image', getSrc: () => (gameState.magicHorseshoesUnlocked ? 'images/rennefer.jpeg' : 'images/clairiererennes.jpeg'), alt: 'La clairière aux rennes', mapZoneId: 'clairiere_rennes',
         getText: () => (gameState.magicHorseshoesUnlocked ? "Léa, Clara, Lison et Loeline appareillent les rennes avec leurs sabots magiques, prêts pour l'envol vers le Chalet du Père Noël." : "Au cœur de la neige et des sapins, la clairière dévoile la beauté majestueuse des rennes."),
         getButtons: () => (gameState.magicHorseshoesUnlocked ? [{ label: "🎅 Ramener les rennes au Père Noël", action: () => { gameState.reindeerDeliveredToSanta = true; gameState.reachedSantaChalet = true; renderQuestsPanel(); goToScene('video_rennes_pere_noel'); } }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }] : [{ label: "⚒️ Aller à l’atelier des forgerons", action: () => goToScene(gameState.workshopEntered ? 'atelier_forgerons_interieur' : 'atelier_forgerons_devant') }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }])
       },
-
       video_rennes_pere_noel: {
         type: 'image', src: 'images/envolrennes.jpeg', fallbackSrc: 'images/rennefer.jpeg', alt: 'Envol des rennes vers le Chalet du Père Noël', mapZoneId: 'clairiere_rennes',
         text: "Les 10 aventuriers s'élancent dans les airs avec les rennes et survolent le village du Père Noël dans un décor féerique.",
         getButtons: () => (gameState.reindeerArrivalBtnVisible ? [{ label: "🎅 Arrivée au chalet du Père Noël", action: () => goToScene('chalet_pere_noel') }] : [])
       },
-
       chalet_pere_noel: {
         type: 'image', src: 'images/arriveepn.jpeg', fallbackSrc: 'images/chalet_pere_noel.jpg', alt: 'Arrivée devant le Chalet du Père Noël', mapZoneId: 'chalet_pere_noel',
         text: "Quelle aventure fantastique ! Les aventuriers sont arrivés jusqu'au Chalet du Père Noël en remplissant la mission avec succès !",
         getButtons: () => [{ label: "🚪 Entrer dans le chalet du Père Noël", action: () => goToScene('chalet_pere_noel_lutin') }]
       },
-
       chalet_pere_noel_lutin: {
         type: 'image', src: 'images/chalet_pere_noel_lutin.jpg', fallbackSrc: 'images/chalet_pere_noel.jpg', alt: 'Devant le chalet du Père Noël avec le lutin photographe', mapZoneId: 'chalet_pere_noel',
         text: "Le lutin photographe demande trois portraits de groupe, trois photographies de groupe afin de rentrer dans la maison du Père Noël.",
@@ -2421,7 +2559,6 @@
           { label: "🎡 Lancer la roue des groupes (1 à 6)", action: () => openWheelModal('santa_groups') }
         ]
       },
-
       chalet_pere_noel_interieur: {
         type: 'crossfade', baseSrc: 'images/pn1.jpeg', fadeSrc: SANTA_FINAL_PHOTO_CONFIG.elfImg, alt: 'Intérieur du chalet du Père Noël', mapZoneId: 'chalet_pere_noel',
         getText: () => {
@@ -2447,27 +2584,15 @@
           ];
         }
       },
-
       chalet_pere_noel_ateliers: {
-        type: 'image',
-        src: 'images/pn2.jpeg',
-        fallbackSrc: 'images/pn1.jpeg',
-        alt: 'Ateliers d’emballage du Père Noël',
-        mapZoneId: 'chalet_pere_noel',
+        type: 'image', src: 'images/pn2.jpeg', fallbackSrc: 'images/pn1.jpeg', alt: 'Ateliers d’emballage du Père Noël', mapZoneId: 'chalet_pere_noel',
         getText: () => (gameState.libraryTransitionReady
           ? "Les aventuriers arrivent dans une grande bibliothèque aux registres multiples, où une grande roue les attend également."
           : "Le Père Noël présente ses ateliers d'emballage de cadeaux où de nombreux lutins sont à la tâche dans une effervescence féerique."),
-        getButtons: () => (gameState.libraryTransitionReady
-          ? [{ label: "📚 Entrer dans la grande bibliothèque (pn3_2.jpeg)", action: () => goToScene('bibliotheque_roue_noel') }]
-          : [])
+        getButtons: () => (gameState.libraryTransitionReady ? [{ label: "📚 Entrer dans la grande bibliothèque (pn3_2.jpeg)", action: () => goToScene('bibliotheque_roue_noel') }] : [])
       },
-
       bibliotheque_roue_noel: {
-        type: 'library_wheel',
-        src: 'images/pn3_2.jpeg',
-        fallbackSrc: 'images/pn2.jpeg',
-        alt: 'Grande bibliothèque et Roue de Noël',
-        mapZoneId: 'chalet_pere_noel',
+        type: 'library_wheel', src: 'images/pn3_2.jpeg', fallbackSrc: 'images/pn2.jpeg', alt: 'Grande bibliothèque et Roue de Noël', mapZoneId: 'chalet_pere_noel',
         getText: () => `La bibliothèque semble recenser de nombreux ouvrages, cartes, photographies… (${gameState.libraryOpenedIds.length}/${LIBRARY_LOUPES.length} fiches consultées)`,
         getButtons: () => {
           const btns = [];
@@ -2481,7 +2606,6 @@
           return btns;
         }
       },
-
       chalet_bucherons: { type: 'image', src: 'images/bucherons.jpg', alt: 'Chalet Bûcherons', mapZoneId: 'chalet_bucherons', hoverLoupes: [{ left: '6.5%', top: '53%', priority: true, title: '🚣 Rames', text: "Rames disponibles.", onHover: () => { gameState.oarsLoupeClicked = true; renderActionsGrid(scenes.chalet_bucherons); } }], getText: () => "Chalet des Bûcherons.", getButtons: () => { const btns = []; if (gameState.oarsLoupeClicked && !gameState.oarsTaken) btns.push({ label: "🚣 Récupérer les rames", action: () => { gameState.oarsTaken = true; addInventoryItem('oars'); renderScene(); } }); btns.push({ label: "🚣 Embarcadère", action: () => goToScene('embarcadere_barque1') }); return btns; } },
       gare_telepherique: { type: 'image', src: 'images/10.impassegare.jpg', alt: 'Gare', mapZoneId: 'gare_telepherique', text: "Gare du Téléphérique.", getButtons: () => [{ label: "🚣 Embarcadère", action: () => goToScene('embarcadere_barque1') }] }
     };
@@ -2516,7 +2640,7 @@
     }
 
     function goToScene(sceneKey) {
-      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer(); clearSantaAteliersTimer(); clearLibraryTransitionTimer();
+      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer(); clearLibraryTransitionTimer();
       gameState.currentScene = sceneKey;
       gameState.reindeerArrivalBtnVisible = false;
       if (sceneKey === 'atelier_forgerons_interieur') { gameState.workshopEntered = true; gameState.doorLoupeHovered = false; }
@@ -2669,6 +2793,14 @@
         if (scene.hasMissionLoupe) { const b = document.createElement('button'); b.className = 'hotspot-loupe loupe-avion'; b.innerHTML = '🔍'; b.onclick = () => openVisualModal('images/missionnoel.jpg', '📁 ORDRE DE MISSION', '', true); mediaWrapper.appendChild(b); }
         if (scene.hasPanneauLoupe) { const b = document.createElement('button'); b.className = 'hotspot-loupe loupe-panneau'; b.innerHTML = '🔍'; b.onclick = () => openMapModal(); mediaWrapper.appendChild(b); }
         if (scene.hasMarcheLoupe) { const b = document.createElement('button'); b.className = 'hotspot-loupe loupe-roue-marche'; b.innerHTML = '🔍'; b.onclick = () => goToScene('marche_noel_roue'); mediaWrapper.appendChild(b); }
+        if (scene.hasMapZoom) {
+          const zBtn = document.createElement('button');
+          zBtn.type = 'button';
+          zBtn.className = 'hotspot-map-zoom';
+          zBtn.innerHTML = '🔍 Carte interactive';
+          zBtn.onclick = () => openMapModal();
+          mediaWrapper.appendChild(zBtn);
+        }
         if (Array.isArray(scene.hoverLoupes)) {
           scene.hoverLoupes.forEach((cfg) => {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'hotspot-loupe loupe-hover-only' + (cfg.priority ? ' loupe-priority' : ''); b.style.left = cfg.left; b.style.top = cfg.top; b.innerHTML = '🔍';
@@ -2882,7 +3014,7 @@
 
     function openWheelModal(mode = 'marche', photoPhase = 'workshop') {
       clearPhotoTimers(); gameState.wheelMode = mode; gameState.photoPhase = photoPhase;
-      gameState.currentSpinPlayer = null; gameState.santaCurrentSlice = null; gameState.currentSong = null; gameState.queenCardDrawn = false;
+      gameState.currentSpinPlayer = null; gameState.santaCurrentSlice = null; gameState.queenCardDrawn = false;
       const layoutEl = document.getElementById('wheelLayout'), headerTitle = document.getElementById('wheelModalHeaderTitle'), instrText = document.getElementById('wheelInstructionText'), photoPanel = document.getElementById('photoBoothPanel'), santaThumbs = document.getElementById('santaThumbsStrip'), finishPhotoBtn = document.getElementById('finishPhotoWheelBtn');
       layoutEl.className = 'wheel-layout'; photoPanel.style.display = 'none'; santaThumbs.style.display = 'none'; setPickedAvatarLetter(null);
 
@@ -2905,8 +3037,10 @@
         headerTitle.textContent = '🎡 ROUE À DÉFIS DE LA REINE';
         instrText.textContent = "Gagnez un maximum de mots magiques.";
       } else {
-        headerTitle.textContent = gameState.currentScene === 'bibliotheque_roue_noel' ? '🎡 ROUE DES DÉFIS DU PÈRE NOËL' : '🎡 ROUE DES DÉFIS — CHANSONS';
-        instrText.textContent = gameState.currentScene === 'bibliotheque_roue_noel' ? "Ultime épreuve : la Roue des défis du Père Noël !" : "Faites deviner une chanson.";
+        headerTitle.textContent = gameState.currentScene === 'bibliotheque_roue_noel' ? '🎡 ROUE DES DÉFIS DU PÈRE NOËL' : '🎡 ROUE DES DÉFIS — CHANSONS (MODE PAPIER)';
+        instrText.textContent = gameState.currentScene === 'bibliotheque_roue_noel' ? "Ultime épreuve : la Roue des défis du Père Noël !" : "Tirage papier à part : le titre de chanson n'est pas affiché à l'écran.";
+        document.getElementById('wheelPickedName').textContent = 'En attente du tirage';
+        document.getElementById('wheelSongPrompt').textContent = 'Cliquez sur « Lancer la roue » pour désigner un joueur (tirage papier).';
       }
       renderWheelRoster(); renderMagicWordsList(); updateWheelButtons(); drawChallengeWheel(); openModal('wheelModal');
     }
@@ -2918,7 +3052,6 @@
       list.innerHTML = players.map((p) => `<span class="wheel-roster-chip ${doneIds.includes(p.id) ? 'done' : ''}">${doneIds.includes(p.id) ? '✓ ' : ''}${p.name}</span>`).join('');
     }
 
-    function pickSongForPlayer(excludeSong = null) { const pool = SONGS_TO_GUESS.filter((s) => s !== excludeSong); return (pool.length ? pool : SONGS_TO_GUESS)[Math.floor(Math.random() * (pool.length ? pool.length : SONGS_TO_GUESS.length))]; }
     function drawMimeCardForCurrentPlayer() { gameState.queenCardDrawn = true; updateSongDisplay(); updateWheelButtons(); }
 
     function updateSongDisplay() {
@@ -2933,10 +3066,10 @@
       document.getElementById('wheelPickedName').textContent = gameState.currentSpinPlayer.name;
       if (gameState.wheelMode === 'photo') document.getElementById('wheelSongPrompt').innerHTML = `<strong>${gameState.currentSpinPlayer.name}</strong> doit loucher et tirer la langue.`;
       else if (gameState.wheelMode === 'queen') document.getElementById('wheelSongPrompt').innerHTML = `Carte mime pour <strong>${gameState.currentSpinPlayer.name}</strong>.`;
-      else document.getElementById('wheelSongPrompt').innerHTML = `Chanson : <strong>« ${gameState.currentSong} »</strong>.`;
+      else document.getElementById('wheelSongPrompt').innerHTML = `Joueur désigné : <strong>${gameState.currentSpinPlayer.name}</strong> (tirage papier à part, aucun titre affiché).`;
     }
 
-    function pickAnotherSongForCurrentPlayer() { gameState.currentSong = pickSongForPlayer(gameState.currentSong); gameState.songAttemptCount += 1; updateSongDisplay(); }
+    function pickAnotherSongForCurrentPlayer() { gameState.songAttemptCount += 1; updateSongDisplay(); }
 
     function spinChallengeWheel() {
       if (gameState.isSpinning || gameState.photoInProgress) return;
@@ -2971,7 +3104,7 @@
         if (curSlice !== lastWheelTickSlice) { lastWheelTickSlice = curSlice; playClickTick(720, 0.028, 0.045); }
         drawChallengeWheel();
         if (t < 1) requestAnimationFrame(step);
-        else { gameState.wheelRotation = startRot + totalDelta; drawChallengeWheel(); gameState.isSpinning = false; if (isSanta) gameState.santaCurrentSlice = SANTA_WHEEL_SLICES[targetIdx]; else gameState.currentSong = pickSongForPlayer(null); updateSongDisplay(); updateWheelButtons(); }
+        else { gameState.wheelRotation = startRot + totalDelta; drawChallengeWheel(); gameState.isSpinning = false; if (isSanta) gameState.santaCurrentSlice = SANTA_WHEEL_SLICES[targetIdx]; updateSongDisplay(); updateWheelButtons(); }
       }
       requestAnimationFrame(step);
     }
@@ -3110,7 +3243,7 @@
     }
 
     function resetGame() {
-      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearPhotoTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer(); clearSantaAteliersTimer(); clearLibraryTransitionTimer();
+      clearYetiButtonTimer(); clearGrotteWordsTimer(); clearTrapCrossfadeTimer(); clearLeaButtonTimer(); clearOpenTrapTimers(); clearAxeTimers(); clearPhotoTimers(); clearReindeerArrivalTimer(); clearSantaElfFadeTimer(); clearLibraryTransitionTimer();
       resetGlobalCountdown(); activeVideoKey = null; activeVideoSrc = null;
       Object.assign(gameState, {
         currentScene: 'bureau', aubergeCompleted: false, grandePlaceLocked: false, returnToPlace6Ready: false,
@@ -3130,7 +3263,7 @@
         trapCrossfadeDone: false, trapUnlockAttemptFailed: false, leaButtonVisible: false, refugeCodeUnlockedPhase: false,
         openTrapCrossfadeDone: false, openTrapButtonVisible: false, yetiButtonVisible: false, yetiDoorFadeStarted: false, pont3FadeStarted: false,
         chaletVideoPlayCount: 0, chaletVideoButtonVisible: false, pontVideoPlayCount: 0, tunnelButtonVisible: false, trainVideoEnded: false,
-        axePhase: 'prep', axeCountdownValue: 5, axeSeries2Completed: false, currentSpinPlayer: null, currentSong: null, songAttemptCount: 0,
+        axePhase: 'prep', axeCountdownValue: 5, axeSeries2Completed: false, currentSpinPlayer: null, songAttemptCount: 0,
         isSpinning: false, wheelRotation: 0, padlockDigits: [0,0,0,0], padlockErrorVisible: false
       });
       updateTeamDisplay(); renderQuestsPanel(); renderInventoryBar(); drawChallengeWheel(); renderScene();
