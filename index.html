@@ -424,6 +424,7 @@
           </div>
 
           <div class="actions-grid">
+            <button class="action-btn" id="santaModelWheelBtn" onclick="openSantaElfModelModal()" style="display:none;">📸 Modèles photographiques des lutins</button>
             <button class="action-btn" id="spinWheelBtn" onclick="spinChallengeWheel()">🎲 Lancer la roue</button>
             <button class="action-btn" id="drawMimeCardBtn" onclick="drawMimeCardForCurrentPlayer()" style="display:none;" disabled>🃏 Tirer une carte mime</button>
             <button class="action-btn" id="takePhotoBtn" onclick="startPhotoCountdown()" style="display:none;" disabled>📷 Faire la photo</button>
@@ -592,8 +593,8 @@
       }, 1000);
     }
 
-    /* ================= AUDIO & AMBIANCES SIMPLES ================= */
-    const audioEngine = { ctx: null, muted: false, ambientInterval: null, ambientMode: null };
+    /* ================= AUDIO : DÉCOMPTES & FLASH UNIQUEMENT ================= */
+    const audioEngine = { ctx: null, muted: false };
     function ensureAudioCtx() {
       if (audioEngine.muted) return null;
       if (!audioEngine.ctx) {
@@ -604,189 +605,66 @@
       return audioEngine.ctx;
     }
 
-    function stopAmbientAudio() {
-      if (audioEngine.ambientInterval) { clearInterval(audioEngine.ambientInterval); audioEngine.ambientInterval = null; }
-      audioEngine.ambientMode = null;
-    }
-
-    function playFireplaceCrackle() {
-      const ctx = ensureAudioCtx(); if (!ctx) return;
-      const bufSize = Math.floor(ctx.sampleRate * 0.14);
-      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) {
-        const env = Math.pow(1 - i / bufSize, 2.2);
-        const pop = Math.random() > 0.965 ? (Math.random() * 2 - 1) * 1.4 : (Math.random() * 2 - 1) * 0.18;
-        data[i] = pop * env;
-      }
-      const src = ctx.createBufferSource(); src.buffer = buf;
-      const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(1400 + Math.random() * 1400, ctx.currentTime); filter.Q.setValueAtTime(1.2, ctx.currentTime);
-      const gain = ctx.createGain(); gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start();
-    }
-
-    function playSleighBells() {
-      const ctx = ensureAudioCtx(); if (!ctx) return;
-      const now = ctx.currentTime;
-      const freqs = [1920, 2380, 2890, 3420];
-      const offsets = [0, 0.055, 0.11];
-      offsets.forEach((offset, stepIdx) => {
-        freqs.forEach((baseFreq, i) => {
-          const osc = ctx.createOscillator(); const gain = ctx.createGain();
-          const jitter = (Math.random() - 0.5) * 90;
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(baseFreq + jitter, now + offset);
-          osc.frequency.exponentialRampToValueAtTime((baseFreq + jitter) * 0.96, now + offset + 0.24);
-          const peak = (stepIdx === 0 ? 0.016 : 0.01) / (1 + i * 0.35);
-          gain.gain.setValueAtTime(0.0001, now + offset);
-          gain.gain.exponentialRampToValueAtTime(peak, now + offset + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.26);
-          osc.connect(gain); gain.connect(ctx.destination); osc.start(now + offset); osc.stop(now + offset + 0.28);
-        });
-      });
-    }
-
-    function playForgeHammer() {
-      const ctx = ensureAudioCtx(); if (!ctx) return;
-      const now = ctx.currentTime;
-      [880, 1320, 2110].forEach((freq, i) => {
-        const osc = ctx.createOscillator(); const gain = ctx.createGain();
-        osc.type = i === 0 ? 'triangle' : 'sine';
-        const jitter = (Math.random() - 0.5) * 35;
-        osc.frequency.setValueAtTime(freq + jitter, now);
-        osc.frequency.exponentialRampToValueAtTime((freq + jitter) * 0.92, now + 0.42);
-        const peak = 0.045 / (i + 1);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(peak, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-        osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.48);
-      });
-    }
-
-    function playAxeThud() {
-      const ctx = ensureAudioCtx(); if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator(); const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(125 + Math.random() * 20, now);
-      osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
-      osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.21);
-      const bufSize = Math.floor(ctx.sampleRate * 0.07);
-      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2.5);
-      const noise = ctx.createBufferSource(); noise.buffer = buf;
-      const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(480, now);
-      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.045, now);
-      noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination); noise.start(now);
-    }
-
-    function playWindBurst() {
-      const ctx = ensureAudioCtx(); if (!ctx) return;
-      const bufSize = Math.floor(ctx.sampleRate * 1.1);
-      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
-      const src = ctx.createBufferSource(); src.buffer = buf;
-      const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(340, ctx.currentTime); filter.Q.setValueAtTime(1.8, ctx.currentTime);
-      const gain = ctx.createGain(); gain.gain.setValueAtTime(0.055, ctx.currentTime);
-      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start();
-    }
-
-    function playReindeerFlightMagic() {
-      const ctx = ensureAudioCtx(); if (!ctx) return;
-      const now = ctx.currentTime;
-      playWindBurst();
-      playSleighBells();
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator(); const gain = ctx.createGain();
-        const start = now + i * 0.14;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, start);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.005, start + 0.9);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.014 / (1 + i * 0.25), start + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.15);
-        osc.connect(gain); gain.connect(ctx.destination); osc.start(start); osc.stop(start + 1.2);
-      });
-    }
-
-    function playMetallicClank() {
-      const ctx = ensureAudioCtx(); if (!ctx) return;
-      const osc = ctx.createOscillator(); const gain = ctx.createGain();
-      osc.type = 'square'; osc.frequency.setValueAtTime(210 + Math.random() * 90, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(95, ctx.currentTime + 0.16);
-      gain.gain.setValueAtTime(0.03, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.19);
-    }
-
-    function playIceCrack() {
-      const ctx = ensureAudioCtx(); if (!ctx) return;
-      const osc = ctx.createOscillator(); const gain = ctx.createGain();
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(1250 + Math.random() * 450, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(280, ctx.currentTime + 0.09);
-      gain.gain.setValueAtTime(0.035, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.11);
-    }
-
-    function updateSceneAmbientAudio(sceneKey) {
-      stopAmbientAudio();
-      if (audioEngine.muted) return;
-      if (['auberge_hall', 'auberge_bonne_porte', 'auberge_retour_hall'].includes(sceneKey)) {
-        audioEngine.ambientMode = 'fire';
-        playFireplaceCrackle();
-        audioEngine.ambientInterval = setInterval(() => {
-          playFireplaceCrackle();
-          if (Math.random() > 0.55) setTimeout(playFireplaceCrackle, 140 + Math.random() * 220);
-        }, 520);
-      } else if (['marche_noel', 'marche_noel_roue', 'marche_noel_chalets', 'chalet_lutins', 'chalet_marionnettes', 'chalet_jouets', 'chalet_ferme', 'video_liberation_marche'].includes(sceneKey)) {
-        audioEngine.ambientMode = 'bells';
-        playSleighBells();
-        audioEngine.ambientInterval = setInterval(() => {
-          playSleighBells();
-          if (Math.random() > 0.65) setTimeout(playSleighBells, 420);
-        }, 1900);
-      } else if (['atelier_forgerons_devant', 'lutin_forgeron', 'lutin_demo_grimace', 'atelier_forgerons_interieur', 'fers_magiques_forgerons'].includes(sceneKey)) {
-        audioEngine.ambientMode = 'forge';
-        playForgeHammer();
-        audioEngine.ambientInterval = setInterval(() => {
-          playForgeHammer();
-          if (Math.random() > 0.55) setTimeout(playForgeHammer, 280);
-        }, 1650);
-      } else if (['salle_entrainement_haches', 'lancer_hache_serie1', 'lancer_hache_serie2', 'hache_defi_valide'].includes(sceneKey)) {
-        audioEngine.ambientMode = 'axe';
-        playAxeThud();
-        audioEngine.ambientInterval = setInterval(() => {
-          playAxeThud();
-          if (Math.random() > 0.6) setTimeout(playAxeThud, 340);
-        }, 1850);
-      } else if (['video_rennes_pere_noel', 'chalet_pere_noel', 'byby_pere_noel', 'fin_helico_video', 'fin_arrivee_maison_video'].includes(sceneKey)) {
-        audioEngine.ambientMode = 'flight';
-        playReindeerFlightMagic();
-        audioEngine.ambientInterval = setInterval(() => { playReindeerFlightMagic(); }, 2800);
-      } else if (['motoneiges', 'approche', 'grande_place', 'embarcadere_barque1', 'depart_en_barque'].includes(sceneKey)) {
-        audioEngine.ambientMode = 'wind';
-        playWindBurst();
-        audioEngine.ambientInterval = setInterval(playWindBurst, 3400);
-      } else if (['gare_telepherique', 'gare_sans_batterie', 'gare_fonctionnelle', 'video_telepherique'].includes(sceneKey)) {
-        audioEngine.ambientMode = 'metal';
-        playMetallicClank();
-        audioEngine.ambientInterval = setInterval(playMetallicClank, 2600);
-      } else if (['grotte_qui_se_separe', 'video_grotte_yetis', 'video_grotte_yetis_fin', 'employes_prisonniers'].includes(sceneKey)) {
-        audioEngine.ambientMode = 'ice';
-        playIceCrack();
-        audioEngine.ambientInterval = setInterval(playIceCrack, 2100);
-      }
-    }
-
     function toggleAudioMute() {
       audioEngine.muted = !audioEngine.muted;
       const btn = document.getElementById('audioToggleBtn');
       if (btn) btn.textContent = audioEngine.muted ? '🔇 Son coupé' : '🔊 Son activé';
-      if (audioEngine.muted) stopAmbientAudio();
-      else updateSceneAmbientAudio(gameState.currentScene);
+    }
+
+    function playCountdownBeep(isFinal = false) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = isFinal ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(isFinal ? 1120 : 760, now);
+      osc.frequency.exponentialRampToValueAtTime(isFinal ? 1480 : 620, now + (isFinal ? 0.22 : 0.11));
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(isFinal ? 0.12 : 0.08, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + (isFinal ? 0.25 : 0.13));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + (isFinal ? 0.26 : 0.14));
+    }
+
+    function playCameraFlashSound() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const clickOsc = ctx.createOscillator();
+      const clickGain = ctx.createGain();
+      clickOsc.type = 'square';
+      clickOsc.frequency.setValueAtTime(1900, now);
+      clickOsc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
+      clickGain.gain.setValueAtTime(0.09, now);
+      clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+      clickOsc.connect(clickGain);
+      clickGain.connect(ctx.destination);
+      clickOsc.start(now);
+      clickOsc.stop(now + 0.045);
+
+      const bufSize = Math.floor(ctx.sampleRate * 0.14);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2.8);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2400, now);
+      filter.Q.setValueAtTime(0.9, now);
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.11, now);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
     }
 
     function playClickTick(freq = 540, duration = 0.045, gainVal = 0.08) {
@@ -908,6 +786,7 @@
     const WORKSHOP_PHOTO_TARGET_COUNT = 5;
     const WORKSHOP_PHOTO_ORDER = ['loic', 'jessica', 'lea', 'clara', 'xavier'];
     const REINDEER_PHOTO_ORDER = ['christopher', 'loeline', 'claudine', 'xavier', 'celine'];
+    const BINOCULARS_MAX_WATCHES = 3;
 
     const GROTTE_PROTECTION_WORDS = ["galaxie", "paillette", "etoile", "magie"];
     const GROTTE_SECRET_WORD = "etoile";
@@ -971,6 +850,7 @@
       grotteFeedbackMessage: "", grotteWordsVisible: false, grotteSecretWordArmed: false, yetiDoorClosingArmed: false,
       visualRiddleMessage: "", alphaLockIndices: [0, 0, 0, 0, 0], refugeLockIndices: [0, 0, 0, 0],
       staffFreed: false, chestLockDiscovered: false, chestOpened: false, batteryInstalled: false, refugeCarpetInspected: false,
+      binocularsWatchCount: 0,
       trapCrossfadeDone: false, trapUnlockAttemptFailed: false, leaButtonVisible: false, refugeCodeUnlockedPhase: false,
       openTrapCrossfadeDone: false, openTrapButtonVisible: false, yetiButtonVisible: false, yetiDoorFadeStarted: false, pont3FadeStarted: false,
       chaletVideoPlayCount: 0, chaletVideoButtonVisible: false, pontVideoPlayCount: 0, tunnelButtonVisible: false,
@@ -1054,16 +934,16 @@
         if (gameState.currentScene !== seriesKey) return;
         gameState.axePhase = 'countdown';
         gameState.axeCountdownValue = 5;
-        playClickTick(680, 0.06, 0.07);
+        playCountdownBeep(false);
         renderScene();
         axeCountdownIntervalId = setInterval(() => {
           if (gameState.currentScene !== seriesKey) { clearAllTimers(); return; }
           gameState.axeCountdownValue -= 1;
-          if (gameState.axeCountdownValue > 0) { playClickTick(680, 0.06, 0.07); renderScene(); }
+          if (gameState.axeCountdownValue > 0) { playCountdownBeep(gameState.axeCountdownValue === 1); renderScene(); }
           else {
             clearInterval(axeCountdownIntervalId); axeCountdownIntervalId = null;
             gameState.axePhase = 'launch';
-            playClickTick(920, 0.12, 0.1);
+            playCountdownBeep(true);
             renderScene();
             axeLaunchTimerId = setTimeout(() => {
               if (gameState.currentScene !== seriesKey) return;
@@ -1162,6 +1042,7 @@
 
       let remaining = 5;
       countNumEl.style.display = 'block'; countNumEl.textContent = String(remaining);
+      playCountdownBeep(false);
       captionEl.textContent = choiceKey === 'trio'
         ? 'Décompte : pose tous les trois avec Clara, Lucas et Jessica !'
         : 'Décompte : pose à deux avec Jessica et Clara !';
@@ -1169,10 +1050,13 @@
 
       photoCountdownIntervalId = setInterval(() => {
         remaining -= 1;
-        if (remaining > 0) countNumEl.textContent = String(remaining);
-        else {
+        if (remaining > 0) {
+          countNumEl.textContent = String(remaining);
+          playCountdownBeep(remaining === 1);
+        } else {
           clearInterval(photoCountdownIntervalId); photoCountdownIntervalId = null;
           countNumEl.style.display = 'none';
+          playCameraFlashSound();
           flashEl.classList.add('active'); photoFlashTimerId = setTimeout(() => flashEl.classList.remove('active'), 420);
           devLabelEl.style.display = 'block';
           photoRevealTimerId = setTimeout(() => {
@@ -1267,11 +1151,13 @@
       let remaining = seconds;
       countNumEl.style.display = 'block';
       countNumEl.textContent = String(remaining);
+      playCountdownBeep(remaining === 1);
 
       santaFinaleInterval = setInterval(() => {
         remaining -= 1;
         if (remaining > 0) {
           countNumEl.textContent = String(remaining);
+          playCountdownBeep(remaining === 1);
         } else {
           clearInterval(santaFinaleInterval);
           santaFinaleInterval = null;
@@ -1283,6 +1169,7 @@
 
     function triggerWhiteFlash(flashEl) {
       if (!flashEl) return;
+      playCameraFlashSound();
       flashEl.classList.add('active');
       santaFinaleTimers.push(setTimeout(() => flashEl.classList.remove('active'), 420));
     }
@@ -1556,8 +1443,10 @@
         alt: 'Le Pont',
         mapZoneId: 'vieux_pont',
         getText: () => {
+          if (gameState.marcheCompleted) {
+            return "Les aventuriers réunis arrivent devant un lutin grognon et médisant : il demande de l'argent pour vous laisser passer. Avec l'équipe au complet, vous pouvez lui remettre l'argent pour traverser.";
+          }
           const base = "Claudine, Léa et Christopher arrivent devant un lutin grognon et médisant, il demande de l'argent pour vous laisser passer.";
-          if (gameState.marcheCompleted) return `${base} Avec l'équipe au complet, vous pouvez lui remettre l'argent pour traverser.`;
           if (gameState.aubergeCompleted) return `${base} Même avec les renforts, il refuse toujours de laisser passer le groupe sans paiement.`;
           return `${base} À trois, le passage reste bloqué tant qu'il n'a pas reçu son dû.`;
         },
@@ -1652,7 +1541,7 @@
       },
       reine_des_glaces_quai: {
         type: 'image', src: 'images/arrivee-reine-des-glaces.jpg', alt: 'Reine des Glaces', mapZoneId: 'embarcadere_gele',
-        text: "Bienvenue dans mon royaume glacé ! Je vous remercie d'être venus jusqu'à moi, et je peux vous accompagner dans votre mission. La suite du parcours peut être dangereuse : je vous propose de gagner un précieux mot secret qui vous permettra de vous protéger, utilisez-le à bon escient.",
+        text: "Arrivé sur le quai, la Reine des Glaces accueille le groupe d'aventuriers : « Bienvenue dans mon royaume glacé ! Je vous remercie d'être venus jusqu'à moi, et je peux vous accompagner dans votre mission. La suite du parcours peut être dangereuse : je vous propose de gagner un précieux mot secret qui vous permettra de vous protéger, utilisez-le à bon escient. »",
         getButtons: () => [{ label: "🎡 Découvrir la roue à défis de la Reine", action: () => goToScene('reine_roue_defis') }]
       },
       reine_roue_defis: {
@@ -1784,8 +1673,43 @@
         text: "LÉA : « J'ai l'impression que dans ce livre, on a une partie de la réponse. Regardez, sur les montagnes, il y a d'apparentes formes qui ont l'air de représenter des chiffres. Il suffirait d'utiliser nos jumelles pour regarder à travers les grandes fenêtres. »",
         getButtons: () => (gameState.leaButtonVisible ? [{ label: "🔭 Demander à Lison de vérifier à travers la fenêtre", action: () => goToScene('observation_jumelles_lison') }] : [])
       },
-      observation_jumelles_lison: { type: 'image', src: 'images/jumelles.jpg', alt: 'Jumelles', mapZoneId: 'refuge_altitude', text: "Lison est montée sur une chaise et observe les grandes fenêtres du refuge avec ses jumelles.", getButtons: () => [{ label: "🔭 Voir l’observation de Lison", action: () => goToScene('video_jumelles_lison') }] },
-      video_jumelles_lison: { type: 'video', src: 'videos/jumelles.mp4', mapZoneId: 'refuge_altitude', text: "Observation à travers les jumelles de Lison.", getButtons: () => [{ label: "🔒 Revenir au cadenas de la trappe", action: () => { gameState.refugeCodeUnlockedPhase = true; goToScene('cadenas_refuge'); } }] },
+      observation_jumelles_lison: {
+        type: 'image', src: 'images/jumelles.jpg', alt: 'Jumelles', mapZoneId: 'refuge_altitude',
+        text: "Lison est montée sur une chaise et observe les grandes fenêtres du refuge avec ses jumelles.",
+        getButtons: () => [{
+          label: "🔭 Voir l’observation de Lison",
+          action: () => {
+            if (gameState.binocularsWatchCount === 0) gameState.binocularsWatchCount = 1;
+            goToScene('video_jumelles_lison');
+          }
+        }]
+      },
+      video_jumelles_lison: {
+        type: 'video', src: 'videos/jumelles.mp4', mapZoneId: 'refuge_altitude',
+        getText: () => `Observation à travers les jumelles de Lison (${Math.min(gameState.binocularsWatchCount, BINOCULARS_MAX_WATCHES)} / ${BINOCULARS_MAX_WATCHES}).`,
+        getButtons: () => {
+          const btns = [];
+          if (gameState.binocularsWatchCount < BINOCULARS_MAX_WATCHES) {
+            btns.push({
+              label: `🔭 Regarder à nouveau dans les jumelles (${gameState.binocularsWatchCount + 1}/${BINOCULARS_MAX_WATCHES})`,
+              action: () => {
+                gameState.binocularsWatchCount += 1;
+                renderScene();
+                const vid = document.querySelector('#mediaWrapper video');
+                if (vid) {
+                  vid.currentTime = 0;
+                  vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+                }
+              }
+            });
+          }
+          btns.push({
+            label: "🔒 Revenir au cadenas de la trappe",
+            action: () => { gameState.refugeCodeUnlockedPhase = true; goToScene('cadenas_refuge'); }
+          });
+          return btns;
+        }
+      },
       trappe_ouverte_refuge: { type: 'crossfade', baseSrc: 'images/trappe.jpg', fadeSrc: 'images/trappeouverte.jpg', mapZoneId: 'refuge_altitude', text: "Le cadenas du refuge s'ouvre et la trappe se soulève !", getButtons: () => (gameState.openTrapButtonVisible ? [{ label: "⬇️ Descendre dans la trappe", action: () => goToScene('hyperloop_station') }] : []) },
       hyperloop_station: { type: 'image', src: 'images/hyperloop.jpg', alt: 'Hyperloop', mapZoneId: 'refuge_altitude', text: "Sous la trappe, au bout d'un long escalier souterrain éclairé de guirlandes, les aventuriers découvrent un train Hyperloop prêt à partir !", getButtons: () => [{ label: "🚄 Prendre le train", action: () => goToScene('train_video') }] },
       train_video: {
@@ -2097,7 +2021,6 @@
       gameState.currentScene = sceneKey;
       gameState.aubergeDoorLockedPopup = false;
       gameState.reindeerArrivalBtnVisible = false;
-      updateSceneAmbientAudio(sceneKey);
       if (sceneKey === 'atelier_forgerons_interieur') { gameState.workshopEntered = true; gameState.doorLoupeHovered = false; }
       if (sceneKey === 'hache_defi_valide') gameState.axeTrainingCompleted = true;
       if (sceneKey === 'sortie_grotte') { gameState.exitedCave = true; removeInventoryItem('magic_words_set'); removeInventoryItem('right_cave_path'); }
@@ -2434,13 +2357,17 @@
       validateBtn.disabled = true; validateBtn.style.display = 'inline-flex'; validateBtn.textContent = '✅ Valider le cliché et passer au personnage suivant'; retakeBtn.style.display = 'none';
       photoImgEl.style.display = 'none'; photoImgEl.classList.remove('fade-out-photo'); devLabelEl.style.display = 'none';
       let remaining = 5; countNumEl.style.display = 'block'; countNumEl.textContent = String(remaining);
+      playCountdownBeep(false);
       captionEl.textContent = isSanta ? `Décompte : pose collective pour ${label} !` : `Décompte : ${label} doit loucher et tirer la langue !`;
       popupEl.classList.add('active');
       photoCountdownIntervalId = setInterval(() => {
         remaining -= 1;
-        if (remaining > 0) countNumEl.textContent = String(remaining);
-        else {
+        if (remaining > 0) {
+          countNumEl.textContent = String(remaining);
+          playCountdownBeep(remaining === 1);
+        } else {
           clearInterval(photoCountdownIntervalId); photoCountdownIntervalId = null; countNumEl.style.display = 'none';
+          playCameraFlashSound();
           flashEl.classList.add('active'); photoFlashTimerId = setTimeout(() => flashEl.classList.remove('active'), 420);
           devLabelEl.style.display = 'block';
           photoRevealTimerId = setTimeout(() => {
@@ -2639,6 +2566,7 @@
       const allDone = isSanta ? gameState.santaFinished : (isPhoto ? getActiveDoneIds().length >= getPhotoTargetCount() : getActiveDoneIds().length >= getActivePlayers().length);
       const hasActive = isSanta ? Boolean(gameState.santaCurrentSlice) && !gameState.isSpinning : Boolean(gameState.currentSpinPlayer) && !gameState.isSpinning;
       const canPhotoSanta = isSanta && hasActive && gameState.santaCurrentSlice.groupId && !gameState.santaDoneGroupIds.includes(gameState.santaCurrentSlice.groupId);
+      document.getElementById('santaModelWheelBtn').style.display = isSanta ? 'inline-flex' : 'none';
       document.getElementById('spinWheelBtn').disabled = gameState.isSpinning || gameState.photoInProgress || allDone;
       document.getElementById('drawMimeCardBtn').style.display = isQueen ? 'inline-flex' : 'none'; document.getElementById('drawMimeCardBtn').disabled = !isQueen || !hasActive || gameState.queenCardDrawn;
       document.getElementById('takePhotoBtn').style.display = (isPhoto || isSanta) ? 'inline-flex' : 'none'; document.getElementById('takePhotoBtn').disabled = isSanta ? !canPhotoSanta : !(isPhoto && hasActive);
@@ -2719,7 +2647,7 @@
     }
 
     function resetGame() {
-      clearAllTimers(); hideTopHoverClue(); stopAmbientAudio(); resetGlobalCountdown(); activeVideoKey = null; activeVideoSrc = null;
+      clearAllTimers(); hideTopHoverClue(); resetGlobalCountdown(); activeVideoKey = null; activeVideoSrc = null;
       Object.assign(gameState, {
         currentScene: 'bureau', aubergeCompleted: false, aubergeDoorLockedPopup: false, grandePlaceLocked: false, returnToPlace6Ready: false,
         marcheCompleted: false, pontCompleted: false, embarcadereCompleted: false, oarsLoupeClicked: false, oarsTaken: false, blanketPlaced: false,
@@ -2738,6 +2666,7 @@
         grotteFeedbackMessage: "", grotteWordsVisible: false, grotteSecretWordArmed: false, yetiDoorClosingArmed: false,
         visualRiddleMessage: "", alphaLockIndices: [0,0,0,0,0], refugeLockIndices: [0,0,0,0],
         staffFreed: false, chestLockDiscovered: false, chestOpened: false, batteryInstalled: false, refugeCarpetInspected: false,
+        binocularsWatchCount: 0,
         trapCrossfadeDone: false, trapUnlockAttemptFailed: false, leaButtonVisible: false, refugeCodeUnlockedPhase: false,
         openTrapCrossfadeDone: false, openTrapButtonVisible: false, yetiButtonVisible: false, yetiDoorFadeStarted: false, pont3FadeStarted: false,
         chaletVideoPlayCount: 0, chaletVideoButtonVisible: false, pontVideoPlayCount: 0, tunnelButtonVisible: false,
