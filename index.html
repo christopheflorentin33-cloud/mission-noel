@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 80</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 81</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -343,7 +343,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 80</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 81</div>
       </div>
 
       <div class="side-panel-section">
@@ -1142,6 +1142,25 @@
       ];
     }
 
+    function jumpToForgeronShortcut() {
+      gameState.aubergeCompleted = true;
+      gameState.marcheCompleted = true;
+      gameState.pontCompleted = true;
+      gameState.embarcadereCompleted = true;
+      gameState.staffFreed = true;
+      gameState.exitedCave = true;
+      gameState.batteryInstalled = true;
+      gameState.postHyperloopUnlocked = true;
+      gameState.workshopEntered = false;
+      gameState.doorLoupeHovered = false;
+      gameState.axeTrainingCompleted = false;
+      gameState.magicHorseshoesUnlocked = false;
+      gameState.teamSize = 10;
+      updateTeamDisplay();
+      renderQuestsPanel();
+      goToScene('atelier_forgerons_devant');
+    }
+
     function jumpToSantaChaletShortcut() {
       gameState.aubergeCompleted = true;
       gameState.marcheCompleted = true;
@@ -1420,7 +1439,8 @@
         text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Aujourd’hui, nous faisons de nouveau appel à votre agence pour une nouvelle aventure : Noël est encore en danger ! Il faudra être pleinement collaboratifs, travailler ensemble, observer tous les détails et n’hésitez pas à prendre des notes.",
         getButtons: () => [
           { label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') },
-          { label: "⚡ [TEST] Raccourci entrée chalet du Père Noël", shortcut: true, action: () => jumpToSantaChaletShortcut() }
+          { label: "⚡ [TEST] Raccourci Forgeron", shortcut: true, action: () => jumpToForgeronShortcut() },
+          { label: "⚡ [TEST] Raccourci Chalet Père Noël", shortcut: true, action: () => jumpToSantaChaletShortcut() }
         ]
       },
       avion: {
@@ -2132,7 +2152,7 @@
         if (scene.type === 'handwritten_finale') {
           const box = document.createElement('div');
           box.className = 'handwritten-finale-stage';
-          box.innerHTML = `<div class="handwritten-finale-text">Joyeux Noël 2026</div><div class="handwritten-finale-sub">🎄 Mission Noël — Index n° 80</div>`;
+          box.innerHTML = `<div class="handwritten-finale-text">Joyeux Noël 2026</div><div class="handwritten-finale-sub">🎄 Mission Noël — Index n° 81</div>`;
           mediaWrapper.appendChild(box);
         } else if (scene.type === 'santa_tour_memories') {
           if (gameState.santaTourStep === 'memory_media') {
@@ -2694,9 +2714,10 @@
         finalGroupPhotoTaken: false,
         libraryTransitionReady: false, hoveredLibraryLoupeId: null, libraryOpenedIds: [], reindeerArrivalBtnVisible: false,
         postHyperloopUnlocked: false, workshopEntered: false, doorLoupeHovered: false, axeTrainingCompleted: false, magicHorseshoesUnlocked: false,
-        exitedCave: false, reachedSantaChalet: false, reindeerDeliveredToSanta: false, revealedMagicWordsCount: 0, lastAppearedWordIndex: -1,
-        queenChallengeFinished: false, queenCardDrawn: false, grotteFeedbackMessage: "", grotteWordsVisible: false, grotteSecretWordArmed: false,
-        yetiDoorClosingArmed: false, visualRiddleMessage: "", alphaLockIndices: [0,0,0,0,0], refugeLockIndices: [0,0,0,0],
+        exitedCave: false, reachedSantaChalet: false, reindeerDeliveredToSanta: false,
+        revealedMagicWordsCount: 0, lastAppearedWordIndex: -1, queenChallengeFinished: false, queenCardDrawn: false,
+        grotteFeedbackMessage: "", grotteWordsVisible: false, grotteSecretWordArmed: false, yetiDoorClosingArmed: false,
+        visualRiddleMessage: "", alphaLockIndices: [0,0,0,0,0], refugeLockIndices: [0,0,0,0],
         staffFreed: false, chestLockDiscovered: false, chestOpened: false, batteryInstalled: false, refugeCarpetInspected: false,
         trapCrossfadeDone: false, trapUnlockAttemptFailed: false, leaButtonVisible: false, refugeCodeUnlockedPhase: false,
         openTrapCrossfadeDone: false, openTrapButtonVisible: false, yetiButtonVisible: false, yetiDoorFadeStarted: false, pont3FadeStarted: false,
