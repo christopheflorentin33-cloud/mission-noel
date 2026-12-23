@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 77</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 78</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -263,7 +263,7 @@
     .fullscreen-photo-stage { position: relative; flex: 1; width: 100%; min-height: 320px; background: #040914; border: 3px solid #fde68a; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .fullscreen-countdown-num { color: #ffffff; font-size: clamp(5rem, 15vw, 11rem); font-weight: 900; line-height: 1; text-shadow: 0 0 36px rgba(255, 255, 255, 0.95), 0 10px 30px rgba(0, 0, 0, 0.85); z-index: 10; user-select: none; }
     .fullscreen-developing-label { color: #ffffff; font-size: clamp(1.3rem, 2.5vw, 2rem); font-weight: 800; text-align: center; padding: 16px; z-index: 10; }
-    .fullscreen-photo-stage img.captured-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; z-index: 10; transition: opacity 1.3s ease-in-out; opacity: 1; }
+    .fullscreen-photo-stage img.captured-photo, .fullscreen-photo-stage video.captured-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; z-index: 10; transition: opacity 1.3s ease-in-out; opacity: 1; }
     .fullscreen-photo-stage img.captured-photo.fade-out-photo { opacity: 0; }
     .fullscreen-photo-flash { position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 250; transition: opacity 0.14s ease-out; box-shadow: inset 0 0 160px #ffffff; }
     .fullscreen-photo-flash.active { opacity: 1; transition: none; }
@@ -312,7 +312,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 77</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 78</div>
       </div>
 
       <div class="side-panel-section">
@@ -859,13 +859,14 @@
     /* BIBLIOTHÈQUE DES MÉMOIRES (10 BOUTONS / 11 PARTICIPANTS) */
     const MEMORY_ARCHIVE_CONFIG = {
       tourStageDurationMs: 9000,
-      memoryIntroDurationMs: 11000,
+      hallStageDurationMs: 12000,
+      memoryIntroDurationMs: 15000,
       memoryImageDurationMs: 4000,
       workshopImg: 'images/pn2.jpeg',
       hallImg: 'images/hallrennes.jpeg',
       memoryImg: 'images/memoire.jpeg',
       characters: [
-        { id: 'claudine', name: 'Claudine', question: "Dans la première série, quel était le personnage qui a réalisé le meilleur score de la série ?", options: ['Loïc', 'Loéline'], correctIndex: 1, img: 'images/clo.jpeg', video: 'videos/memoire_claudine.mp4' },
+        { id: 'claudine', name: 'Claudine', question: "Dans la première série, quel était le personnage qui a réalisé le meilleur score de la série ?", options: ['Loïc', 'Loéline'], correctIndex: 1, img: 'images/clo.jpeg', video: 'videos/videoe1.mp4' },
         { id: 'jessica', name: 'Jessica', question: "Dans l'auberge, qu'est-ce qui était posé sur la table ?", options: ['Une tasse de thé', 'Une tasse de café'], correctIndex: 0, img: 'images/jess.jpeg', video: 'videos/videoe4.mp4' },
         { id: 'loic', name: 'Loïc', question: "Dans l'auberge, comment s'appelait la porte derrière laquelle se trouvait le yéti ?", options: ['La descente du Grand Sapin', "L'avalanche du Grand Sapin"], correctIndex: 1, img: 'images/lo.jpeg', video: 'videos/videoe2.mp4' },
         { id: 'lea', name: 'Léa', question: "Dans le chalet des lutins, comment se nomme le lutin chargé des finitions dorées ?", options: ['Gaspar', 'Barnabé'], correctIndex: 1, img: 'images/lea.jpeg', video: 'videos/videoe5.mp4' },
@@ -960,9 +961,22 @@
     let santaTourTimer1 = null, santaTourTimer2 = null, santaTourTimer3 = null, memoryMediaTimerId = null;
     let axePrepTimerId = null, axeCountdownIntervalId = null, axeLaunchTimerId = null;
     let photoCountdownIntervalId = null, photoRevealTimerId = null, photoFlashTimerId = null, photoBadToAngryTimerId = null, photoBadToAngryFadeTimerId = null;
+    let santaFinaleTimers = [], santaFinaleInterval = null;
     let lastWheelTickSlice = -1, activeVideoKey = null, activeVideoSrc = null;
 
+    function clearSantaFinaleSequence() {
+      santaFinaleTimers.forEach((id) => clearTimeout(id));
+      santaFinaleTimers = [];
+      if (santaFinaleInterval !== null) {
+        clearInterval(santaFinaleInterval);
+        santaFinaleInterval = null;
+      }
+      const flashEl = document.getElementById('fullscreenPhotoFlash');
+      if (flashEl) flashEl.classList.remove('active');
+    }
+
     function clearAllTimers() {
+      clearSantaFinaleSequence();
       [
         yetiButtonTimerId, yetiDoorFadeTimerId, pont3FadeTimerId, grotteWordsTimerId,
         trapCrossfadeTimerId, trapCrossfadeFinishTimerId, leaButtonTimerId,
@@ -1167,7 +1181,7 @@
       }, 1000);
     }
 
-    /* ================= SÉQUENCE 3 ÉTAPES (9–11S + FONDU) & BIBLIOTHÈQUE DES MÉMOIRES ================= */
+    /* ================= SÉQUENCE 3 ÉTAPES (9–12–15S + FONDU) & BIBLIOTHÈQUE DES MÉMOIRES ================= */
     function startSantaTourSequence() {
       clearAllTimers();
       gameState.santaTourStep = 'workshop';
@@ -1191,7 +1205,7 @@
             gameState.santaTourStep = 'memory_hub';
             renderScene();
           }, MEMORY_ARCHIVE_CONFIG.memoryIntroDurationMs);
-        }, MEMORY_ARCHIVE_CONFIG.tourStageDurationMs);
+        }, MEMORY_ARCHIVE_CONFIG.hallStageDurationMs);
       }, MEMORY_ARCHIVE_CONFIG.tourStageDurationMs);
     }
 
@@ -1243,10 +1257,132 @@
       renderScene();
     }
 
+    function runFullscreenCountdown(countNumEl, seconds, onComplete) {
+      let remaining = seconds;
+      countNumEl.style.display = 'block';
+      countNumEl.textContent = String(remaining);
+
+      santaFinaleInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          countNumEl.textContent = String(remaining);
+        } else {
+          clearInterval(santaFinaleInterval);
+          santaFinaleInterval = null;
+          countNumEl.style.display = 'none';
+          onComplete();
+        }
+      }, 1000);
+    }
+
+    function triggerWhiteFlash(flashEl) {
+      if (!flashEl) return;
+      flashEl.classList.add('active');
+      santaFinaleTimers.push(setTimeout(() => flashEl.classList.remove('active'), 420));
+    }
+
     function startFinalGroupPhotoFromMemory() {
+      clearAllTimers();
+      clearSantaFinaleSequence();
+
       gameState.finalGroupPhotoTaken = true;
       gameState.santaTourStep = 'final_group_photo';
       renderScene();
+
+      const popupEl = document.getElementById('photoBoothModal');
+      const titleEl = document.getElementById('photoModalTitle');
+      const counterEl = document.getElementById('photoModalCounter');
+      const stageEl = document.getElementById('fullscreenPhotoStage');
+      const countNumEl = document.getElementById('fullscreenCountdownNum');
+      const devLabelEl = document.getElementById('fullscreenDevelopingLabel');
+      const photoImgEl = document.getElementById('fullscreenCapturedPhoto');
+      const captionEl = document.getElementById('fullscreenPhotoCaption');
+      const validateBtn = document.getElementById('validatePhotoPopupBtn');
+      const retakeBtn = document.getElementById('retakeXavierPhotoBtn');
+      const flashEl = document.getElementById('fullscreenPhotoFlash');
+
+      const oldVid = stageEl.querySelector('video.finale-photo-video');
+      if (oldVid) oldVid.remove();
+
+      titleEl.textContent = '📷 PHOTO SOUVENIR FINALE — PÈRE NOËL';
+      counterEl.textContent = 'Étape finale';
+      retakeBtn.style.display = 'none';
+      validateBtn.style.display = 'inline-flex';
+      validateBtn.disabled = true;
+      validateBtn.textContent = '✅ Terminer la séance photo';
+      validateBtn.onclick = () => {
+        clearSantaFinaleSequence();
+        const vid = stageEl.querySelector('video.finale-photo-video');
+        if (vid) { vid.pause(); vid.remove(); }
+        popupEl.classList.remove('active');
+      };
+
+      stageEl.style.background = '#000000';
+      devLabelEl.style.display = 'none';
+      photoImgEl.style.display = 'none';
+      photoImgEl.classList.remove('fade-out-photo');
+      captionEl.textContent = 'Préparez-vous pour la photo avec le Père Noël…';
+      popupEl.classList.add('active');
+
+      runFullscreenCountdown(countNumEl, 5, () => {
+        triggerWhiteFlash(flashEl);
+        attachPlaceholderFallback(photoImgEl, 'images/photopna2.jpeg', 'images/pere_noel_debout.jpg');
+        photoImgEl.src = 'images/photopna2.jpeg';
+        photoImgEl.style.opacity = '1';
+        photoImgEl.style.display = 'block';
+        captionEl.textContent = 'Préparation de la photo de groupe…';
+
+        santaFinaleTimers.push(setTimeout(() => {
+          captionEl.textContent = "Vous avez raison, il manque quelqu'un : demandons à Christophe de venir nous rejoindre…";
+
+          santaFinaleTimers.push(setTimeout(() => {
+            photoImgEl.style.display = 'none';
+            stageEl.style.background = '#000000';
+            devLabelEl.style.display = 'block';
+            devLabelEl.textContent = "Maintenant que vous êtes tous au complet, je peux vous livrer le vrai secret de Noël : les aventuriers de l'année dernière connaissent déjà ce secret.";
+            captionEl.textContent = '';
+
+            santaFinaleTimers.push(setTimeout(() => {
+              devLabelEl.style.display = 'none';
+              runFullscreenCountdown(countNumEl, 5, () => {
+                triggerWhiteFlash(flashEl);
+                photoImgEl.style.transition = 'opacity 1.6s ease-in-out';
+                photoImgEl.style.opacity = '0';
+                attachPlaceholderFallback(photoImgEl, 'images/photopna3.jpeg', 'images/photopna2.jpeg');
+                photoImgEl.src = 'images/photopna3.jpeg';
+                photoImgEl.style.display = 'block';
+                requestAnimationFrame(() => { photoImgEl.style.opacity = '1'; });
+
+                const finalCaption = "Le plus important à Noël est de garder son âme d'enfant !";
+                captionEl.textContent = finalCaption;
+
+                santaFinaleTimers.push(setTimeout(() => {
+                  const vid = document.createElement('video');
+                  vid.className = 'captured-photo finale-photo-video';
+                  vid.src = 'videos/videophotopn.mp4';
+                  vid.playsInline = true;
+                  vid.preload = 'auto';
+                  vid.style.opacity = '0';
+                  vid.style.transition = 'opacity 1.6s ease-in-out';
+                  vid.addEventListener('error', () => {
+                    captionEl.textContent = `${finalCaption} (Fichier vidéo à déposer : videos/videophotopn.mp4)`;
+                    validateBtn.disabled = false;
+                  });
+                  vid.addEventListener('ended', () => { validateBtn.disabled = false; });
+                  stageEl.appendChild(vid);
+                  requestAnimationFrame(() => { vid.style.opacity = '1'; });
+                  photoImgEl.style.opacity = '0';
+                  vid.play().catch(() => {
+                    vid.muted = true;
+                    vid.play().catch(() => {});
+                  });
+                  validateBtn.disabled = false;
+                }, 3000));
+              });
+            }, 5000));
+          }, 5000));
+        }, 3000));
+      });
     }
 
     const scenes = {
@@ -1740,7 +1876,7 @@
             return "« Voici mon grand hall terminal sous verrière : les lutins acheminent les hottes gorgées de cadeaux et déploient les outils télescopiques pendant que nos attelages de rennes se préparent à décoller vers la nature. Sans cette chaîne, aucune tournée ne pourrait s'accomplir. »";
           }
           if (gameState.santaTourStep === 'memory_intro') {
-            return "« Suivez-moi sans bouton : je vais vous ouvrir l'endroit le plus secret de mon royaume, dont personne n'a pratiquement accès… la Bibliothèque des Mémoires. Les éléments sont accessibles en répondant à une question concernant l'aventure que vous venez de vivre, et seule la bonne réponse vous donnera accès à cette mémoire (1 seule chance, sinon l'accès est bloqué à jamais). »";
+            return "« Je vais vous ouvrir l'endroit le plus secret de mon royaume, dont personne n'a pratiquement accès… la Bibliothèque des Mémoires. Les éléments sont accessibles en répondant à une question concernant l'aventure que vous venez de vivre, et seule la bonne réponse vous donnera accès à cette mémoire (1 seule chance, sinon l'accès est bloqué à jamais). »";
           }
           if (gameState.santaTourStep === 'memory_question') {
             const c = MEMORY_ARCHIVE_CONFIG.characters.find((x) => x.id === gameState.memoryActiveId);
@@ -1751,7 +1887,7 @@
           }
           if (gameState.santaTourStep === 'memory_media') {
             const c = MEMORY_ARCHIVE_CONFIG.characters.find((x) => x.id === gameState.memoryActiveId);
-            return c ? (gameState.memoryMediaPhase === 'video' ? `Souvenir vidéo d'enfance de ${c.name}…` : `Cliché d'enfance de ${c.name} (fondu vers la vidéo dans 4 secondes)…`) : '';
+            return c ? (gameState.memoryMediaPhase === 'video' ? `Souvenir vidéo d'enfance de ${c.name}…` : `Cliché d'enfance de ${c.name}…`) : '';
           }
           if (gameState.santaTourStep === 'final_group_photo') {
             return "« J'espère que ces souvenirs vous seront agréables. Ils sont dans cette bibliothèque des mémoires car ils nous servent et me servent à conserver vos différentes personnalités, vos goûts, vos rêves, vos désirs de façon à toujours vous faire toujours plus plaisir. Maintenant, je vous propose, car il commence à faire un peu tard, de prendre une photo souvenir avant de vous laisser repartir : prenons une photo tous ensemble avec le Père Noël. »";
