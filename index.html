@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 75</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 76</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -312,7 +312,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 75</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 76</div>
       </div>
 
       <div class="side-panel-section">
@@ -579,6 +579,79 @@
       audioEngine.ambientMode = null;
     }
 
+    function playFireplaceCrackle() {
+      const ctx = ensureAudioCtx(); if (!ctx) return;
+      const bufSize = Math.floor(ctx.sampleRate * 0.14);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        const env = Math.pow(1 - i / bufSize, 2.2);
+        const pop = Math.random() > 0.965 ? (Math.random() * 2 - 1) * 1.4 : (Math.random() * 2 - 1) * 0.18;
+        data[i] = pop * env;
+      }
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(1400 + Math.random() * 1400, ctx.currentTime); filter.Q.setValueAtTime(1.2, ctx.currentTime);
+      const gain = ctx.createGain(); gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start();
+    }
+
+    function playSleighBells() {
+      const ctx = ensureAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const freqs = [1920, 2380, 2890, 3420];
+      const offsets = [0, 0.055, 0.11];
+      offsets.forEach((offset, stepIdx) => {
+        freqs.forEach((baseFreq, i) => {
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
+          const jitter = (Math.random() - 0.5) * 90;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq + jitter, now + offset);
+          osc.frequency.exponentialRampToValueAtTime((baseFreq + jitter) * 0.96, now + offset + 0.24);
+          const peak = (stepIdx === 0 ? 0.016 : 0.01) / (1 + i * 0.35);
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(peak, now + offset + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.26);
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(now + offset); osc.stop(now + offset + 0.28);
+        });
+      });
+    }
+
+    function playForgeHammer() {
+      const ctx = ensureAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      [880, 1320, 2110].forEach((freq, i) => {
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        const jitter = (Math.random() - 0.5) * 35;
+        osc.frequency.setValueAtTime(freq + jitter, now);
+        osc.frequency.exponentialRampToValueAtTime((freq + jitter) * 0.92, now + 0.42);
+        const peak = 0.045 / (i + 1);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.48);
+      });
+    }
+
+    function playAxeThud() {
+      const ctx = ensureAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(125 + Math.random() * 20, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.21);
+      const bufSize = Math.floor(ctx.sampleRate * 0.07);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2.5);
+      const noise = ctx.createBufferSource(); noise.buffer = buf;
+      const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(480, now);
+      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.045, now);
+      noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination); noise.start(now);
+    }
+
     function playWindBurst() {
       const ctx = ensureAudioCtx(); if (!ctx) return;
       const bufSize = Math.floor(ctx.sampleRate * 1.1);
@@ -589,6 +662,25 @@
       const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(340, ctx.currentTime); filter.Q.setValueAtTime(1.8, ctx.currentTime);
       const gain = ctx.createGain(); gain.gain.setValueAtTime(0.055, ctx.currentTime);
       src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start();
+    }
+
+    function playReindeerFlightMagic() {
+      const ctx = ensureAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      playWindBurst();
+      playSleighBells();
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        const start = now + i * 0.14;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.005, start + 0.9);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.014 / (1 + i * 0.25), start + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.15);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(start); osc.stop(start + 1.2);
+      });
     }
 
     function playMetallicClank() {
@@ -612,7 +704,39 @@
     function updateSceneAmbientAudio(sceneKey) {
       stopAmbientAudio();
       if (audioEngine.muted) return;
-      if (['motoneiges', 'approche', 'grande_place', 'embarcadere_barque1', 'depart_en_barque'].includes(sceneKey)) {
+      if (['auberge_hall', 'auberge_bonne_porte', 'auberge_retour_hall'].includes(sceneKey)) {
+        audioEngine.ambientMode = 'fire';
+        playFireplaceCrackle();
+        audioEngine.ambientInterval = setInterval(() => {
+          playFireplaceCrackle();
+          if (Math.random() > 0.55) setTimeout(playFireplaceCrackle, 140 + Math.random() * 220);
+        }, 520);
+      } else if (['marche_noel', 'marche_noel_roue', 'marche_noel_chalets', 'chalet_lutins', 'chalet_marionnettes', 'chalet_jouets', 'chalet_ferme', 'video_liberation_marche'].includes(sceneKey)) {
+        audioEngine.ambientMode = 'bells';
+        playSleighBells();
+        audioEngine.ambientInterval = setInterval(() => {
+          playSleighBells();
+          if (Math.random() > 0.65) setTimeout(playSleighBells, 420);
+        }, 1900);
+      } else if (['atelier_forgerons_devant', 'lutin_forgeron', 'lutin_demo_grimace', 'atelier_forgerons_interieur', 'fers_magiques_forgerons'].includes(sceneKey)) {
+        audioEngine.ambientMode = 'forge';
+        playForgeHammer();
+        audioEngine.ambientInterval = setInterval(() => {
+          playForgeHammer();
+          if (Math.random() > 0.55) setTimeout(playForgeHammer, 280);
+        }, 1650);
+      } else if (['salle_entrainement_haches', 'lancer_hache_serie1', 'lancer_hache_serie2', 'hache_defi_valide'].includes(sceneKey)) {
+        audioEngine.ambientMode = 'axe';
+        playAxeThud();
+        audioEngine.ambientInterval = setInterval(() => {
+          playAxeThud();
+          if (Math.random() > 0.6) setTimeout(playAxeThud, 340);
+        }, 1850);
+      } else if (['video_rennes_pere_noel', 'chalet_pere_noel'].includes(sceneKey)) {
+        audioEngine.ambientMode = 'flight';
+        playReindeerFlightMagic();
+        audioEngine.ambientInterval = setInterval(() => { playReindeerFlightMagic(); }, 2800);
+      } else if (['motoneiges', 'approche', 'grande_place', 'embarcadere_barque1', 'depart_en_barque'].includes(sceneKey)) {
         audioEngine.ambientMode = 'wind';
         playWindBurst();
         audioEngine.ambientInterval = setInterval(playWindBurst, 3400);
@@ -732,7 +856,7 @@
       }
     };
 
-    /* BIBLIOTHÈQUE DES MÉMOIRES (11 ENTRÉES) */
+    /* BIBLIOTHÈQUE DES MÉMOIRES (10 BOUTONS / 11 PARTICIPANTS) */
     const MEMORY_ARCHIVE_CONFIG = {
       tourStageDurationMs: 9000,
       memoryIntroDurationMs: 11000,
@@ -742,16 +866,15 @@
       memoryImg: 'images/memoire.jpeg',
       characters: [
         { id: 'claudine', name: 'Claudine', question: "Dans la première série, quel était le personnage qui a réalisé le meilleur score de la série ?", options: ['Loïc', 'Loéline'], correctIndex: 1, img: 'images/clo.jpeg', video: 'videos/memoire_claudine.mp4' },
-        { id: 'jessica', name: 'Jessica', question: "Dans l'auberge, qu'est-ce qui était posé sur la table ?", options: ['Une tasse de thé', 'Une tasse de café'], correctIndex: 0, img: 'images/jess.jpeg', video: 'videos/memoire_jessica.mp4' },
-        { id: 'loic', name: 'Loïc', question: "Dans l'auberge, comment s'appelait la porte derrière laquelle se trouvait le yéti ?", options: ['La descente du Grand Sapin', "L'avalanche du Grand Sapin"], correctIndex: 1, img: 'images/lo.jpeg', video: 'videos/memoire_loic.mp4' },
-        { id: 'lea', name: 'Léa', question: "Dans le chalet des lutins, comment se nomme le lutin chargé des finitions dorées ?", options: ['Gaspar', 'Barnabé'], correctIndex: 1, img: 'images/lea.jpeg', video: 'videos/memoire_lea.mp4' },
+        { id: 'jessica', name: 'Jessica', question: "Dans l'auberge, qu'est-ce qui était posé sur la table ?", options: ['Une tasse de thé', 'Une tasse de café'], correctIndex: 0, img: 'images/jess.jpeg', video: 'videos/videoe4.mp4' },
+        { id: 'loic', name: 'Loïc', question: "Dans l'auberge, comment s'appelait la porte derrière laquelle se trouvait le yéti ?", options: ['La descente du Grand Sapin', "L'avalanche du Grand Sapin"], correctIndex: 1, img: 'images/lo.jpeg', video: 'videos/videoe2.mp4' },
+        { id: 'lea', name: 'Léa', question: "Dans le chalet des lutins, comment se nomme le lutin chargé des finitions dorées ?", options: ['Gaspar', 'Barnabé'], correctIndex: 1, img: 'images/lea.jpeg', video: 'videos/videoe5.mp4' },
         { id: 'christopher', name: 'Christopher', question: "Dans le chalet des marionnettes, quel type de danse danse la marionnette Pinocchio ?", options: ['La bourrée', 'La gigue'], correctIndex: 1, img: 'images/tofer.jpeg', video: 'videos/memoire_christopher.mp4' },
         { id: 'celine', name: 'Céline', question: "Dans le tunnel des yétis, combien de yétis étaient prêts à attaquer le groupe avant qu'ils ne soient engloutis par une coulée de neige ?", options: ['Cinq', 'Quatre'], correctIndex: 1, img: 'images/celin.jpeg', video: 'videos/memoire_celine.mp4' },
-        { id: 'lison', name: 'Lison', question: "Quel était le prix demandé pour utiliser le téléphérique ?", options: ['5 €', '6 €'], correctIndex: 0, img: 'images/LL.jpeg', video: 'videos/memoire_lison_loeline.mp4' },
-        { id: 'loeline', name: 'Loéline', question: "Quel était le prix demandé pour utiliser le téléphérique ?", options: ['5 €', '6 €'], correctIndex: 0, img: 'images/LL.jpeg', video: 'videos/memoire_lison_loeline.mp4' },
+        { id: 'lison_loeline', name: 'Lison & Loéline', question: "Quel était le prix demandé pour utiliser le téléphérique ?", options: ['5 €', '6 €'], correctIndex: 0, img: 'images/LL.jpeg', video: 'videos/videoe3.mp4' },
         { id: 'xavier', name: 'Xavier', question: "Dans le monde fantastique astral lunaire, comment s'appelle le véhicule terrestre utilisé par les lutins ?", options: ['Le cyber-module', 'Le cryo-rover'], correctIndex: 1, img: 'images/xavino.jpeg', video: 'videos/memoire_xavier.mp4' },
-        { id: 'lucas', name: 'Lucas', question: "À quel jeu Lucas joue-t-il avec le Père Noël ?", options: ['Un jeu de combat', 'Un jeu de football'], correctIndex: 1, img: 'images/lulu.jpeg', video: 'videos/memoire_lucas.mp4' },
-        { id: 'clara', name: 'Clara', question: "Quelle est la bonne réponse pour déverrouiller l'archive de Clara ?", options: ['Option A', 'Option B'], correctIndex: 0, img: 'images/Clara.jpeg', video: 'videos/memoire_clara.mp4' }
+        { id: 'lucas', name: 'Lucas', question: "À quel jeu Lucas joue-t-il avec le Père Noël ?", options: ['Un jeu de combat', 'Un jeu de football'], correctIndex: 1, img: 'images/lulu.jpeg', video: 'videos/videoe6.mp4' },
+        { id: 'clara', name: 'Clara', question: "À quelle heure les enfants font-ils du ski dans le décor enchanté des marionnettes du tunnel magique ?", options: ['14 heures', '16 heures'], correctIndex: 0, img: 'images/Clara.jpeg', video: 'videos/memoire_clara.mp4' }
       ]
     };
 
@@ -977,12 +1100,26 @@
       ];
     }
 
-    function jumpToTrainExitShortcut() {
-      gameState.aubergeCompleted = true; gameState.marcheCompleted = true; gameState.pontCompleted = true;
-      gameState.embarcadereCompleted = true; gameState.staffFreed = true; gameState.exitedCave = true;
-      gameState.batteryInstalled = true; gameState.postHyperloopUnlocked = true; gameState.workshopEntered = false;
-      gameState.doorLoupeHovered = false; gameState.axeTrainingCompleted = false; gameState.magicHorseshoesUnlocked = false;
-      gameState.teamSize = 10; updateTeamDisplay(); renderQuestsPanel(); goToScene('sortie_hyperloop');
+    function jumpToSantaChaletShortcut() {
+      gameState.aubergeCompleted = true;
+      gameState.marcheCompleted = true;
+      gameState.pontCompleted = true;
+      gameState.embarcadereCompleted = true;
+      gameState.staffFreed = true;
+      gameState.exitedCave = true;
+      gameState.batteryInstalled = true;
+      gameState.postHyperloopUnlocked = true;
+      gameState.workshopEntered = true;
+      gameState.axeTrainingCompleted = true;
+      gameState.magicHorseshoesUnlocked = true;
+      gameState.reindeerDeliveredToSanta = true;
+      gameState.reachedSantaChalet = true;
+      gameState.santaDoneGroupIds = ['g1', 'g2', 'g3'];
+      gameState.santaFinished = true;
+      gameState.teamSize = 10;
+      updateTeamDisplay();
+      renderQuestsPanel();
+      goToScene('chalet_pere_noel_interieur');
     }
 
     function startSantaFinalPhotoChoice(choiceKey) {
@@ -1072,9 +1209,9 @@
 
       if (optIdx !== charData.correctIndex) {
         gameState.memoryResults[charId] = 'locked';
-        gameState.memoryActiveId = null;
-        gameState.memoryFeedback = `❌ Mauvaise réponse pour ${charData.name} : l'accès à sa mémoire est bloqué à jamais.`;
-        gameState.santaTourStep = 'memory_hub';
+        gameState.memoryActiveId = charId;
+        gameState.memoryFeedback = '';
+        gameState.santaTourStep = 'memory_wrong';
         renderScene();
         return;
       }
@@ -1118,7 +1255,7 @@
         text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Aujourd’hui, nous faisons de nouveau appel à votre agence pour une nouvelle aventure : Noël est encore en danger ! Il faudra être pleinement collaboratifs, travailler ensemble, observer tous les détails et n’hésitez pas à prendre des notes.",
         getButtons: () => [
           { label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') },
-          { label: "⚡ [TEST] Raccourci sortie du train", shortcut: true, action: () => jumpToTrainExitShortcut() }
+          { label: "⚡ [TEST] Raccourci entrée chalet du Père Noël", shortcut: true, action: () => jumpToSantaChaletShortcut() }
         ]
       },
       avion: {
@@ -1162,7 +1299,7 @@
         getButtons: () => {
           if (gameState.aubergeDoorLockedPopup) {
             return [{
-              label: "↩️ Revenir dans le hall (point de départ des 4 indices)",
+              label: "↩️ Revenir dans le hall",
               action: () => { gameState.aubergeDoorLockedPopup = false; renderScene(); }
             }];
           }
@@ -1264,10 +1401,10 @@
       video_liberation_marche: {
         type: 'video', src: 'videos/marchenoel.mp4', loopVideo: false, mapZoneId: 'marche_noel',
         text: "Le chalet qui était fermé s'ouvre sur la libération de nouveaux personnages : Loïc, Céline, Loéline et Lison rejoignent l'aventure !",
-        onVideoEnded: (videoEl) => {
-          gameState.chaletVideoPlayCount += 1;
-          if (gameState.chaletVideoPlayCount < 2 && videoEl) { videoEl.currentTime = 0; videoEl.play().catch(() => {}); }
-          else { gameState.chaletVideoButtonVisible = true; renderActionsGrid(scenes.video_liberation_marche); }
+        onVideoEnded: () => {
+          gameState.chaletVideoPlayCount = 1;
+          gameState.chaletVideoButtonVisible = true;
+          renderActionsGrid(scenes.video_liberation_marche);
         },
         getButtons: () => (!gameState.chaletVideoButtonVisible ? [] : [{ label: "🌉 Aller au pont", action: () => { gameState.marcheCompleted = true; gameState.teamSize = 10; updateTeamDisplay(); renderQuestsPanel(); goToScene('pont'); } }])
       },
@@ -1277,10 +1414,10 @@
         alt: 'Le Pont',
         mapZoneId: 'vieux_pont',
         getText: () => {
-          const base = "Face au lutin grognon et menaçant, le lutin demande toujours de l'argent pour pouvoir les laisser passer sur le pont.";
+          const base = "Claudine, Léa et Christopher arrivent devant un lutin grognon et médisant, il demande de l'argent pour vous laisser passer.";
           if (gameState.marcheCompleted) return `${base} Avec l'équipe au complet, vous pouvez lui remettre l'argent pour traverser.`;
-          if (gameState.aubergeCompleted) return `${base} Même à 6 aventuriers, le passage reste bloqué sans paiement.`;
-          return `${base} À 3 aventuriers, il refuse de céder sans contrepartie.`;
+          if (gameState.aubergeCompleted) return `${base} Même avec les renforts, il refuse toujours de laisser passer le groupe sans paiement.`;
+          return `${base} À trois, le passage reste bloqué tant qu'il n'a pas reçu son dû.`;
         },
         getButtons: () => {
           if (gameState.marcheCompleted) {
@@ -1303,13 +1440,13 @@
           if (fadeOverlay) requestAnimationFrame(() => fadeOverlay.classList.add('visible'));
           pont3FadeTimerId = setTimeout(() => { if (gameState.currentScene === 'pont_forcer_3') goToScene('pont'); }, 1200);
         },
-        text: "Le lutin demande toujours de l'argent pour pouvoir les laisser passer sur le pont : la tentative de forcer le passage à 3 tourne court !",
+        text: "Claudine, Léa et Christopher arrivent devant un lutin grognon et médisant, il demande de l'argent pour vous laisser passer : la tentative de forcer le passage à trois tourne court !",
         getButtons: () => [{ label: "↩️ Rebrousser chemin", action: () => goToScene('grande_place') }]
       },
       pont_forcer_6: {
         type: 'video', src: 'videos/pontpeur6.mp4', loopVideo: false, mapZoneId: 'vieux_pont',
         onVideoEnded: (videoEl) => { gameState.pontVideoPlayCount += 1; if (gameState.pontVideoPlayCount < 2 && videoEl) { videoEl.currentTime = 0; videoEl.play().catch(() => {}); } },
-        text: "Le lutin demande toujours de l'argent pour pouvoir les laisser passer sur le pont : même à 6, l'accès reste bloqué !",
+        text: "Claudine, Léa et Christopher arrivent devant un lutin grognon et médisant, il demande de l'argent pour vous laisser passer : même avec le groupe élargi, le pont reste fermé !",
         getButtons: () => {
           const list = [{ label: "↩️ Rebrousser chemin", action: () => { gameState.returnToPlace6Ready = true; goToScene('grande_place'); } }];
           if (!gameState.marcheCompleted) list.push({ label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') });
@@ -1557,7 +1694,12 @@
       lancer_hache_serie1: { type: 'axe_series', prepImg: 'images/hache5.jpeg', prepFallbackImg: 'images/hache2.jpeg', resultImg: 'images/hache3.jpeg', prepText: "Préparez-vous à lancer vos haches : 1. Loeline, 2. Loïc, 3. Xavier, 4. Léa et 5. Lison.", countdownText: "Prêts à lancer vos haches ? Décompte en cours…", launchText: "LANCEZ !", resultText: "Les cinq lancers ont touché la cible, dont Loéline qui est la plus proche.", mapZoneId: 'atelier_forgeron', getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🪓 Série 2", action: () => goToScene('lancer_hache_serie2') }] : []) },
       lancer_hache_serie2: { type: 'axe_series', prepImg: 'images/hache6.jpeg', prepFallbackImg: 'images/hache2.jpeg', resultImg: 'images/hache4.jpeg', prepText: "Préparez-vous à lancer vos haches : 6. Christopher, 7. Céline, 8. Clara, 9. Claudine et 10. Jessica.", countdownText: "Prêts à lancer vos haches ? Décompte en cours…", launchText: "LANCEZ !", resultText: "Les cinq lancers ont bien touché la cible, notamment Claudine qui s'est rapprochée le plus du centre.", mapZoneId: 'atelier_forgeron', getButtons: () => (gameState.axePhase === 'result' ? [{ label: "🏆 Valider l'entraînement", action: () => goToScene('hache_defi_valide') }] : []) },
       hache_defi_valide: { type: 'image', src: 'images/hache1.jpeg', alt: 'Défi validé', mapZoneId: 'atelier_forgeron', text: "Défi validé ! Rejoignons les forgerons devant l'armoire à sabots magiques.", getButtons: () => [{ label: "✨ Rejoindre les forgerons devant l'armoire à sabots magiques", action: () => { gameState.axeTrainingCompleted = true; goToScene('fers_magiques_forgerons'); } }] },
-      fers_magiques_forgerons: { type: 'image', src: 'images/fersmagique.jpeg', alt: 'Sabots magiques', mapZoneId: 'atelier_forgeron', text: "Pour vous remercier de les avoir délivrés et d'avoir remporté le défi d'entraînement, les forgerons vous ouvrent l'armoire aux sabots magiques. Grâce à ces sabots, vous pourrez équiper les rennes et les amener au Père Noël. Dépêchez-vous, il ne reste plus que quelques heures.", getButtons: () => [{ label: "🦌 Aller à la clairière des rennes", action: () => { gameState.magicHorseshoesUnlocked = true; goToScene('clairiere_rennes'); } }] },
+      fers_magiques_forgerons: {
+        type: 'image', src: 'images/fersmagique.jpeg', alt: 'Sabots magiques', mapZoneId: 'atelier_forgeron',
+        text: "Pour vous remercier de les avoir délivrés et d'avoir remporté le défi d'entraînement, les forgerons vous ouvrent l'armoire aux sabots magiques. Grâce à ces sabots, vous pourrez équiper les rennes et les amener au Père Noël.",
+        redWarningText: "⚠️ Dépêchez-vous, il ne reste plus que quelques heures avant la tournée du Père Noël.",
+        getButtons: () => [{ label: "🦌 Aller à la clairière des rennes", action: () => { gameState.magicHorseshoesUnlocked = true; goToScene('clairiere_rennes'); } }]
+      },
       clairiere_rennes: { type: 'image', getSrc: () => (gameState.magicHorseshoesUnlocked ? 'images/rennefer.jpeg' : 'images/clairiererennes.jpeg'), alt: 'La clairière aux rennes', mapZoneId: 'clairiere_rennes', getText: () => (gameState.magicHorseshoesUnlocked ? "Léa, Clara, Lison et Loeline appareillent les rennes avec leurs sabots magiques, prêts pour l'envol vers le Chalet du Père Noël." : "Au cœur de la neige et des sapins, la clairière dévoile la beauté majestueuse des rennes. Pourtant, les aventuriers ne voient pas comment ils pourraient ramener ces rennes jusqu'au village, ni jusqu'au chalet du Père Noël qui a l'air très éloigné. Ils se posent la question : comment faire pour ramener ces rennes jusqu'au chalet du Père Noël ?"), getButtons: () => (gameState.magicHorseshoesUnlocked ? [{ label: "🎅 Ramener les rennes au Père Noël", action: () => { gameState.reindeerDeliveredToSanta = true; gameState.reachedSantaChalet = true; renderQuestsPanel(); goToScene('video_rennes_pere_noel'); } }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }] : [{ label: "⚒️ Aller à l’atelier des forgerons", action: () => goToScene(gameState.workshopEntered ? 'atelier_forgerons_interieur' : 'atelier_forgerons_devant') }, { label: "🗺️ Accès à la carte interactive", action: () => openMapModal() }]) },
       video_rennes_pere_noel: { type: 'image', src: 'images/envolrennes.jpeg', fallbackSrc: 'images/rennefer.jpeg', alt: 'Envol des rennes', mapZoneId: 'clairiere_rennes', text: "Les 10 aventuriers s'élancent dans les airs avec les rennes et survolent le village du Père Noël.", getButtons: () => (gameState.reindeerArrivalBtnVisible ? [{ label: "🎅 Arrivée au chalet du Père Noël", action: () => goToScene('chalet_pere_noel') }] : []) },
       chalet_pere_noel: { type: 'image', src: 'images/arriveepn.jpeg', fallbackSrc: 'images/chalet_pere_noel.jpg', alt: 'Arrivée devant le Chalet', mapZoneId: 'chalet_pere_noel', text: "Quelle aventure fantastique ! Les aventuriers sont arrivés jusqu'au Chalet du Père Noël en remplissant la mission avec succès !", getButtons: () => [{ label: "🚪 Entrer dans le chalet du Père Noël", action: () => goToScene('chalet_pere_noel_lutin') }] },
@@ -1576,7 +1718,7 @@
           if (gameState.santaInteriorElfFaded) {
             return "Le lutin photographe demande la photo souvenir avec Jessica, Lucas et Clara.";
           }
-          return "Quel émerveillement ! Vous pénétrez dans un chalet magique aux immenses pièces baignées d'une lumière dorée, où trône un sapin gigantesque et féerique. Tout au fond, le Père Noël est en train de jouer à un jeu de football avec Lucas (avec la jaquette bien visible près de la télévision).";
+          return "Quel émerveillement ! Vous pénétrez dans un chalet magique aux immenses pièces baignées d'une lumière dorée, où trône un sapin gigantesque et féerique. Tout au fond, le Père Noël est en train de jouer à un jeu de football avec Lucas.";
         },
         getButtons: () => {
           if (gameState.santaStandingShown) return [{ label: "🎅 Suivre le Père Noël", action: () => goToScene('chalet_pere_noel_ateliers') }];
@@ -1605,14 +1747,20 @@
             const c = MEMORY_ARCHIVE_CONFIG.characters.find((x) => x.id === gameState.memoryActiveId);
             return c ? `Question pour ${c.name} (1 seule tentative) : ${c.question}` : '';
           }
+          if (gameState.santaTourStep === 'memory_wrong') {
+            return "Mauvaise réponse — Désolé, le contenu de votre bibliothèque mémoire est verrouillé.";
+          }
           if (gameState.santaTourStep === 'memory_media') {
             const c = MEMORY_ARCHIVE_CONFIG.characters.find((x) => x.id === gameState.memoryActiveId);
             return c ? (gameState.memoryMediaPhase === 'video' ? `Souvenir vidéo d'enfance de ${c.name}…` : `Cliché d'enfance de ${c.name} (fondu vers la vidéo dans 4 secondes)…`) : '';
           }
           if (gameState.santaTourStep === 'final_group_photo') {
-            return "« Tous les 11 accès ont été utilisés ! Venez tous ensemble pour la grande photographie finale avec le Père Noël ! »";
+            return "« J'espère que ces souvenirs vous seront agréables. Ils sont dans cette bibliothèque des mémoires car ils nous servent et me servent à conserver vos différentes personnalités, vos goûts, vos rêves, vos désirs de façon à toujours vous faire toujours plus plaisir. Maintenant, je vous propose, car il commence à faire un peu tard, de prendre une photo souvenir avant de vous laisser repartir : prenons une photo tous ensemble avec le Père Noël. »";
           }
           const doneCount = Object.keys(gameState.memoryResults).length;
+          if (doneCount >= MEMORY_ARCHIVE_CONFIG.characters.length) {
+            return "« J'espère que ces souvenirs vous seront agréables. Ils sont dans cette bibliothèque des mémoires car ils nous servent et me servent à conserver vos différentes personnalités, vos goûts, vos rêves, vos désirs de façon à toujours vous faire toujours plus plaisir. Maintenant, je vous propose, car il commence à faire un peu tard, de prendre une photo souvenir avant de vous laisser repartir. »";
+          }
           return `Bibliothèque des Mémoires — ${doneCount} / ${MEMORY_ARCHIVE_CONFIG.characters.length} accès utilisés. Les éléments sont accessibles en répondant à une question concernant l'aventure que vous venez de vivre : seule la bonne réponse vous donnera accès à cette mémoire.`;
         },
         getButtons: () => []
@@ -1674,21 +1822,24 @@
         }
         if (gameState.santaTourStep === 'memory_hub') {
           const allUsed = MEMORY_ARCHIVE_CONFIG.characters.every((c) => Boolean(gameState.memoryResults[c.id]));
-          const btnsHtml = MEMORY_ARCHIVE_CONFIG.characters.map((c) => {
-            const st = gameState.memoryResults[c.id];
-            const cls = st === 'unlocked' ? 'action-btn memory-unlocked' : (st === 'locked' ? 'action-btn memory-locked' : 'action-btn');
-            const badge = st === 'unlocked' ? ' ✓' : (st === 'locked' ? ' 🔒' : '');
-            return `<button type="button" class="${cls}" ${st ? 'disabled' : ''} onclick="openMemoryQuestion('${c.id}')">${c.name}${badge}</button>`;
-          }).join('');
-          const finalBtn = allUsed
-            ? `<div class="actions-grid" style="margin-top:10px;"><button type="button" class="action-btn" onclick="startFinalGroupPhotoFromMemory()">📸 Prendre une photo tous ensemble</button></div>`
-            : '';
-          dynEl.innerHTML = `<div class="memory-overlay-card"><div class="memory-question-title">📚 Bibliothèque des Mémoires — 11 personnages (1 seule tentative chacun)</div><div class="memory-buttons-grid">${btnsHtml}</div>${finalBtn}</div>`;
+          if (allUsed) {
+            dynEl.innerHTML = `<div class="actions-grid"><button type="button" class="action-btn" onclick="startFinalGroupPhotoFromMemory()">📸 Prendre une photo tous ensemble avec le Père Noël</button></div>`;
+          } else {
+            const btnsHtml = MEMORY_ARCHIVE_CONFIG.characters.map((c) => {
+              const st = gameState.memoryResults[c.id];
+              const cls = st === 'unlocked' ? 'action-btn memory-unlocked' : (st === 'locked' ? 'action-btn memory-locked' : 'action-btn');
+              const badge = st === 'unlocked' ? ' ✓' : (st === 'locked' ? ' 🔒' : '');
+              return `<button type="button" class="${cls}" ${st ? 'disabled' : ''} onclick="openMemoryQuestion('${c.id}')">${c.name}${badge}</button>`;
+            }).join('');
+            dynEl.innerHTML = `<div class="memory-overlay-card"><div class="memory-question-title">📚 Bibliothèque des Mémoires — 10 boutons (1 seule tentative chacun)</div><div class="memory-buttons-grid">${btnsHtml}</div></div>`;
+          }
         } else if (gameState.santaTourStep === 'memory_question') {
           const c = MEMORY_ARCHIVE_CONFIG.characters.find((x) => x.id === gameState.memoryActiveId);
           if (c) {
             dynEl.innerHTML = `<div class="memory-overlay-card"><div class="memory-question-title">${c.name} — ${c.question}</div><div class="memory-buttons-grid"><button type="button" class="action-btn" onclick="answerMemoryQuestion('${c.id}', 0)">${c.options[0]}</button><button type="button" class="action-btn" onclick="answerMemoryQuestion('${c.id}', 1)">${c.options[1]}</button></div></div>`;
           }
+        } else if (gameState.santaTourStep === 'memory_wrong') {
+          dynEl.innerHTML = `<div class="actions-grid"><button type="button" class="action-btn" onclick="finishMemoryMediaToHub()">↩️ Revenir à la Bibliothèque des Mémoires</button></div>`;
         } else if (gameState.santaTourStep === 'final_group_photo') {
           dynEl.innerHTML = `<div class="chest-clue-banner">📸 Fin de l'aventure : photographie finale du groupe réuni avec le Père Noël !</div>`;
         }
@@ -1791,6 +1942,15 @@
               setTimeout(() => finishMemoryMediaToHub(), 2500);
             });
             cf.appendChild(img); cf.appendChild(vid); mediaWrapper.appendChild(cf);
+          } else if (gameState.santaTourStep === 'memory_wrong') {
+            const cf = document.createElement('div'); cf.className = 'crossfade-stage';
+            const img = document.createElement('img');
+            attachPlaceholderFallback(img, MEMORY_ARCHIVE_CONFIG.memoryImg, 'images/pn1.jpeg');
+            img.src = MEMORY_ARCHIVE_CONFIG.memoryImg;
+            const banner = document.createElement('div');
+            banner.className = 'library-finale-banner';
+            banner.innerHTML = `<div class="library-finale-title">Mauvaise réponse</div><div class="library-finale-text">Désolé, le contenu de votre bibliothèque mémoire est verrouillé.</div>`;
+            cf.appendChild(img); cf.appendChild(banner); mediaWrapper.appendChild(cf);
           } else if (gameState.santaTourStep === 'final_group_photo') {
             const img = document.createElement('img'); img.className = 'scene-fade-in';
             attachPlaceholderFallback(img, 'images/pere_noel_debout.jpg');
@@ -1803,7 +1963,9 @@
             attachPlaceholderFallback(img, baseSrc, 'images/pn1.jpeg');
             img.src = baseSrc;
             cf.appendChild(img); mediaWrapper.appendChild(cf);
-            if (gameState.santaTourStep === 'memory_intro' || gameState.santaTourStep === 'memory_hub') {
+
+            const hasStartedMemories = Object.keys(gameState.memoryResults).length > 0 || gameState.santaTourStep === 'memory_hub';
+            if (gameState.santaTourStep === 'memory_intro' && !hasStartedMemories) {
               const loupe = document.createElement('button');
               loupe.type = 'button';
               loupe.className = 'hotspot-loupe loupe-hover-only loupe-priority';
