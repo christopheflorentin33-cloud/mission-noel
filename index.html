@@ -225,7 +225,6 @@
     .actions-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 44px; }
     .action-btn { background: linear-gradient(135deg, #1f4e78 0%, #163a5f 100%); color: #ffffff; border: 2px solid rgba(245, 176, 65, 0.6); padding: 11px 18px; font-size: 0.98rem; font-weight: 600; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
     .action-btn:hover:not(:disabled) { background: linear-gradient(135deg, #f5b041 0%, #d68910 100%); color: #0b192c; border-color: #ffffff; transform: translateY(-2px); }
-    .action-btn.shortcut-btn { background: linear-gradient(135deg, #7c2d12 0%, #9a3412 100%); border-color: #fde68a; }
     .action-btn:disabled { opacity: 0.45; cursor: not-allowed; border-color: rgba(255, 255, 255, 0.2); }
     .action-btn.danger { background: linear-gradient(135deg, #c0392b 0%, #922b21 100%); border-color: #f1948a; }
     .action-btn.danger:hover { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: #ffffff; }
@@ -1142,28 +1141,6 @@
       ];
     }
 
-    function jumpToSortieChaletShortcut() {
-      gameState.aubergeCompleted = true;
-      gameState.marcheCompleted = true;
-      gameState.pontCompleted = true;
-      gameState.embarcadereCompleted = true;
-      gameState.staffFreed = true;
-      gameState.exitedCave = true;
-      gameState.batteryInstalled = true;
-      gameState.postHyperloopUnlocked = true;
-      gameState.workshopEntered = true;
-      gameState.axeTrainingCompleted = true;
-      gameState.magicHorseshoesUnlocked = true;
-      gameState.reindeerDeliveredToSanta = true;
-      gameState.reachedSantaChalet = true;
-      gameState.santaDoneGroupIds = ['g1', 'g2', 'g3'];
-      gameState.santaFinished = true;
-      gameState.teamSize = 10;
-      updateTeamDisplay();
-      renderQuestsPanel();
-      goToScene('byby_pere_noel');
-    }
-
     function startSantaFinalPhotoChoice(choiceKey) {
       const cfg = SANTA_FINAL_PHOTO_CONFIG.choices[choiceKey]; if (!cfg) return;
       gameState.santaFinalChoice = choiceKey;
@@ -1420,8 +1397,7 @@
         type: 'image', src: 'images/01_bureau_mission.jpg', alt: 'Briefing Mission Noël', mapZoneId: null,
         text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Aujourd’hui, nous faisons de nouveau appel à votre agence pour une nouvelle aventure : Noël est encore en danger ! Il faudra être pleinement collaboratifs, travailler ensemble, observer tous les détails et n’hésitez pas à prendre des notes.",
         getButtons: () => [
-          { label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') },
-          { label: "⚡ [TEST] Raccourci sortie chalet du Père Noël", shortcut: true, action: () => jumpToSortieChaletShortcut() }
+          { label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') }
         ]
       },
       avion: {
@@ -2111,7 +2087,7 @@
     function renderActionsGrid(scene) {
       const g = document.getElementById('actionsGrid'); g.innerHTML = '';
       if (scene.wordsAboveButtons) renderGrotteSecretWordsArea(scene);
-      scene.getButtons().forEach((c) => { const b = document.createElement('button'); b.className = 'action-btn' + (c.danger ? ' danger' : '') + (c.shortcut ? ' shortcut-btn' : ''); b.textContent = c.label; b.disabled = Boolean(c.disabled); b.onclick = c.action; g.appendChild(b); });
+      scene.getButtons().forEach((c) => { const b = document.createElement('button'); b.className = 'action-btn' + (c.danger ? ' danger' : ''); b.textContent = c.label; b.disabled = Boolean(c.disabled); b.onclick = c.action; g.appendChild(b); });
       if (!scene.wordsAboveButtons) renderGrotteSecretWordsArea(scene);
     }
 
