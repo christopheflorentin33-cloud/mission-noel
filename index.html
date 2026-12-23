@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 79</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 80</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -343,7 +343,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 79</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 80</div>
       </div>
 
       <div class="side-panel-section">
@@ -763,7 +763,7 @@
           playAxeThud();
           if (Math.random() > 0.6) setTimeout(playAxeThud, 340);
         }, 1850);
-      } else if (['video_rennes_pere_noel', 'chalet_pere_noel', 'fin_scooters_neige', 'fin_helico_video', 'fin_arrivee_maison_video'].includes(sceneKey)) {
+      } else if (['video_rennes_pere_noel', 'chalet_pere_noel', 'byby_pere_noel', 'fin_helico_video', 'fin_helico_image', 'fin_arrivee_maison_video'].includes(sceneKey)) {
         audioEngine.ambientMode = 'flight';
         playReindeerFlightMagic();
         audioEngine.ambientInterval = setInterval(() => { playReindeerFlightMagic(); }, 2800);
@@ -1337,13 +1337,13 @@
       retakeBtn.style.display = 'none';
       validateBtn.style.display = 'inline-flex';
       validateBtn.disabled = true;
-      validateBtn.textContent = '🚪 Sortir du chalet avec le Père Noël';
+      validateBtn.textContent = '👋 Au revoir du Père Noël';
       validateBtn.onclick = () => {
         clearSantaFinaleSequence();
         const vid = stageEl.querySelector('video.finale-photo-video');
         if (vid) { vid.pause(); vid.remove(); }
         popupEl.classList.remove('active');
-        goToScene('sortie_chalet_pere_noel');
+        goToScene('byby_pere_noel');
       };
 
       stageEl.style.background = '#000000';
@@ -1929,24 +1929,26 @@
         },
         getButtons: () => []
       },
-      sortie_chalet_pere_noel: {
-        type: 'image', src: 'images/sortiechalet.jpeg', fallbackSrc: 'images/arriveepn.jpeg', alt: 'Sortie du chalet du Père Noël', mapZoneId: 'chalet_pere_noel',
-        text: "Le Père Noël vous remercie encore chaleureusement pour cette mission accomplie et vous invite à vite rentrer chez vous : peut-être que dans sa tournée, le Père Noël sera déjà passé ! À bientôt les amis…",
-        getButtons: () => [{ label: "🛷 Repartir en scooters des neiges vers l'héliport", action: () => goToScene('fin_scooters_neige') }]
-      },
-      fin_scooters_neige: {
-        type: 'image', src: 'images/03_sortie_avion_motosneiges.jpg', fallbackSrc: 'images/04_foret_approche_village.jpg', alt: 'Retour en scooters des neiges', mapZoneId: 'chalet_pere_noel',
-        text: "Les enfants repartent sur leurs scooters des neiges à travers la forêt glacée, les joues rosies par le froid et le cœur léger, en direction de l'héliport pour le vol retour.",
-        getButtons: () => []
+      byby_pere_noel: {
+        type: 'image', src: 'images/byby.jpeg', fallbackSrc: 'images/sortiechalet.jpeg', alt: 'Au revoir du Père Noël', mapZoneId: 'chalet_pere_noel',
+        text: "« Merci encore du fond du cœur pour tout ce que vous avez accompli ! Maintenant, je vais partir faire ma tournée… Dépêchez-vous de rentrer chez vous, peut-être que je serai déjà passé ! À bientôt les amis… »",
+        getButtons: () => [{ label: "🚁 Aller à l'héliport", action: () => goToScene('fin_helico_video') }]
       },
       fin_helico_video: {
-        type: 'video_fade_out', src: 'videos/helico.mp4', fadeTargetImg: 'images/02_avion_briefing.jpg', loopVideo: false, mapZoneId: 'chalet_pere_noel',
-        text: "À l'héliport, l'équipage embarque et s'élève dans le ciel étoilé au-dessus du village de Noël.",
+        type: 'video_fade_out', src: 'videos/helico.mp4', fadeTargetImg: 'images/helico.jpeg', loopVideo: false, mapZoneId: 'chalet_pere_noel',
+        text: "Un dernier au revoir aux lutins et au village de Noël… Les pales s'accélèrent, l'hélicoptère démarre et s'élève doucement dans la nuit étoilée.",
         onVideoEnded: () => {
+          const overlay = document.getElementById('yetiDoorFadeOverlay');
+          if (overlay) requestAnimationFrame(() => overlay.classList.add('visible'));
           finaleTransitionTimerId = setTimeout(() => {
-            if (gameState.currentScene === 'fin_helico_video') goToScene('fin_arrivee_maison_video');
+            if (gameState.currentScene === 'fin_helico_video') goToScene('fin_helico_image');
           }, 1200);
         },
+        getButtons: () => []
+      },
+      fin_helico_image: {
+        type: 'image', src: 'images/helico.jpeg', fallbackSrc: 'images/02_avion_briefing.jpg', alt: 'Arrivée en hélicoptère près de la maison', mapZoneId: 'chalet_pere_noel',
+        text: "Après ce voyage féerique au-dessus des nuages, la maison apparaît enfin au loin…",
         getButtons: () => []
       },
       fin_arrivee_maison_video: {
@@ -2071,16 +2073,16 @@
       if (sceneKey === 'atelier_forgerons_interieur') { gameState.workshopEntered = true; gameState.doorLoupeHovered = false; }
       if (sceneKey === 'hache_defi_valide') gameState.axeTrainingCompleted = true;
       if (sceneKey === 'sortie_grotte') { gameState.exitedCave = true; removeInventoryItem('magic_words_set'); removeInventoryItem('right_cave_path'); }
-      if (['chalet_pere_noel', 'chalet_pere_noel_lutin', 'chalet_pere_noel_interieur', 'chalet_pere_noel_ateliers', 'sortie_chalet_pere_noel'].includes(sceneKey)) { gameState.reachedSantaChalet = true; gameState.reindeerDeliveredToSanta = true; }
+      if (['chalet_pere_noel', 'chalet_pere_noel_lutin', 'chalet_pere_noel_interieur', 'chalet_pere_noel_ateliers', 'byby_pere_noel'].includes(sceneKey)) { gameState.reachedSantaChalet = true; gameState.reindeerDeliveredToSanta = true; }
       if (sceneKey === 'pont_forcer_3' || sceneKey === 'pont_forcer_6') { gameState.pontVideoPlayCount = 0; gameState.pont3FadeStarted = false; }
       if (sceneKey === 'train_video') {
         gameState.trainVideoEnded = false;
         trainFallbackTimerId = setTimeout(() => revealTrainStationOverlay(), 14000);
       }
-      if (sceneKey === 'fin_scooters_neige') {
+      if (sceneKey === 'fin_helico_image') {
         finaleTransitionTimerId = setTimeout(() => {
-          if (gameState.currentScene === 'fin_scooters_neige') goToScene('fin_helico_video');
-        }, 5500);
+          if (gameState.currentScene === 'fin_helico_image') goToScene('fin_arrivee_maison_video');
+        }, 5000);
       }
       if (sceneKey === 'chalet_pere_noel_interieur') {
         gameState.santaChaletEntered = true; gameState.santaInteriorElfFaded = false; gameState.santaFinalChoice = null; gameState.santaFinalPhotoTaken = false; gameState.santaStandingShown = false;
@@ -2130,7 +2132,7 @@
         if (scene.type === 'handwritten_finale') {
           const box = document.createElement('div');
           box.className = 'handwritten-finale-stage';
-          box.innerHTML = `<div class="handwritten-finale-text">Joyeux Noël 2026</div><div class="handwritten-finale-sub">🎄 Mission Noël — Index n° 79</div>`;
+          box.innerHTML = `<div class="handwritten-finale-text">Joyeux Noël 2026</div><div class="handwritten-finale-sub">🎄 Mission Noël — Index n° 80</div>`;
           mediaWrapper.appendChild(box);
         } else if (scene.type === 'santa_tour_memories') {
           if (gameState.santaTourStep === 'memory_media') {
@@ -2221,7 +2223,7 @@
           video.addEventListener('error', () => {
             if (gameState.currentScene !== thisKey) return;
             if (thisKey === 'train_video') { revealTrainStationOverlay(); return; }
-            if (thisKey === 'fin_helico_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_arrivee_maison_video'), 2200); return; }
+            if (thisKey === 'fin_helico_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_helico_image'), 2200); return; }
             if (thisKey === 'fin_arrivee_maison_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_joyeux_noel_2026'), 2200); return; }
             const ph = document.createElement('img'); ph.src = makePlaceholderDataUrl(scene.src); mediaWrapper.innerHTML = ''; mediaWrapper.appendChild(ph);
           });
