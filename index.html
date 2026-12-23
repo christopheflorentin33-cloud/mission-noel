@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 81</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -124,11 +124,6 @@
       filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.75));
       transform: rotate(-2deg);
     }
-    .handwritten-finale-sub {
-      font-size: 1.05rem;
-      color: #fde68a;
-      letter-spacing: 0.6px;
-    }
 
     .memory-overlay-card {
       width: 100%;
@@ -224,7 +219,6 @@
     .actions-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 44px; }
     .action-btn { background: linear-gradient(135deg, #1f4e78 0%, #163a5f 100%); color: #ffffff; border: 2px solid rgba(245, 176, 65, 0.6); padding: 11px 18px; font-size: 0.98rem; font-weight: 600; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
     .action-btn:hover:not(:disabled) { background: linear-gradient(135deg, #f5b041 0%, #d68910 100%); color: #0b192c; border-color: #ffffff; transform: translateY(-2px); }
-    .action-btn.shortcut-btn { background: linear-gradient(135deg, #7c2d12 0%, #9a3412 100%); border-color: #fde68a; }
     .action-btn:disabled { opacity: 0.45; cursor: not-allowed; border-color: rgba(255, 255, 255, 0.2); }
     .action-btn.danger { background: linear-gradient(135deg, #c0392b 0%, #922b21 100%); border-color: #f1948a; }
     .action-btn.danger:hover { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: #ffffff; }
@@ -343,7 +337,6 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 81</div>
       </div>
 
       <div class="side-panel-section">
@@ -763,7 +756,7 @@
           playAxeThud();
           if (Math.random() > 0.6) setTimeout(playAxeThud, 340);
         }, 1850);
-      } else if (['video_rennes_pere_noel', 'chalet_pere_noel', 'byby_pere_noel', 'fin_helico_video', 'fin_helico_image', 'fin_arrivee_maison_video'].includes(sceneKey)) {
+      } else if (['video_rennes_pere_noel', 'chalet_pere_noel', 'byby_pere_noel', 'fin_helico_video', 'fin_arrivee_maison_video'].includes(sceneKey)) {
         audioEngine.ambientMode = 'flight';
         playReindeerFlightMagic();
         audioEngine.ambientInterval = setInterval(() => { playReindeerFlightMagic(); }, 2800);
@@ -897,12 +890,12 @@
         { id: 'jessica', name: 'Jessica', question: "Dans l'auberge, qu'est-ce qui était posé sur la table ?", options: ['Une tasse de thé', 'Une tasse de café'], correctIndex: 0, img: 'images/jess.jpeg', video: 'videos/videoe4.mp4' },
         { id: 'loic', name: 'Loïc', question: "Dans l'auberge, comment s'appelait la porte derrière laquelle se trouvait le yéti ?", options: ['La descente du Grand Sapin', "L'avalanche du Grand Sapin"], correctIndex: 1, img: 'images/lo.jpeg', video: 'videos/videoe2.mp4' },
         { id: 'lea', name: 'Léa', question: "Dans le chalet des lutins, comment se nomme le lutin chargé des finitions dorées ?", options: ['Gaspar', 'Barnabé'], correctIndex: 1, img: 'images/lea.jpeg', video: 'videos/videoe5.mp4' },
-        { id: 'christopher', name: 'Christopher', question: "Dans le chalet des marionnettes, quel type de danse danse la marionnette Pinocchio ?", options: ['La bourrée', 'La gigue'], correctIndex: 1, img: 'images/tofer.jpeg', video: 'videos/memoire_christopher.mp4' },
-        { id: 'celine', name: 'Céline', question: "Dans le tunnel des yétis, combien de yétis étaient prêts à attaquer le groupe avant qu'ils ne soient engloutis par une coulée de neige ?", options: ['Cinq', 'Quatre'], correctIndex: 1, img: 'images/celin.jpeg', video: 'videos/memoire_celine.mp4' },
+        { id: 'christopher', name: 'Christopher', question: "Dans le chalet des marionnettes, quel type de danse danse la marionnette Pinocchio ?", options: ['La bourrée', 'La gigue'], correctIndex: 1, img: 'images/tofe.jpeg', video: 'videos/videoe10.mp4' },
+        { id: 'celine', name: 'Céline', question: "Dans le refuge, quelle recette est évoquée ?", options: ['Soupe de légumes', 'Potiron'], correctIndex: 1, img: 'images/celie.jpeg', video: 'videos/videoe8.mp4' },
         { id: 'lison_loeline', name: 'Lison & Loéline', question: "Quel était le prix demandé pour utiliser le téléphérique ?", options: ['5 €', '6 €'], correctIndex: 0, img: 'images/LL.jpeg', video: 'videos/videoe3.mp4' },
-        { id: 'xavier', name: 'Xavier', question: "Dans le monde fantastique astral lunaire, comment s'appelle le véhicule terrestre utilisé par les lutins ?", options: ['Le cyber-module', 'Le cryo-rover'], correctIndex: 1, img: 'images/xavino.jpeg', video: 'videos/memoire_xavier.mp4' },
+        { id: 'xavier', name: 'Xavier', question: "Dans le monde fantastique astral lunaire, comment s'appelle le véhicule terrestre utilisé par les lutins ?", options: ['Le cyber-module', 'Le cryo-rover'], correctIndex: 1, img: 'images/xave.jpeg', video: 'videos/videoe7.mp4' },
         { id: 'lucas', name: 'Lucas', question: "À quel jeu Lucas joue-t-il avec le Père Noël ?", options: ['Un jeu de combat', 'Un jeu de football'], correctIndex: 1, img: 'images/lulu.jpeg', video: 'videos/videoe6.mp4' },
-        { id: 'clara', name: 'Clara', question: "À quelle heure les enfants font-ils du ski dans le décor enchanté des marionnettes du tunnel magique ?", options: ['14 heures', '16 heures'], correctIndex: 0, img: 'images/Clara.jpeg', video: 'videos/memoire_clara.mp4' }
+        { id: 'clara', name: 'Clara', question: "À quelle heure les enfants font-ils du ski dans le décor enchanté des marionnettes du tunnel magique ?", options: ['14 heures', '16 heures'], correctIndex: 0, img: 'images/clarae.jpeg', video: 'videos/videoe9.mp4' }
       ]
     };
 
@@ -1142,47 +1135,6 @@
       ];
     }
 
-    function jumpToForgeronShortcut() {
-      gameState.aubergeCompleted = true;
-      gameState.marcheCompleted = true;
-      gameState.pontCompleted = true;
-      gameState.embarcadereCompleted = true;
-      gameState.staffFreed = true;
-      gameState.exitedCave = true;
-      gameState.batteryInstalled = true;
-      gameState.postHyperloopUnlocked = true;
-      gameState.workshopEntered = false;
-      gameState.doorLoupeHovered = false;
-      gameState.axeTrainingCompleted = false;
-      gameState.magicHorseshoesUnlocked = false;
-      gameState.teamSize = 10;
-      updateTeamDisplay();
-      renderQuestsPanel();
-      goToScene('atelier_forgerons_devant');
-    }
-
-    function jumpToSantaChaletShortcut() {
-      gameState.aubergeCompleted = true;
-      gameState.marcheCompleted = true;
-      gameState.pontCompleted = true;
-      gameState.embarcadereCompleted = true;
-      gameState.staffFreed = true;
-      gameState.exitedCave = true;
-      gameState.batteryInstalled = true;
-      gameState.postHyperloopUnlocked = true;
-      gameState.workshopEntered = true;
-      gameState.axeTrainingCompleted = true;
-      gameState.magicHorseshoesUnlocked = true;
-      gameState.reindeerDeliveredToSanta = true;
-      gameState.reachedSantaChalet = true;
-      gameState.santaDoneGroupIds = ['g1', 'g2', 'g3'];
-      gameState.santaFinished = true;
-      gameState.teamSize = 10;
-      updateTeamDisplay();
-      renderQuestsPanel();
-      goToScene('chalet_pere_noel_interieur');
-    }
-
     function startSantaFinalPhotoChoice(choiceKey) {
       const cfg = SANTA_FINAL_PHOTO_CONFIG.choices[choiceKey]; if (!cfg) return;
       gameState.santaFinalChoice = choiceKey;
@@ -1252,6 +1204,7 @@
 
     function enterMemoryHubFromIntro() {
       clearAllTimers();
+      hideTopHoverClue();
       gameState.santaTourStep = 'memory_hub';
       renderScene();
     }
@@ -1438,9 +1391,7 @@
         type: 'image', src: 'images/01_bureau_mission.jpg', alt: 'Briefing Mission Noël', mapZoneId: null,
         text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Aujourd’hui, nous faisons de nouveau appel à votre agence pour une nouvelle aventure : Noël est encore en danger ! Il faudra être pleinement collaboratifs, travailler ensemble, observer tous les détails et n’hésitez pas à prendre des notes.",
         getButtons: () => [
-          { label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') },
-          { label: "⚡ [TEST] Raccourci Forgeron", shortcut: true, action: () => jumpToForgeronShortcut() },
-          { label: "⚡ [TEST] Raccourci Chalet Père Noël", shortcut: true, action: () => jumpToSantaChaletShortcut() }
+          { label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') }
         ]
       },
       avion: {
@@ -1955,20 +1906,17 @@
         getButtons: () => [{ label: "🚁 Aller à l'héliport", action: () => goToScene('fin_helico_video') }]
       },
       fin_helico_video: {
-        type: 'video_fade_out', src: 'videos/helico.mp4', fadeTargetImg: 'images/helico.jpeg', loopVideo: false, mapZoneId: 'chalet_pere_noel',
+        type: 'video', src: 'videos/helico.mp4', loopVideo: false, mapZoneId: 'chalet_pere_noel',
         text: "Un dernier au revoir aux lutins et au village de Noël… Les pales s'accélèrent, l'hélicoptère démarre et s'élève doucement dans la nuit étoilée.",
-        onVideoEnded: () => {
-          const overlay = document.getElementById('yetiDoorFadeOverlay');
-          if (overlay) requestAnimationFrame(() => overlay.classList.add('visible'));
+        onVideoEnded: (videoEl) => {
+          if (videoEl) {
+            videoEl.style.transition = 'opacity 1.1s ease-in-out';
+            videoEl.style.opacity = '0';
+          }
           finaleTransitionTimerId = setTimeout(() => {
-            if (gameState.currentScene === 'fin_helico_video') goToScene('fin_helico_image');
-          }, 1200);
+            if (gameState.currentScene === 'fin_helico_video') goToScene('fin_arrivee_maison_video');
+          }, 1100);
         },
-        getButtons: () => []
-      },
-      fin_helico_image: {
-        type: 'image', src: 'images/helico.jpeg', fallbackSrc: 'images/02_avion_briefing.jpg', alt: 'Arrivée en hélicoptère près de la maison', mapZoneId: 'chalet_pere_noel',
-        text: "Après ce voyage féerique au-dessus des nuages, la maison apparaît enfin au loin…",
         getButtons: () => []
       },
       fin_arrivee_maison_video: {
@@ -2080,12 +2028,13 @@
     function renderActionsGrid(scene) {
       const g = document.getElementById('actionsGrid'); g.innerHTML = '';
       if (scene.wordsAboveButtons) renderGrotteSecretWordsArea(scene);
-      scene.getButtons().forEach((c) => { const b = document.createElement('button'); b.className = 'action-btn' + (c.danger ? ' danger' : '') + (c.shortcut ? ' shortcut-btn' : ''); b.textContent = c.label; b.disabled = Boolean(c.disabled); b.onclick = c.action; g.appendChild(b); });
+      scene.getButtons().forEach((c) => { const b = document.createElement('button'); b.className = 'action-btn' + (c.danger ? ' danger' : ''); b.textContent = c.label; b.disabled = Boolean(c.disabled); b.onclick = c.action; g.appendChild(b); });
       if (!scene.wordsAboveButtons) renderGrotteSecretWordsArea(scene);
     }
 
     function goToScene(sceneKey) {
       clearAllTimers();
+      hideTopHoverClue();
       gameState.currentScene = sceneKey;
       gameState.aubergeDoorLockedPopup = false;
       gameState.reindeerArrivalBtnVisible = false;
@@ -2098,11 +2047,6 @@
       if (sceneKey === 'train_video') {
         gameState.trainVideoEnded = false;
         trainFallbackTimerId = setTimeout(() => revealTrainStationOverlay(), 14000);
-      }
-      if (sceneKey === 'fin_helico_image') {
-        finaleTransitionTimerId = setTimeout(() => {
-          if (gameState.currentScene === 'fin_helico_image') goToScene('fin_arrivee_maison_video');
-        }, 5000);
       }
       if (sceneKey === 'chalet_pere_noel_interieur') {
         gameState.santaChaletEntered = true; gameState.santaInteriorElfFaded = false; gameState.santaFinalChoice = null; gameState.santaFinalPhotoTaken = false; gameState.santaStandingShown = false;
@@ -2152,7 +2096,7 @@
         if (scene.type === 'handwritten_finale') {
           const box = document.createElement('div');
           box.className = 'handwritten-finale-stage';
-          box.innerHTML = `<div class="handwritten-finale-text">Joyeux Noël 2026</div><div class="handwritten-finale-sub">🎄 Mission Noël — Index n° 81</div>`;
+          box.innerHTML = `<div class="handwritten-finale-text">Joyeux Noël 2026</div>`;
           mediaWrapper.appendChild(box);
         } else if (scene.type === 'santa_tour_memories') {
           if (gameState.santaTourStep === 'memory_media') {
@@ -2196,6 +2140,22 @@
             attachPlaceholderFallback(img, baseSrc, 'images/pn1.jpeg');
             img.src = baseSrc;
             cf.appendChild(img); mediaWrapper.appendChild(cf);
+
+            if (gameState.santaTourStep === 'memory_intro') {
+              const loupe = document.createElement('button');
+              loupe.type = 'button';
+              loupe.className = 'hotspot-loupe loupe-hover-only loupe-priority';
+              loupe.style.left = '50%';
+              loupe.style.top = '48%';
+              loupe.innerHTML = '🔍';
+              const clueTitle = '📚 Bibliothèque des Mémoires';
+              const clueText = "Il semble que cette bibliothèque recense un nombre infini de dossiers, casiers et tiroirs… Regardons si nous trouvons des dossiers nous concernant !";
+              const showClue = () => showTopHoverClue(clueTitle, clueText);
+              loupe.addEventListener('mouseenter', showClue);
+              loupe.addEventListener('mouseleave', hideTopHoverClue);
+              loupe.addEventListener('click', showClue);
+              mediaWrapper.appendChild(loupe);
+            }
           }
         } else if (scene.type === 'axe_series') {
           const fb = scene.prepFallbackImg || 'images/hache2.jpeg';
@@ -2243,8 +2203,8 @@
           video.addEventListener('error', () => {
             if (gameState.currentScene !== thisKey) return;
             if (thisKey === 'train_video') { revealTrainStationOverlay(); return; }
-            if (thisKey === 'fin_helico_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_helico_image'), 2200); return; }
-            if (thisKey === 'fin_arrivee_maison_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_joyeux_noel_2026'), 2200); return; }
+            if (thisKey === 'fin_helico_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_arrivee_maison_video'), 1200); return; }
+            if (thisKey === 'fin_arrivee_maison_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_joyeux_noel_2026'), 1800); return; }
             const ph = document.createElement('img'); ph.src = makePlaceholderDataUrl(scene.src); mediaWrapper.innerHTML = ''; mediaWrapper.appendChild(ph);
           });
           if (cf) { cf.appendChild(video); cf.appendChild(fadeOverlay); mediaWrapper.appendChild(cf); } else mediaWrapper.appendChild(video);
@@ -2700,7 +2660,7 @@
     }
 
     function resetGame() {
-      clearAllTimers(); stopAmbientAudio(); resetGlobalCountdown(); activeVideoKey = null; activeVideoSrc = null;
+      clearAllTimers(); hideTopHoverClue(); stopAmbientAudio(); resetGlobalCountdown(); activeVideoKey = null; activeVideoSrc = null;
       Object.assign(gameState, {
         currentScene: 'bureau', aubergeCompleted: false, aubergeDoorLockedPopup: false, grandePlaceLocked: false, returnToPlace6Ready: false,
         marcheCompleted: false, pontCompleted: false, embarcadereCompleted: false, oarsLoupeClicked: false, oarsTaken: false, blanketPlaced: false,
