@@ -124,6 +124,12 @@
       filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.75));
       transform: rotate(-2deg);
     }
+    .handwritten-finale-sub {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fde68a;
+      letter-spacing: 0.6px;
+    }
 
     .memory-overlay-card {
       width: 100%;
@@ -219,6 +225,7 @@
     .actions-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 44px; }
     .action-btn { background: linear-gradient(135deg, #1f4e78 0%, #163a5f 100%); color: #ffffff; border: 2px solid rgba(245, 176, 65, 0.6); padding: 11px 18px; font-size: 0.98rem; font-weight: 600; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
     .action-btn:hover:not(:disabled) { background: linear-gradient(135deg, #f5b041 0%, #d68910 100%); color: #0b192c; border-color: #ffffff; transform: translateY(-2px); }
+    .action-btn.shortcut-btn { background: linear-gradient(135deg, #7c2d12 0%, #9a3412 100%); border-color: #fde68a; }
     .action-btn:disabled { opacity: 0.45; cursor: not-allowed; border-color: rgba(255, 255, 255, 0.2); }
     .action-btn.danger { background: linear-gradient(135deg, #c0392b 0%, #922b21 100%); border-color: #f1948a; }
     .action-btn.danger:hover { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: #ffffff; }
@@ -1135,6 +1142,28 @@
       ];
     }
 
+    function jumpToSortieChaletShortcut() {
+      gameState.aubergeCompleted = true;
+      gameState.marcheCompleted = true;
+      gameState.pontCompleted = true;
+      gameState.embarcadereCompleted = true;
+      gameState.staffFreed = true;
+      gameState.exitedCave = true;
+      gameState.batteryInstalled = true;
+      gameState.postHyperloopUnlocked = true;
+      gameState.workshopEntered = true;
+      gameState.axeTrainingCompleted = true;
+      gameState.magicHorseshoesUnlocked = true;
+      gameState.reindeerDeliveredToSanta = true;
+      gameState.reachedSantaChalet = true;
+      gameState.santaDoneGroupIds = ['g1', 'g2', 'g3'];
+      gameState.santaFinished = true;
+      gameState.teamSize = 10;
+      updateTeamDisplay();
+      renderQuestsPanel();
+      goToScene('byby_pere_noel');
+    }
+
     function startSantaFinalPhotoChoice(choiceKey) {
       const cfg = SANTA_FINAL_PHOTO_CONFIG.choices[choiceKey]; if (!cfg) return;
       gameState.santaFinalChoice = choiceKey;
@@ -1391,7 +1420,8 @@
         type: 'image', src: 'images/01_bureau_mission.jpg', alt: 'Briefing Mission Noël', mapZoneId: null,
         text: "L’année dernière, l’agence ‘Mission Noël’ confiait une mission secrète à Claudine, Léa et Christopher pour sauver Noël. Aujourd’hui, nous faisons de nouveau appel à votre agence pour une nouvelle aventure : Noël est encore en danger ! Il faudra être pleinement collaboratifs, travailler ensemble, observer tous les détails et n’hésitez pas à prendre des notes.",
         getButtons: () => [
-          { label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') }
+          { label: "✈️ Prendre l’avion, direction le village du Père Noël !", action: () => goToScene('avion') },
+          { label: "⚡ [TEST] Raccourci sortie chalet du Père Noël", shortcut: true, action: () => jumpToSortieChaletShortcut() }
         ]
       },
       avion: {
@@ -1909,23 +1939,76 @@
         type: 'video', src: 'videos/helico.mp4', loopVideo: false, mapZoneId: 'chalet_pere_noel',
         text: "Un dernier au revoir aux lutins et au village de Noël… Les pales s'accélèrent, l'hélicoptère démarre et s'élève doucement dans la nuit étoilée.",
         onVideoEnded: (videoEl) => {
-          if (videoEl) {
-            videoEl.style.transition = 'opacity 1.1s ease-in-out';
-            videoEl.style.opacity = '0';
+          const wrapper = document.getElementById('mediaWrapper');
+          if (!wrapper || gameState.currentScene !== 'fin_helico_video') {
+            goToScene('fin_arrivee_maison_video');
+            return;
           }
-          finaleTransitionTimerId = setTimeout(() => {
-            if (gameState.currentScene === 'fin_helico_video') goToScene('fin_arrivee_maison_video');
-          }, 1100);
+
+          const nextVid = document.createElement('video');
+          nextVid.src = 'videos/arriveemaison.mp4';
+          nextVid.loop = false;
+          nextVid.playsInline = true;
+          nextVid.preload = 'auto';
+          nextVid.style.position = 'absolute';
+          nextVid.style.inset = '0';
+          nextVid.style.width = '100%';
+          nextVid.style.height = '100%';
+          nextVid.style.objectFit = 'cover';
+          nextVid.style.opacity = '0';
+          nextVid.style.zIndex = '15';
+          nextVid.style.transition = 'opacity 1.2s ease-in-out';
+
+          const startCrossfade = () => {
+            if (gameState.currentScene !== 'fin_helico_video') return;
+            nextVid.play().catch(() => {
+              nextVid.muted = true;
+              nextVid.play().catch(() => {});
+            });
+            requestAnimationFrame(() => {
+              nextVid.style.opacity = '1';
+              if (videoEl) {
+                videoEl.style.transition = 'opacity 1.2s ease-in-out';
+                videoEl.style.opacity = '0';
+              }
+            });
+            finaleTransitionTimerId = setTimeout(() => {
+              if (gameState.currentScene !== 'fin_helico_video') return;
+              gameState.currentScene = 'fin_arrivee_maison_video';
+              activeVideoKey = 'fin_arrivee_maison_video';
+              activeVideoSrc = 'videos/arriveemaison.mp4';
+              nextVid.style.zIndex = '1';
+              nextVid.addEventListener('ended', () => {
+                if (gameState.currentScene === 'fin_arrivee_maison_video') {
+                  goToScene('fin_joyeux_noel_2026');
+                }
+              }, { once: true });
+              renderScene({ preserveVideo: true });
+            }, 1250);
+          };
+
+          nextVid.addEventListener('canplay', startCrossfade, { once: true });
+          nextVid.addEventListener('error', () => {
+            if (gameState.currentScene === 'fin_helico_video') {
+              goToScene('fin_joyeux_noel_2026');
+            }
+          }, { once: true });
+
+          wrapper.appendChild(nextVid);
         },
         getButtons: () => []
       },
       fin_arrivee_maison_video: {
-        type: 'video_fade_out', src: 'videos/arriveemaison.mp4', fadeTargetImg: 'images/01_bureau_mission.jpg', loopVideo: false, mapZoneId: 'chalet_pere_noel',
+        type: 'video', src: 'videos/arriveemaison.mp4', loopVideo: false, mapZoneId: 'chalet_pere_noel',
         text: "L'hélicoptère se pose doucement près de la maison : la mission est accomplie !",
-        onVideoEnded: () => {
+        onVideoEnded: (videoEl) => {
+          if (videoEl) {
+            videoEl.style.transition = 'opacity 1.2s ease-in-out';
+            videoEl.style.opacity = '0';
+          }
           finaleTransitionTimerId = setTimeout(() => {
             if (gameState.currentScene === 'fin_arrivee_maison_video') goToScene('fin_joyeux_noel_2026');
-          }, 1400);
+          }, 1200);
         },
         getButtons: () => []
       },
@@ -2028,7 +2111,7 @@
     function renderActionsGrid(scene) {
       const g = document.getElementById('actionsGrid'); g.innerHTML = '';
       if (scene.wordsAboveButtons) renderGrotteSecretWordsArea(scene);
-      scene.getButtons().forEach((c) => { const b = document.createElement('button'); b.className = 'action-btn' + (c.danger ? ' danger' : ''); b.textContent = c.label; b.disabled = Boolean(c.disabled); b.onclick = c.action; g.appendChild(b); });
+      scene.getButtons().forEach((c) => { const b = document.createElement('button'); b.className = 'action-btn' + (c.danger ? ' danger' : '') + (c.shortcut ? ' shortcut-btn' : ''); b.textContent = c.label; b.disabled = Boolean(c.disabled); b.onclick = c.action; g.appendChild(b); });
       if (!scene.wordsAboveButtons) renderGrotteSecretWordsArea(scene);
     }
 
@@ -2096,7 +2179,7 @@
         if (scene.type === 'handwritten_finale') {
           const box = document.createElement('div');
           box.className = 'handwritten-finale-stage';
-          box.innerHTML = `<div class="handwritten-finale-text">Joyeux Noël 2026</div>`;
+          box.innerHTML = `<div class="handwritten-finale-text">Joyeux Noël 2026</div><div class="handwritten-finale-sub">Mission accomplie !</div>`;
           mediaWrapper.appendChild(box);
         } else if (scene.type === 'santa_tour_memories') {
           if (gameState.santaTourStep === 'memory_media') {
@@ -2203,7 +2286,7 @@
           video.addEventListener('error', () => {
             if (gameState.currentScene !== thisKey) return;
             if (thisKey === 'train_video') { revealTrainStationOverlay(); return; }
-            if (thisKey === 'fin_helico_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_arrivee_maison_video'), 1200); return; }
+            if (thisKey === 'fin_helico_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_joyeux_noel_2026'), 1800); return; }
             if (thisKey === 'fin_arrivee_maison_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_joyeux_noel_2026'), 1800); return; }
             const ph = document.createElement('img'); ph.src = makePlaceholderDataUrl(scene.src); mediaWrapper.innerHTML = ''; mediaWrapper.appendChild(ph);
           });
