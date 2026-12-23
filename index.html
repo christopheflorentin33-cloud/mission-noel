@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 78</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 79</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -98,6 +98,37 @@
     .crossfade-stage img, .crossfade-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 2.2s ease-in-out; }
     .crossfade-stage img.fade-top, .crossfade-stage video.fade-top { opacity: 0; z-index: 2; }
     .crossfade-stage img.fade-top.visible, .crossfade-stage video.fade-top.visible { opacity: 1; }
+
+    .handwritten-finale-stage {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #1e3a5f 0%, #091324 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 28px;
+      text-align: center;
+      animation: sceneFadeIn 1.8s ease-in-out forwards;
+    }
+    .handwritten-finale-text {
+      font-family: 'Brush Script MT', 'Segoe Script', 'Comic Sans MS', cursive;
+      font-size: clamp(3.1rem, 8vw, 6.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #ff595e 0%, #ffca3a 28%, #8ac926 55%, #1982c4 80%, #ff99c8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.75));
+      transform: rotate(-2deg);
+    }
+    .handwritten-finale-sub {
+      font-size: 1.05rem;
+      color: #fde68a;
+      letter-spacing: 0.6px;
+    }
 
     .memory-overlay-card {
       width: 100%;
@@ -312,7 +343,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 78</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 79</div>
       </div>
 
       <div class="side-panel-section">
@@ -732,7 +763,7 @@
           playAxeThud();
           if (Math.random() > 0.6) setTimeout(playAxeThud, 340);
         }, 1850);
-      } else if (['video_rennes_pere_noel', 'chalet_pere_noel'].includes(sceneKey)) {
+      } else if (['video_rennes_pere_noel', 'chalet_pere_noel', 'fin_scooters_neige', 'fin_helico_video', 'fin_arrivee_maison_video'].includes(sceneKey)) {
         audioEngine.ambientMode = 'flight';
         playReindeerFlightMagic();
         audioEngine.ambientInterval = setInterval(() => { playReindeerFlightMagic(); }, 2800);
@@ -835,9 +866,6 @@
 
     const SANTA_ELF_MODEL_IMAGE = 'images/IMG_Group.jpg';
 
-    /* INVERSION APPLIQUÉE :
-       - trio (Clara, Lucas et Jessica) -> images/Jessica3.jpg
-       - duo  (Jessica et Clara)         -> images/Jessica2.jpg */
     const SANTA_FINAL_PHOTO_CONFIG = {
       fadeDelayMs: 8000,
       elfImg: 'images/lutin_photo_PN.jpg',
@@ -856,7 +884,6 @@
       }
     };
 
-    /* BIBLIOTHÈQUE DES MÉMOIRES (10 BOUTONS / 11 PARTICIPANTS) */
     const MEMORY_ARCHIVE_CONFIG = {
       tourStageDurationMs: 9000,
       hallStageDurationMs: 12000,
@@ -958,10 +985,10 @@
     let openTrapFadeTimerId = null, openTrapFadeFinishTimerId = null, openTrapButtonTimerId = null;
     let trainSequenceTimerId = null, trainButtonTimerId = null, trainFallbackTimerId = null;
     let reindeerArrivalTimerId = null, santaElfFadeTimerId = null;
-    let santaTourTimer1 = null, santaTourTimer2 = null, santaTourTimer3 = null, memoryMediaTimerId = null;
+    let santaTourTimer1 = null, santaTourTimer2 = null, memoryMediaTimerId = null;
     let axePrepTimerId = null, axeCountdownIntervalId = null, axeLaunchTimerId = null;
     let photoCountdownIntervalId = null, photoRevealTimerId = null, photoFlashTimerId = null, photoBadToAngryTimerId = null, photoBadToAngryFadeTimerId = null;
-    let santaFinaleTimers = [], santaFinaleInterval = null;
+    let santaFinaleTimers = [], santaFinaleInterval = null, finaleTransitionTimerId = null;
     let lastWheelTickSlice = -1, activeVideoKey = null, activeVideoSrc = null;
 
     function clearSantaFinaleSequence() {
@@ -977,13 +1004,14 @@
 
     function clearAllTimers() {
       clearSantaFinaleSequence();
+      if (finaleTransitionTimerId !== null) { clearTimeout(finaleTransitionTimerId); finaleTransitionTimerId = null; }
       [
         yetiButtonTimerId, yetiDoorFadeTimerId, pont3FadeTimerId, grotteWordsTimerId,
         trapCrossfadeTimerId, trapCrossfadeFinishTimerId, leaButtonTimerId,
         openTrapFadeTimerId, openTrapFadeFinishTimerId, openTrapButtonTimerId,
         trainSequenceTimerId, trainButtonTimerId, trainFallbackTimerId,
         reindeerArrivalTimerId, santaElfFadeTimerId,
-        santaTourTimer1, santaTourTimer2, santaTourTimer3, memoryMediaTimerId,
+        santaTourTimer1, santaTourTimer2, memoryMediaTimerId,
         axePrepTimerId, axeLaunchTimerId, photoRevealTimerId, photoFlashTimerId,
         photoBadToAngryTimerId, photoBadToAngryFadeTimerId
       ].forEach((id) => { if (id !== null) clearTimeout(id); });
@@ -994,7 +1022,7 @@
       openTrapFadeTimerId = openTrapFadeFinishTimerId = openTrapButtonTimerId = null;
       trainSequenceTimerId = trainButtonTimerId = trainFallbackTimerId = null;
       reindeerArrivalTimerId = santaElfFadeTimerId = null;
-      santaTourTimer1 = santaTourTimer2 = santaTourTimer3 = memoryMediaTimerId = null;
+      santaTourTimer1 = santaTourTimer2 = memoryMediaTimerId = null;
       axePrepTimerId = axeLaunchTimerId = photoRevealTimerId = photoFlashTimerId = null;
       photoBadToAngryTimerId = photoBadToAngryFadeTimerId = null;
       axeCountdownIntervalId = photoCountdownIntervalId = null;
@@ -1181,7 +1209,7 @@
       }, 1000);
     }
 
-    /* ================= SÉQUENCE 3 ÉTAPES (9–12–15S + FONDU) & BIBLIOTHÈQUE DES MÉMOIRES ================= */
+    /* ================= SÉQUENCE 3 ÉTAPES (9–12–15S + BOUTONS) & BIBLIOTHÈQUE DES MÉMOIRES ================= */
     function startSantaTourSequence() {
       clearAllTimers();
       gameState.santaTourStep = 'workshop';
@@ -1199,14 +1227,14 @@
           if (gameState.currentScene !== 'chalet_pere_noel_ateliers') return;
           gameState.santaTourStep = 'memory_intro';
           renderScene();
-
-          santaTourTimer3 = setTimeout(() => {
-            if (gameState.currentScene !== 'chalet_pere_noel_ateliers') return;
-            gameState.santaTourStep = 'memory_hub';
-            renderScene();
-          }, MEMORY_ARCHIVE_CONFIG.memoryIntroDurationMs);
         }, MEMORY_ARCHIVE_CONFIG.hallStageDurationMs);
       }, MEMORY_ARCHIVE_CONFIG.tourStageDurationMs);
+    }
+
+    function enterMemoryHubFromIntro() {
+      clearAllTimers();
+      gameState.santaTourStep = 'memory_hub';
+      renderScene();
     }
 
     function openMemoryQuestion(charId) {
@@ -1309,12 +1337,13 @@
       retakeBtn.style.display = 'none';
       validateBtn.style.display = 'inline-flex';
       validateBtn.disabled = true;
-      validateBtn.textContent = '✅ Terminer la séance photo';
+      validateBtn.textContent = '🚪 Sortir du chalet avec le Père Noël';
       validateBtn.onclick = () => {
         clearSantaFinaleSequence();
         const vid = stageEl.querySelector('video.finale-photo-video');
         if (vid) { vid.pause(); vid.remove(); }
         popupEl.classList.remove('active');
+        goToScene('sortie_chalet_pere_noel');
       };
 
       stageEl.style.background = '#000000';
@@ -1900,6 +1929,41 @@
         },
         getButtons: () => []
       },
+      sortie_chalet_pere_noel: {
+        type: 'image', src: 'images/sortiechalet.jpeg', fallbackSrc: 'images/arriveepn.jpeg', alt: 'Sortie du chalet du Père Noël', mapZoneId: 'chalet_pere_noel',
+        text: "Le Père Noël vous remercie encore chaleureusement pour cette mission accomplie et vous invite à vite rentrer chez vous : peut-être que dans sa tournée, le Père Noël sera déjà passé ! À bientôt les amis…",
+        getButtons: () => [{ label: "🛷 Repartir en scooters des neiges vers l'héliport", action: () => goToScene('fin_scooters_neige') }]
+      },
+      fin_scooters_neige: {
+        type: 'image', src: 'images/03_sortie_avion_motosneiges.jpg', fallbackSrc: 'images/04_foret_approche_village.jpg', alt: 'Retour en scooters des neiges', mapZoneId: 'chalet_pere_noel',
+        text: "Les enfants repartent sur leurs scooters des neiges à travers la forêt glacée, les joues rosies par le froid et le cœur léger, en direction de l'héliport pour le vol retour.",
+        getButtons: () => []
+      },
+      fin_helico_video: {
+        type: 'video_fade_out', src: 'videos/helico.mp4', fadeTargetImg: 'images/02_avion_briefing.jpg', loopVideo: false, mapZoneId: 'chalet_pere_noel',
+        text: "À l'héliport, l'équipage embarque et s'élève dans le ciel étoilé au-dessus du village de Noël.",
+        onVideoEnded: () => {
+          finaleTransitionTimerId = setTimeout(() => {
+            if (gameState.currentScene === 'fin_helico_video') goToScene('fin_arrivee_maison_video');
+          }, 1200);
+        },
+        getButtons: () => []
+      },
+      fin_arrivee_maison_video: {
+        type: 'video_fade_out', src: 'videos/arriveemaison.mp4', fadeTargetImg: 'images/01_bureau_mission.jpg', loopVideo: false, mapZoneId: 'chalet_pere_noel',
+        text: "L'hélicoptère se pose doucement près de la maison : la mission est accomplie !",
+        onVideoEnded: () => {
+          finaleTransitionTimerId = setTimeout(() => {
+            if (gameState.currentScene === 'fin_arrivee_maison_video') goToScene('fin_joyeux_noel_2026');
+          }, 1400);
+        },
+        getButtons: () => []
+      },
+      fin_joyeux_noel_2026: {
+        type: 'handwritten_finale',
+        text: "Merci à tous les agents de Mission Noël pour cette aventure !",
+        getButtons: () => [{ label: "🔄 Recommencer l'aventure", action: () => resetGame() }]
+      },
       chalet_bucherons: {
         type: 'image', src: 'images/bucherons.jpg', alt: 'Chalet des Bûcherons', mapZoneId: 'chalet_bucherons',
         hoverLoupes: [
@@ -1955,7 +2019,9 @@
         if (gameState.memoryFeedback) {
           dynEl.innerHTML = `<div class="chest-clue-banner">${gameState.memoryFeedback}</div>`;
         }
-        if (gameState.santaTourStep === 'memory_hub') {
+        if (gameState.santaTourStep === 'memory_intro') {
+          dynEl.innerHTML = `<div class="actions-grid"><button type="button" class="action-btn" onclick="enterMemoryHubFromIntro()">📚 Entrer dans la Bibliothèque des Mémoires</button></div>`;
+        } else if (gameState.santaTourStep === 'memory_hub') {
           const allUsed = MEMORY_ARCHIVE_CONFIG.characters.every((c) => Boolean(gameState.memoryResults[c.id]));
           if (allUsed) {
             dynEl.innerHTML = `<div class="actions-grid"><button type="button" class="action-btn" onclick="startFinalGroupPhotoFromMemory()">📸 Prendre une photo tous ensemble avec le Père Noël</button></div>`;
@@ -2005,11 +2071,16 @@
       if (sceneKey === 'atelier_forgerons_interieur') { gameState.workshopEntered = true; gameState.doorLoupeHovered = false; }
       if (sceneKey === 'hache_defi_valide') gameState.axeTrainingCompleted = true;
       if (sceneKey === 'sortie_grotte') { gameState.exitedCave = true; removeInventoryItem('magic_words_set'); removeInventoryItem('right_cave_path'); }
-      if (['chalet_pere_noel', 'chalet_pere_noel_lutin', 'chalet_pere_noel_interieur', 'chalet_pere_noel_ateliers'].includes(sceneKey)) { gameState.reachedSantaChalet = true; gameState.reindeerDeliveredToSanta = true; }
+      if (['chalet_pere_noel', 'chalet_pere_noel_lutin', 'chalet_pere_noel_interieur', 'chalet_pere_noel_ateliers', 'sortie_chalet_pere_noel'].includes(sceneKey)) { gameState.reachedSantaChalet = true; gameState.reindeerDeliveredToSanta = true; }
       if (sceneKey === 'pont_forcer_3' || sceneKey === 'pont_forcer_6') { gameState.pontVideoPlayCount = 0; gameState.pont3FadeStarted = false; }
       if (sceneKey === 'train_video') {
         gameState.trainVideoEnded = false;
         trainFallbackTimerId = setTimeout(() => revealTrainStationOverlay(), 14000);
+      }
+      if (sceneKey === 'fin_scooters_neige') {
+        finaleTransitionTimerId = setTimeout(() => {
+          if (gameState.currentScene === 'fin_scooters_neige') goToScene('fin_helico_video');
+        }, 5500);
       }
       if (sceneKey === 'chalet_pere_noel_interieur') {
         gameState.santaChaletEntered = true; gameState.santaInteriorElfFaded = false; gameState.santaFinalChoice = null; gameState.santaFinalPhotoTaken = false; gameState.santaStandingShown = false;
@@ -2056,7 +2127,12 @@
         mediaWrapper.innerHTML = `<div id="top-hover-clue-banner"><div id="top-hover-clue-title"></div><div id="top-hover-clue-text"></div></div>`;
         activeVideoKey = null; activeVideoSrc = null;
 
-        if (scene.type === 'santa_tour_memories') {
+        if (scene.type === 'handwritten_finale') {
+          const box = document.createElement('div');
+          box.className = 'handwritten-finale-stage';
+          box.innerHTML = `<div class="handwritten-finale-text">Joyeux Noël 2026</div><div class="handwritten-finale-sub">🎄 Mission Noël — Index n° 79</div>`;
+          mediaWrapper.appendChild(box);
+        } else if (scene.type === 'santa_tour_memories') {
           if (gameState.santaTourStep === 'memory_media') {
             const c = MEMORY_ARCHIVE_CONFIG.characters.find((x) => x.id === gameState.memoryActiveId);
             const cf = document.createElement('div'); cf.className = 'crossfade-stage';
@@ -2098,20 +2174,6 @@
             attachPlaceholderFallback(img, baseSrc, 'images/pn1.jpeg');
             img.src = baseSrc;
             cf.appendChild(img); mediaWrapper.appendChild(cf);
-
-            const hasStartedMemories = Object.keys(gameState.memoryResults).length > 0 || gameState.santaTourStep === 'memory_hub';
-            if (gameState.santaTourStep === 'memory_intro' && !hasStartedMemories) {
-              const loupe = document.createElement('button');
-              loupe.type = 'button';
-              loupe.className = 'hotspot-loupe loupe-hover-only loupe-priority';
-              loupe.style.left = '50%'; loupe.style.top = '42%';
-              loupe.innerHTML = '🔍';
-              const showRule = () => showTopHoverClue('📖 Règle de la Bibliothèque des Mémoires', "Les éléments sont accessibles en répondant à une question concernant l'aventure que vous venez de vivre : seule la bonne réponse vous donnera accès à cette mémoire.");
-              loupe.addEventListener('mouseenter', showRule);
-              loupe.addEventListener('mouseleave', hideTopHoverClue);
-              loupe.addEventListener('click', showRule);
-              mediaWrapper.appendChild(loupe);
-            }
           }
         } else if (scene.type === 'axe_series') {
           const fb = scene.prepFallbackImg || 'images/hache2.jpeg';
@@ -2159,6 +2221,8 @@
           video.addEventListener('error', () => {
             if (gameState.currentScene !== thisKey) return;
             if (thisKey === 'train_video') { revealTrainStationOverlay(); return; }
+            if (thisKey === 'fin_helico_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_arrivee_maison_video'), 2200); return; }
+            if (thisKey === 'fin_arrivee_maison_video') { finaleTransitionTimerId = setTimeout(() => goToScene('fin_joyeux_noel_2026'), 2200); return; }
             const ph = document.createElement('img'); ph.src = makePlaceholderDataUrl(scene.src); mediaWrapper.innerHTML = ''; mediaWrapper.appendChild(ph);
           });
           if (cf) { cf.appendChild(video); cf.appendChild(fadeOverlay); mediaWrapper.appendChild(cf); } else mediaWrapper.appendChild(video);
