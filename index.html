@@ -92,10 +92,10 @@
     .media-wrapper img, .media-wrapper video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     @keyframes sceneFadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .scene-fade-in { animation: sceneFadeIn 0.85s ease-in-out forwards; }
+    .scene-fade-in { animation: sceneFadeIn 0.95s ease-in-out forwards; }
 
     .crossfade-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
-    .crossfade-stage img, .crossfade-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.8s ease-in-out; }
+    .crossfade-stage img, .crossfade-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 2.2s ease-in-out; }
     .crossfade-stage img.fade-top, .crossfade-stage video.fade-top { opacity: 0; z-index: 2; }
     .crossfade-stage img.fade-top.visible, .crossfade-stage video.fade-top.visible { opacity: 1; }
 
@@ -562,8 +562,8 @@
       }, 1000);
     }
 
-    /* ================= AUDIO ================= */
-    const audioEngine = { ctx: null, muted: false };
+    /* ================= AUDIO & AMBIANCES SIMPLES ================= */
+    const audioEngine = { ctx: null, muted: false, ambientInterval: null, ambientMode: null };
     function ensureAudioCtx() {
       if (audioEngine.muted) return null;
       if (!audioEngine.ctx) {
@@ -574,10 +574,65 @@
       return audioEngine.ctx;
     }
 
+    function stopAmbientAudio() {
+      if (audioEngine.ambientInterval) { clearInterval(audioEngine.ambientInterval); audioEngine.ambientInterval = null; }
+      audioEngine.ambientMode = null;
+    }
+
+    function playWindBurst() {
+      const ctx = ensureAudioCtx(); if (!ctx) return;
+      const bufSize = Math.floor(ctx.sampleRate * 1.1);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(340, ctx.currentTime); filter.Q.setValueAtTime(1.8, ctx.currentTime);
+      const gain = ctx.createGain(); gain.gain.setValueAtTime(0.055, ctx.currentTime);
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start();
+    }
+
+    function playMetallicClank() {
+      const ctx = ensureAudioCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = 'square'; osc.frequency.setValueAtTime(210 + Math.random() * 90, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(95, ctx.currentTime + 0.16);
+      gain.gain.setValueAtTime(0.03, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.19);
+    }
+
+    function playIceCrack() {
+      const ctx = ensureAudioCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(1250 + Math.random() * 450, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(280, ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.035, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.11);
+    }
+
+    function updateSceneAmbientAudio(sceneKey) {
+      stopAmbientAudio();
+      if (audioEngine.muted) return;
+      if (['motoneiges', 'approche', 'grande_place', 'embarcadere_barque1', 'depart_en_barque'].includes(sceneKey)) {
+        audioEngine.ambientMode = 'wind';
+        playWindBurst();
+        audioEngine.ambientInterval = setInterval(playWindBurst, 3400);
+      } else if (['gare_telepherique', 'gare_sans_batterie', 'gare_fonctionnelle', 'video_telepherique'].includes(sceneKey)) {
+        audioEngine.ambientMode = 'metal';
+        playMetallicClank();
+        audioEngine.ambientInterval = setInterval(playMetallicClank, 2600);
+      } else if (['grotte_qui_se_separe', 'video_grotte_yetis', 'video_grotte_yetis_fin', 'employes_prisonniers'].includes(sceneKey)) {
+        audioEngine.ambientMode = 'ice';
+        playIceCrack();
+        audioEngine.ambientInterval = setInterval(playIceCrack, 2100);
+      }
+    }
+
     function toggleAudioMute() {
       audioEngine.muted = !audioEngine.muted;
       const btn = document.getElementById('audioToggleBtn');
       if (btn) btn.textContent = audioEngine.muted ? '🔇 Son coupé' : '🔊 Son activé';
+      if (audioEngine.muted) stopAmbientAudio();
+      else updateSceneAmbientAudio(gameState.currentScene);
     }
 
     function playClickTick(freq = 540, duration = 0.045, gainVal = 0.08) {
@@ -677,113 +732,26 @@
       }
     };
 
-    /* BIBLIOTHÈQUE DES MÉMOIRES (11 ENTRÉES : Lison et Loéline partagent la question double) */
+    /* BIBLIOTHÈQUE DES MÉMOIRES (11 ENTRÉES) */
     const MEMORY_ARCHIVE_CONFIG = {
-      stageDurationMs: 8000,
+      tourStageDurationMs: 9000,
+      memoryIntroDurationMs: 11000,
       memoryImageDurationMs: 4000,
       workshopImg: 'images/pn2.jpeg',
       hallImg: 'images/hallrennes.jpeg',
       memoryImg: 'images/memoire.jpeg',
       characters: [
-        {
-          id: 'claudine',
-          name: 'Claudine',
-          question: "Dans la première série, quel était le personnage qui a réalisé le meilleur score de la série ?",
-          options: ['Loïc', 'Loéline'],
-          correctIndex: 1,
-          img: 'images/clo.jpeg',
-          video: 'videos/memoire_claudine.mp4'
-        },
-        {
-          id: 'jessica',
-          name: 'Jessica',
-          question: "Dans l'auberge, qu'est-ce qui était posé sur la table ?",
-          options: ['Une tasse de thé', 'Une tasse de café'],
-          correctIndex: 0,
-          img: 'images/jess.jpeg',
-          video: 'videos/memoire_jessica.mp4'
-        },
-        {
-          id: 'loic',
-          name: 'Loïc',
-          question: "Dans l'auberge, comment s'appelait la porte derrière laquelle se trouvait le yéti ?",
-          options: ['La descente du Grand Sapin', "L'avalanche du Grand Sapin"],
-          correctIndex: 1,
-          img: 'images/lo.jpeg',
-          video: 'videos/memoire_loic.mp4'
-        },
-        {
-          id: 'lea',
-          name: 'Léa',
-          question: "Dans le chalet des lutins, comment se nomme le lutin chargé des finitions dorées ?",
-          options: ['Gaspar', 'Barnabé'],
-          correctIndex: 1,
-          img: 'images/lea.jpeg',
-          video: 'videos/memoire_lea.mp4'
-        },
-        {
-          id: 'christopher',
-          name: 'Christopher',
-          question: "Dans le chalet des marionnettes, quel type de danse danse la marionnette Pinocchio ?",
-          options: ['La bourrée', 'La gigue'],
-          correctIndex: 1,
-          img: 'images/tofer.jpeg',
-          video: 'videos/memoire_christopher.mp4'
-        },
-        {
-          id: 'celine',
-          name: 'Céline',
-          question: "Dans le tunnel des yétis, combien de yétis étaient prêts à attaquer le groupe avant qu'ils ne soient engloutis par une coulée de neige ?",
-          options: ['Cinq', 'Quatre'],
-          correctIndex: 1,
-          img: 'images/celin.jpeg',
-          video: 'videos/memoire_celine.mp4'
-        },
-        {
-          id: 'lison',
-          name: 'Lison',
-          question: "Quel était le prix demandé pour utiliser le téléphérique ?",
-          options: ['5 €', '6 €'],
-          correctIndex: 0,
-          img: 'images/LL.jpeg',
-          video: 'videos/memoire_lison_loeline.mp4'
-        },
-        {
-          id: 'loeline',
-          name: 'Loéline',
-          question: "Quel était le prix demandé pour utiliser le téléphérique ?",
-          options: ['5 €', '6 €'],
-          correctIndex: 0,
-          img: 'images/LL.jpeg',
-          video: 'videos/memoire_lison_loeline.mp4'
-        },
-        {
-          id: 'xavier',
-          name: 'Xavier',
-          question: "Dans le monde fantastique astral lunaire, comment s'appelle le véhicule terrestre utilisé par les lutins ?",
-          options: ['Le cyber-module', 'Le cryo-rover'],
-          correctIndex: 1,
-          img: 'images/xavino.jpeg',
-          video: 'videos/memoire_xavier.mp4'
-        },
-        {
-          id: 'lucas',
-          name: 'Lucas',
-          question: "À quel jeu Lucas joue-t-il avec le Père Noël ?",
-          options: ['Un jeu de combat', 'Un jeu de football'],
-          correctIndex: 1,
-          img: 'images/lulu.jpeg',
-          video: 'videos/memoire_lucas.mp4'
-        },
-        {
-          id: 'clara',
-          name: 'Clara',
-          question: "Quelle est la bonne réponse pour déverrouiller l'archive de Clara ?",
-          options: ['Option A', 'Option B'],
-          correctIndex: 0,
-          img: 'images/Clara.jpeg',
-          video: 'videos/memoire_clara.mp4'
-        }
+        { id: 'claudine', name: 'Claudine', question: "Dans la première série, quel était le personnage qui a réalisé le meilleur score de la série ?", options: ['Loïc', 'Loéline'], correctIndex: 1, img: 'images/clo.jpeg', video: 'videos/memoire_claudine.mp4' },
+        { id: 'jessica', name: 'Jessica', question: "Dans l'auberge, qu'est-ce qui était posé sur la table ?", options: ['Une tasse de thé', 'Une tasse de café'], correctIndex: 0, img: 'images/jess.jpeg', video: 'videos/memoire_jessica.mp4' },
+        { id: 'loic', name: 'Loïc', question: "Dans l'auberge, comment s'appelait la porte derrière laquelle se trouvait le yéti ?", options: ['La descente du Grand Sapin', "L'avalanche du Grand Sapin"], correctIndex: 1, img: 'images/lo.jpeg', video: 'videos/memoire_loic.mp4' },
+        { id: 'lea', name: 'Léa', question: "Dans le chalet des lutins, comment se nomme le lutin chargé des finitions dorées ?", options: ['Gaspar', 'Barnabé'], correctIndex: 1, img: 'images/lea.jpeg', video: 'videos/memoire_lea.mp4' },
+        { id: 'christopher', name: 'Christopher', question: "Dans le chalet des marionnettes, quel type de danse danse la marionnette Pinocchio ?", options: ['La bourrée', 'La gigue'], correctIndex: 1, img: 'images/tofer.jpeg', video: 'videos/memoire_christopher.mp4' },
+        { id: 'celine', name: 'Céline', question: "Dans le tunnel des yétis, combien de yétis étaient prêts à attaquer le groupe avant qu'ils ne soient engloutis par une coulée de neige ?", options: ['Cinq', 'Quatre'], correctIndex: 1, img: 'images/celin.jpeg', video: 'videos/memoire_celine.mp4' },
+        { id: 'lison', name: 'Lison', question: "Quel était le prix demandé pour utiliser le téléphérique ?", options: ['5 €', '6 €'], correctIndex: 0, img: 'images/LL.jpeg', video: 'videos/memoire_lison_loeline.mp4' },
+        { id: 'loeline', name: 'Loéline', question: "Quel était le prix demandé pour utiliser le téléphérique ?", options: ['5 €', '6 €'], correctIndex: 0, img: 'images/LL.jpeg', video: 'videos/memoire_lison_loeline.mp4' },
+        { id: 'xavier', name: 'Xavier', question: "Dans le monde fantastique astral lunaire, comment s'appelle le véhicule terrestre utilisé par les lutins ?", options: ['Le cyber-module', 'Le cryo-rover'], correctIndex: 1, img: 'images/xavino.jpeg', video: 'videos/memoire_xavier.mp4' },
+        { id: 'lucas', name: 'Lucas', question: "À quel jeu Lucas joue-t-il avec le Père Noël ?", options: ['Un jeu de combat', 'Un jeu de football'], correctIndex: 1, img: 'images/lulu.jpeg', video: 'videos/memoire_lucas.mp4' },
+        { id: 'clara', name: 'Clara', question: "Quelle est la bonne réponse pour déverrouiller l'archive de Clara ?", options: ['Option A', 'Option B'], correctIndex: 0, img: 'images/Clara.jpeg', video: 'videos/memoire_clara.mp4' }
       ]
     };
 
@@ -1062,7 +1030,7 @@
       }, 1000);
     }
 
-    /* ================= SÉQUENCE 3 ÉTAPES (8S + FONDU) & BIBLIOTHÈQUE DES MÉMOIRES ================= */
+    /* ================= SÉQUENCE 3 ÉTAPES (9–11S + FONDU) & BIBLIOTHÈQUE DES MÉMOIRES ================= */
     function startSantaTourSequence() {
       clearAllTimers();
       gameState.santaTourStep = 'workshop';
@@ -1085,9 +1053,9 @@
             if (gameState.currentScene !== 'chalet_pere_noel_ateliers') return;
             gameState.santaTourStep = 'memory_hub';
             renderScene();
-          }, MEMORY_ARCHIVE_CONFIG.stageDurationMs);
-        }, MEMORY_ARCHIVE_CONFIG.stageDurationMs);
-      }, MEMORY_ARCHIVE_CONFIG.stageDurationMs);
+          }, MEMORY_ARCHIVE_CONFIG.memoryIntroDurationMs);
+        }, MEMORY_ARCHIVE_CONFIG.tourStageDurationMs);
+      }, MEMORY_ARCHIVE_CONFIG.tourStageDurationMs);
     }
 
     function openMemoryQuestion(charId) {
@@ -1191,10 +1159,18 @@
           { left: '75.0%', top: '76.0%', title: 'Loupe 4 — Indice rébus', img: 'images/rebus4.jpg' }
         ],
         text: "Bienvenue dans l’Auberge ! D'ordinaire, ce lieu chaleureux accueille les visiteurs venus découvrir le village de Noël. Pourtant, le hall est étrangement désert, comme quitté précipitamment il y a quelques minutes : un feu de cheminée crépite encore, une tasse de thé fume toujours et un grand sapin illumine la pièce avec des cadeaux déposés à son pied. Deux portes aux inscriptions mystérieuses s'offrent à vous.",
-        getButtons: () => [
-          { label: "🚪 Ouvrir la porte de gauche (« BATAILLE DE BOULES DE NEIGE »)", action: () => { gameState.aubergeDoorLockedPopup = false; gameState.aubergeCompleted = true; gameState.teamSize = 6; updateTeamDisplay(); goToScene('auberge_bonne_porte'); } },
-          { label: "🚪 Ouvrir la deuxième porte à droite (« AVALANCHE DU GRAND SAPIN »)", action: () => { gameState.aubergeDoorLockedPopup = true; renderScene(); } }
-        ]
+        getButtons: () => {
+          if (gameState.aubergeDoorLockedPopup) {
+            return [{
+              label: "↩️ Revenir dans le hall (point de départ des 4 indices)",
+              action: () => { gameState.aubergeDoorLockedPopup = false; renderScene(); }
+            }];
+          }
+          return [
+            { label: "🚪 Ouvrir la porte de gauche (« BATAILLE DE BOULES DE NEIGE »)", action: () => { gameState.aubergeDoorLockedPopup = false; gameState.aubergeCompleted = true; gameState.teamSize = 6; updateTeamDisplay(); goToScene('auberge_bonne_porte'); } },
+            { label: "🚪 Ouvrir la deuxième porte à droite (« AVALANCHE DU GRAND SAPIN »)", action: () => { gameState.aubergeDoorLockedPopup = true; renderScene(); } }
+          ];
+        }
       },
       auberge_bonne_porte: {
         type: 'image', src: 'images/09_auberge_sapin_bonneporte.jpg', alt: 'Libération', mapZoneId: 'auberge_sapin',
@@ -1296,8 +1272,16 @@
         getButtons: () => (!gameState.chaletVideoButtonVisible ? [] : [{ label: "🌉 Aller au pont", action: () => { gameState.marcheCompleted = true; gameState.teamSize = 10; updateTeamDisplay(); renderQuestsPanel(); goToScene('pont'); } }])
       },
       pont: {
-        type: 'image', getSrc: () => (gameState.marcheCompleted ? 'images/10.groupefaceaulutin.jpeg' : (gameState.aubergeCompleted ? 'images/06_pont_rencontre_menacee_groupe.jpg' : 'images/06_pont_rencontre_menacee.jpg')), alt: 'Le Pont', mapZoneId: 'vieux_pont',
-        getText: () => (gameState.marcheCompleted ? "Avec l'ensemble des personnages retrouvés, vous arrivez sur le pont devant le lutin. Donnons-leur l'argent pour pouvoir passer." : (gameState.aubergeCompleted ? "Le groupe réuni s'approche du pont et fait face au passage gardé." : "Claudine, Léa et Christopher arrivent au pont et font face au passage gardé.")),
+        type: 'image',
+        getSrc: () => (gameState.marcheCompleted ? 'images/10.groupefaceaulutin.jpeg' : (gameState.aubergeCompleted ? 'images/06_pont_rencontre_menacee_groupe.jpg' : 'images/06_pont_rencontre_menacee.jpg')),
+        alt: 'Le Pont',
+        mapZoneId: 'vieux_pont',
+        getText: () => {
+          const base = "Face au lutin grognon et menaçant, le lutin demande toujours de l'argent pour pouvoir les laisser passer sur le pont.";
+          if (gameState.marcheCompleted) return `${base} Avec l'équipe au complet, vous pouvez lui remettre l'argent pour traverser.`;
+          if (gameState.aubergeCompleted) return `${base} Même à 6 aventuriers, le passage reste bloqué sans paiement.`;
+          return `${base} À 3 aventuriers, il refuse de céder sans contrepartie.`;
+        },
         getButtons: () => {
           if (gameState.marcheCompleted) {
             return [{ label: "💶 Donner l'argent au lutin", action: () => { removeInventoryItem('money'); gameState.pontCompleted = true; goToScene('embarcadere_barque1'); } }];
@@ -1319,13 +1303,13 @@
           if (fadeOverlay) requestAnimationFrame(() => fadeOverlay.classList.add('visible'));
           pont3FadeTimerId = setTimeout(() => { if (gameState.currentScene === 'pont_forcer_3') goToScene('pont'); }, 1200);
         },
-        text: "Tentative de forcer le passage à 3 personnages : la situation tourne court sur le pont !",
+        text: "Le lutin demande toujours de l'argent pour pouvoir les laisser passer sur le pont : la tentative de forcer le passage à 3 tourne court !",
         getButtons: () => [{ label: "↩️ Rebrousser chemin", action: () => goToScene('grande_place') }]
       },
       pont_forcer_6: {
         type: 'video', src: 'videos/pontpeur6.mp4', loopVideo: false, mapZoneId: 'vieux_pont',
         onVideoEnded: (videoEl) => { gameState.pontVideoPlayCount += 1; if (gameState.pontVideoPlayCount < 2 && videoEl) { videoEl.currentTime = 0; videoEl.play().catch(() => {}); } },
-        text: "Tentative de forcer le passage à 6 personnages : le passage reste bloqué sur le pont !",
+        text: "Le lutin demande toujours de l'argent pour pouvoir les laisser passer sur le pont : même à 6, l'accès reste bloqué !",
         getButtons: () => {
           const list = [{ label: "↩️ Rebrousser chemin", action: () => { gameState.returnToPlace6Ready = true; goToScene('grande_place'); } }];
           if (!gameState.marcheCompleted) list.push({ label: "🎁 Aller sur le marché de Noël", action: () => goToScene('marche_noel') });
@@ -1615,7 +1599,7 @@
             return "« Voici mon grand hall terminal sous verrière : les lutins acheminent les hottes gorgées de cadeaux et déploient les outils télescopiques pendant que nos attelages de rennes se préparent à décoller vers la nature. Sans cette chaîne, aucune tournée ne pourrait s'accomplir. »";
           }
           if (gameState.santaTourStep === 'memory_intro') {
-            return "« Suivez-moi sans bouton : je vais vous ouvrir l'endroit le plus secret de mon royaume, dont personne n'a pratiquement accès… la Bibliothèque des Mémoires. Vous pouvez consulter chacun un cliché ou une vidéo de votre enfance, mais vous n'aurez qu'une seule chance de répondre à votre question : bonne réponse = souvenir débloqué, mauvaise réponse = accès bloqué à jamais. »";
+            return "« Suivez-moi sans bouton : je vais vous ouvrir l'endroit le plus secret de mon royaume, dont personne n'a pratiquement accès… la Bibliothèque des Mémoires. Les éléments sont accessibles en répondant à une question concernant l'aventure que vous venez de vivre, et seule la bonne réponse vous donnera accès à cette mémoire (1 seule chance, sinon l'accès est bloqué à jamais). »";
           }
           if (gameState.santaTourStep === 'memory_question') {
             const c = MEMORY_ARCHIVE_CONFIG.characters.find((x) => x.id === gameState.memoryActiveId);
@@ -1629,7 +1613,7 @@
             return "« Tous les 11 accès ont été utilisés ! Venez tous ensemble pour la grande photographie finale avec le Père Noël ! »";
           }
           const doneCount = Object.keys(gameState.memoryResults).length;
-          return `Bibliothèque des Mémoires — ${doneCount} / ${MEMORY_ARCHIVE_CONFIG.characters.length} accès utilisés. Choisissez un nom ci-dessous.`;
+          return `Bibliothèque des Mémoires — ${doneCount} / ${MEMORY_ARCHIVE_CONFIG.characters.length} accès utilisés. Les éléments sont accessibles en répondant à une question concernant l'aventure que vous venez de vivre : seule la bonne réponse vous donnera accès à cette mémoire.`;
         },
         getButtons: () => []
       },
@@ -1731,6 +1715,7 @@
       gameState.currentScene = sceneKey;
       gameState.aubergeDoorLockedPopup = false;
       gameState.reindeerArrivalBtnVisible = false;
+      updateSceneAmbientAudio(sceneKey);
       if (sceneKey === 'atelier_forgerons_interieur') { gameState.workshopEntered = true; gameState.doorLoupeHovered = false; }
       if (sceneKey === 'hache_defi_valide') gameState.axeTrainingCompleted = true;
       if (sceneKey === 'sortie_grotte') { gameState.exitedCave = true; removeInventoryItem('magic_words_set'); removeInventoryItem('right_cave_path'); }
@@ -1818,6 +1803,18 @@
             attachPlaceholderFallback(img, baseSrc, 'images/pn1.jpeg');
             img.src = baseSrc;
             cf.appendChild(img); mediaWrapper.appendChild(cf);
+            if (gameState.santaTourStep === 'memory_intro' || gameState.santaTourStep === 'memory_hub') {
+              const loupe = document.createElement('button');
+              loupe.type = 'button';
+              loupe.className = 'hotspot-loupe loupe-hover-only loupe-priority';
+              loupe.style.left = '50%'; loupe.style.top = '42%';
+              loupe.innerHTML = '🔍';
+              const showRule = () => showTopHoverClue('📖 Règle de la Bibliothèque des Mémoires', "Les éléments sont accessibles en répondant à une question concernant l'aventure que vous venez de vivre : seule la bonne réponse vous donnera accès à cette mémoire.");
+              loupe.addEventListener('mouseenter', showRule);
+              loupe.addEventListener('mouseleave', hideTopHoverClue);
+              loupe.addEventListener('click', showRule);
+              mediaWrapper.appendChild(loupe);
+            }
           }
         } else if (scene.type === 'axe_series') {
           const fb = scene.prepFallbackImg || 'images/hache2.jpeg';
@@ -2184,10 +2181,10 @@
         const t = Math.min(1, (now - startTime) / duration), easeOut = 1 - Math.pow(1 - t, 3.2);
         gameState.wheelRotation = startRot + totalDelta * easeOut;
         const curSlice = Math.floor(gameState.wheelRotation / sliceAngle);
-        if (curSlice !== lastWheelTickSlice) { lastWheelTickSlice = curSlice; playClickTick(720, 0.028, 0.045); }
+        if (curSlice !== lastWheelTickSlice) { lastWheelTickSlice = curSlice; playClickTick(760, 0.035, 0.085); }
         drawChallengeWheel();
         if (t < 1) requestAnimationFrame(step);
-        else { gameState.wheelRotation = startRot + totalDelta; drawChallengeWheel(); gameState.isSpinning = false; if (isSanta) gameState.santaCurrentSlice = SANTA_WHEEL_SLICES[targetIdx]; updateSongDisplay(); updateWheelButtons(); }
+        else { gameState.wheelRotation = startRot + totalDelta; drawChallengeWheel(); playClickTick(980, 0.09, 0.09); gameState.isSpinning = false; if (isSanta) gameState.santaCurrentSlice = SANTA_WHEEL_SLICES[targetIdx]; updateSongDisplay(); updateWheelButtons(); }
       }
       requestAnimationFrame(step);
     }
@@ -2320,7 +2317,7 @@
     }
 
     function resetGame() {
-      clearAllTimers(); resetGlobalCountdown(); activeVideoKey = null; activeVideoSrc = null;
+      clearAllTimers(); stopAmbientAudio(); resetGlobalCountdown(); activeVideoKey = null; activeVideoSrc = null;
       Object.assign(gameState, {
         currentScene: 'bureau', aubergeCompleted: false, aubergeDoorLockedPopup: false, grandePlaceLocked: false, returnToPlace6Ready: false,
         marcheCompleted: false, pontCompleted: false, embarcadereCompleted: false, oarsLoupeClicked: false, oarsTaken: false, blanketPlaced: false,
