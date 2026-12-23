@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 76</title>
+  <title>MISSION NOËL — DESTINATION LE VILLAGE PAS SI ENCHANTÉ — Index n° 77</title>
   <style>
     :root {
       --bg-dark: #0b192c;
@@ -312,7 +312,7 @@
     <aside class="side-panel">
       <div class="side-panel-section">
         <h1>🎄 MISSION NOËL — Le village pas si enchanté</h1>
-        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 76</div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">Index n° 77</div>
       </div>
 
       <div class="side-panel-section">
@@ -1712,8 +1712,7 @@
         mapZoneId: 'chalet_pere_noel',
         getText: () => {
           if (gameState.santaStandingShown) {
-            const choiceCaption = gameState.santaFinalChoice ? `${SANTA_FINAL_PHOTO_CONFIG.choices[gameState.santaFinalChoice].caption} ` : '';
-            return `${choiceCaption}Les bras grands ouverts, le Père Noël vous exprime toute sa reconnaissance : « Merci du fond du cœur, braves aventuriers, d'être venus jusqu'à moi, d'avoir délivré l'ensemble de mon personnel et de m'avoir ramené mes rennes sans lesquels je n'aurais jamais pu accomplir ma tournée ce soir ! Suivez-moi, je vais vous montrer tous mes ateliers et le secret de Noël. »`;
+            return "Les bras grands ouverts, le Père Noël vous exprime toute sa reconnaissance : « Merci du fond du cœur, braves aventuriers, d'être venus jusqu'à moi, d'avoir délivré l'ensemble de mon personnel et de m'avoir ramené mes rennes sans lesquels je n'aurais jamais pu accomplir ma tournée ce soir ! Suivez-moi, je vais vous montrer tous mes ateliers et le secret de Noël. »";
           }
           if (gameState.santaInteriorElfFaded) {
             return "Le lutin photographe demande la photo souvenir avec Jessica, Lucas et Clara.";
